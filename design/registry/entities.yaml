@@ -1,0 +1,485 @@
+# Munchkin PC — Cross-System Entity & Formula Registry
+# Single source of truth for named entities, items, formulas, and constants across GDDs.
+# Rules: unique snake_case names; never silently override values owned by another GDD.
+
+entities: []
+
+items: []
+
+formulas:
+  - name: remaining_deck_after_deal
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    expression: "total_deck_cards - (player_count * initial_hand_per_deck)"
+    variables: [total_deck_cards, player_count, initial_hand_per_deck]
+    output: "Base: 49-61 Treasure / 71-83 Door; Base + Deli Balta: 93-105 Treasure / 135-147 Door (for 3-6 players)"
+    referenced_by: []
+
+  - name: effective_card_bonus
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    revised: 2026-12-16
+    # was: base_bonus + combine(bonus_combine_mode, [cond.delta for cond in conditional_bonuses if cond.is_met]) before 2026-12-16
+    expression: "0 if (not restrictions_met and not ignore_restrictions) or has_cursed_thingy else (base_bonus + combine(bonus_combine_mode, [cond.delta for cond in conditional_bonuses if cond.is_met]) + attached_enhancer_bonus)"
+    variables: [base_bonus, cond.delta, cond.is_met, bonus_combine_mode, restrictions_met, ignore_restrictions, has_cursed_thingy, attached_enhancer_bonus]
+    output: "-10 to +26 typical (unclamped; 0 when equipment restrictions are unmet, InBackpack, or Cursed Thingy attached)"
+    referenced_by: [design/gdd/character-equipment.md]
+
+  - name: shuffle_stream_seed
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    expression: "hash64(match_seed, deck_type_id, shuffle_counter)"
+    variables: [match_seed, deck_type_id, shuffle_counter]
+    output: "uint64 deterministic PRNG seed (match_seed >= 1)"
+    referenced_by: []
+
+  - name: window_remaining_sec
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    expression: "max(0.0, post_combat_window_sec - (server_now_sec - window_start_sec))"
+    variables: [post_combat_window_sec, server_now_sec, window_start_sec, contention_window_ms, post_combat_max_cards, accepted_card_count]
+    output: "0.0 to 15.0 sec (default cap 8.0 sec; remote packets within +contention_window_ms accepted if compensated_reaction_ms < post_combat_window_sec * 1000)"
+    referenced_by: [design/gdd/combat-bribery.md]
+
+  - name: compensated_reaction_ms
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    expression: "clamp(arrival_offset_ms - min(half_rtt_ms, contention_window_ms), 0, post_combat_window_sec * 1000)"
+    variables: [arrival_offset_ms, half_rtt_ms, contention_window_ms, post_combat_window_sec]
+    output: "0 to post_combat_window_sec * 1000 ms (default 8000 ms, up to 15000 ms; strict < cap; RTT cap = contention_window_ms = 150 ms)"
+    referenced_by: [design/gdd/card-deck-engine.md, design/gdd/combat-bribery.md]
+
+  - name: total_wait_before_vote_sec
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    expression: "heartbeat_timeout_sec + reconnect_wait_sec"
+    variables: [heartbeat_timeout_sec, reconnect_wait_sec]
+    output: "35.0 to 135.0 sec (default 70.0 sec)"
+    referenced_by: []
+
+  - name: vote_bot_takeover_passed
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    expression: "votes_for_bot > connected_voters / 2"
+    variables: [votes_for_bot, connected_voters]
+    output: "bool (strict majority; ties default to wait +60s)"
+    referenced_by: []
+
+  - name: server_out_kbps
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    expression: "(player_count - 1) * (heartbeat_kbps + avg_event_kbps + chat_emote_kbps)"
+    variables: [player_count, heartbeat_kbps, avg_event_kbps, chat_emote_kbps]
+    output: "10.6 to 26.5 KB/s avg (peak 52.5 KB/s / ~420 kbps for 6 players)"
+    referenced_by: []
+
+  - name: next_seat_index
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    expression: "(current_seat_index + 1) % player_count"
+    variables: [current_seat_index, player_count]
+    output: "0 to player_count - 1 (starting seat via hash64(match_seed, 0x5455524E) % player_count)"
+    referenced_by: []
+
+  - name: resolved_level
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    expression: "clamp(current_level + level_delta, min_level, max_allowed_level)"
+    variables: [current_level, level_delta, min_level, win_level, is_winning_source]
+    output: "1 to 10 (capped at 9 when is_winning_source is false)"
+    referenced_by: [design/gdd/combat-bribery.md, design/gdd/character-equipment.md]
+
+  - name: charity_excess_cards
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    expression: "max(0, hand_count - hand_limit)"
+    variables: [hand_count, base_hand_limit, dwarf_hand_limit, is_dwarf]
+    output: "0 to 20 cards (excludes 90 deg InBackpack passive items)"
+    referenced_by: []
+
+  - name: win_outcome
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    expression: "SoloVictory if |win_candidates| == 1 else (SharedVictory if |win_candidates| >= 2 and trigger in {divine_intervention, monster_kill} else Ongoing)"
+    variables: [win_candidates, win_level, trigger]
+    output: "Ongoing | SoloVictory | SharedVictory"
+    referenced_by: [design/gdd/combat-bribery.md]
+
+  - name: total_gear_bonus
+    source: design/gdd/character-equipment.md
+    status: draft
+    expression: "sum(effective_card_bonus(i) for i in active_items) + (hireling_base_bonus if has_hireling else 0)"
+    variables: [effective_card_bonus, active_items, has_hireling, hireling_base_bonus]
+    output: "-10 to +45 typical (unclamped; theoretical -150 to +301; 0 when empty; excludes 90 deg InBackpack and cursed items; includes attached item_enhancer bonuses)"
+    referenced_by: [design/gdd/combat-bribery.md]
+
+  - name: used_hand_slots
+    source: design/gdd/character-equipment.md
+    status: draft
+    expression: "equipped_hand_1_count + (2 * equipped_hand_2_count)"
+    variables: [equipped_hand_1_count, equipped_hand_2_count, max_hand_slots, extra_hand_slots_bonus]
+    output: "0 to 4 (must satisfy <= max_hand_slots + extra_hand_slots_bonus; hand_0 Elsiz(!)/Cheat/Hireling excluded; hand_2 blocked under Tiny Hands curse)"
+    referenced_by: []
+
+  - name: active_big_items_used
+    source: design/gdd/character-equipment.md
+    status: draft
+    expression: "count(i in Equipped where i.is_big == true and i.counts_toward_big_limit == true)"
+    variables: [Equipped, is_dwarf, base_big_item_limit, counts_toward_big_limit]
+    output: "0 to 1 for non-Dwarf; unlimited for Dwarf (InBackpack/Cheat/Hireling/Siege Engine exempt items excluded)"
+    referenced_by: []
+
+  - name: can_pickup_backpack_item
+    source: design/gdd/character-equipment.md
+    status: draft
+    expression: "is_own_turn and (phase in {StartOfTurnPrep, PostActionAndTradeGate}) and (not is_dead_awaiting_respawn) and (not in_combat) and (hand_count < hand_limit)"
+    variables: [is_own_turn, phase, is_dead_awaiting_respawn, in_combat, hand_count, base_hand_limit, dwarf_hand_limit, is_dwarf]
+    output: "bool (true only on own turn outside combat in StartOfTurnPrep/PostActionAndTradeGate while alive and hand_count < hand_limit)"
+    referenced_by: [design/gdd/card-deck-engine.md]
+
+  - name: player_combat_power
+    source: design/gdd/combat-bribery.md
+    status: draft
+    expression: "(owner_level + owner_gear_bonus + owner_curse_penalty) + ((helper_level + helper_gear_bonus + helper_curse_penalty) if has_helper else 0) + player_side_card_modifiers"
+    variables: [owner_level, owner_gear_bonus, owner_curse_penalty, has_helper, helper_level, helper_gear_bonus, helper_curse_penalty, player_side_card_modifiers]
+    output: "-48 to +138 typical (unclamped; theoretical -328 to +650 with unclamped total_gear_bonus)"
+    referenced_by: [design/gdd/turn-state-machine.md]
+
+  - name: monster_combat_power
+    source: design/gdd/combat-bribery.md
+    status: draft
+    expression: "max(min_monster_combat_power, sum(max(min_monster_combat_power, m.monster_level + m.conditional_vs_combatants_bonus + m.targeted_modifiers) for m in active_monsters) + shared_monster_side_modifiers)"
+    variables: [min_monster_combat_power, active_monsters, m.monster_level, m.conditional_vs_combatants_bonus, m.targeted_modifiers, shared_monster_side_modifiers]
+    output: "1 to +140 typical (unclamped ceiling, theoretical +385; per-monster and total floor 1; shared_monster_side_modifiers >= 0)"
+    referenced_by: [design/gdd/turn-state-machine.md]
+
+  - name: is_player_side_winning
+    source: design/gdd/combat-bribery.md
+    status: draft
+    expression: "(player_combat_power >= monster_combat_power) if has_warrior_on_player_side else (player_combat_power > monster_combat_power)"
+    variables: [player_combat_power, monster_combat_power, has_warrior_on_player_side]
+    output: "bool (true = players win, false = monsters win)"
+    referenced_by: []
+
+  - name: resolved_treasure_split
+    source: design/gdd/combat-bribery.md
+    status: draft
+    expression: "(0, 0) if total_monster_treasures == 0 else ((total_monster_treasures, 0) if not has_helper else ((base_owner_share + (total_monster_treasures - base_agreed_total), base_helper_share) if total_monster_treasures >= base_agreed_total else (choice_split(owner_single_treasure_choice) if (total_monster_treasures == 1 and base_helper_share > 0) else step_reduce_higher(base_owner_share, base_helper_share, base_agreed_total - total_monster_treasures))))"
+    variables: [has_helper, rewarded_monsters, min_treasures_per_slain_monster, m.treasures_reward, m.treasure_modifier, agreed_owner_treasures, agreed_helper_treasures, renegotiated_added_owner, renegotiated_added_helper, base_helper_share, owner_single_treasure_choice]
+    output: "(owner_share, helper_share) non-negative int pair summing to total_monster_treasures (extra defaults to owner if un-renegotiated; 1-treasure prompt only when base_helper_share > 0)"
+    referenced_by: []
+
+  - name: effective_escape_roll
+    source: design/gdd/combat-bribery.md
+    status: draft
+    expression: "raw_d6_roll + player_escape_modifier + monster_escape_modifier"
+    variables: [raw_d6_roll, player_escape_modifier, monster_escape_modifier, base_escape_target, is_auto_escape]
+    output: "-9 to +14 (succeeds when is_auto_escape or effective_escape_roll >= base_escape_target)"
+    referenced_by: []
+
+constants:
+  - name: total_treasure_cards
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 73
+    unit: cards
+    description: "Total Base Game Treasure deck card copies analyzed from Munchkin-Hazine-Kart.pdf"
+    referenced_by: []
+
+  - name: total_door_cards
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 95
+    unit: cards
+    description: "Confirmed Base Game Door deck card count (95 playable cards audited from physical Munchkin_Kapı_Kart set)"
+    referenced_by: []
+
+  - name: deli_balta_treasure_cards
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 44
+    unit: cards
+    description: "Munchkin 2: Deli Balta (Unnatural Axe) expansion Treasure deck card copies audited from physical Munchkin_DeliBalta_Hazine_Kart set"
+    referenced_by: []
+
+  - name: deli_balta_door_cards
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 64
+    unit: cards
+    description: "Munchkin 2: Deli Balta (Unnatural Axe) expansion Door deck card copies audited from physical Munchkin_DeliBalta_Kapı_Kart set (incl. YOK OL!)"
+    referenced_by: []
+
+  - name: initial_hand_per_deck
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 4
+    unit: cards
+    description: "Starting cards dealt to each player from each deck (4 Door + 4 Treasure)"
+    referenced_by: [design/gdd/turn-state-machine.md]
+
+  - name: post_combat_window_sec
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 8.0
+    unit: seconds
+    description: "Post-combat final intervention countdown after all players pass"
+    referenced_by: [design/gdd/multiplayer-lobby-sync.md, design/gdd/turn-state-machine.md, design/gdd/combat-bribery.md]
+
+  - name: post_combat_max_cards
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 1
+    unit: cards
+    description: "Single-card lock limit in PostCombatWindow8s (first fair accepted card locks the window)"
+    referenced_by: [design/gdd/multiplayer-lobby-sync.md, design/gdd/combat-bribery.md]
+
+  - name: contention_window_ms
+    source: design/gdd/card-deck-engine.md
+    status: draft
+    value: 150
+    unit: ms
+    description: "RTT-compensated fair contention window preventing 0ms local-player latency advantage"
+    referenced_by: [design/gdd/multiplayer-lobby-sync.md, design/gdd/combat-bribery.md]
+
+  - name: heartbeat_interval_sec
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 1.0
+    unit: seconds
+    description: "Ping/pong heartbeat send interval (1 Hz)"
+    referenced_by: []
+
+  - name: heartbeat_timeout_sec
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 10.0
+    unit: seconds
+    description: "Missing heartbeat threshold before seat enters DisconnectedWaiting"
+    referenced_by: [design/gdd/turn-state-machine.md, design/gdd/combat-bribery.md]
+
+  - name: reconnect_wait_sec
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 60
+    unit: seconds
+    description: "Pause duration waiting for a disconnected player before opening ReconnectVote"
+    referenced_by: []
+
+  - name: max_packet_bytes
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 32768
+    unit: bytes
+    description: "Maximum accepted incoming network packet payload size"
+    referenced_by: []
+
+  - name: max_chat_chars
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 240
+    unit: chars
+    description: "Maximum character length per in-game text chat message"
+    referenced_by: []
+
+  - name: chat_cooldown_sec
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 1.0
+    unit: seconds
+    description: "Per-player rate-limit cooldown between text chat messages"
+    referenced_by: []
+
+  - name: emote_cooldown_sec
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 2.0
+    unit: seconds
+    description: "Per-player rate-limit cooldown between quick emotes"
+    referenced_by: []
+
+  - name: min_level
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    value: 1
+    unit: level
+    description: "Minimum possible player level (floor against curses and Bad Stuff)"
+    referenced_by: [design/gdd/combat-bribery.md]
+
+  - name: win_level
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    value: 10
+    unit: level
+    description: "Target level required to win the match (monster kill or Cleric Divine Intervention)"
+    referenced_by: [design/gdd/combat-bribery.md]
+
+  - name: base_hand_limit
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    value: 5
+    unit: cards
+    description: "Standard end-of-turn Charity hand limit (excludes InBackpack)"
+    referenced_by: [design/gdd/character-equipment.md]
+
+  - name: dwarf_hand_limit
+    source: design/gdd/turn-state-machine.md
+    status: draft
+    value: 6
+    unit: cards
+    description: "Dwarf race end-of-turn Charity hand limit (excludes InBackpack)"
+    referenced_by: [design/gdd/character-equipment.md]
+
+  - name: max_hand_slots
+    source: design/gdd/character-equipment.md
+    status: draft
+    value: 2
+    unit: slots
+    description: "Standard equipped hand slot capacity (2x hand_1 or 1x hand_2)"
+    referenced_by: []
+
+  - name: base_big_item_limit
+    source: design/gdd/character-equipment.md
+    status: draft
+    value: 1
+    unit: items
+    description: "Maximum simultaneously Equipped Big items for non-Dwarf characters (Dwarf unlimited; excess rotates 90 deg to InBackpack)"
+    referenced_by: [design/gdd/card-deck-engine.md]
+
+  - name: hireling_base_bonus
+    source: design/gdd/character-equipment.md
+    status: draft
+    value: 1
+    unit: combat_bonus
+    description: "Base combat bonus granted by an active Hireling (Hamal) in addition to carrying 1 locked item"
+    referenced_by: []
+
+  - name: min_monster_combat_power
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: 1
+    unit: combat_power
+    description: "Minimum effective combat power floor per individual active monster"
+    referenced_by: []
+
+  - name: min_treasures_per_slain_monster
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: 0
+    unit: cards
+    description: "Minimum treasures yielded by a slain monster after treasure-reduction card effects (base monsters start >= 1)"
+    referenced_by: []
+
+  - name: base_escape_target
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: 5
+    unit: dice_total
+    description: "Net 1d6 escape roll threshold required to run away (5+ succeeds unless auto-escape applies)"
+    referenced_by: []
+
+  - name: gender_curse_combat_penalty
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: -5
+    unit: combat_power
+    description: "One-combat penalty following a gender-change curse: applies immediately (-5) to current combat if cursed mid-combat and resets in CombatCleanup, or applies to and resets in the player's next combat if cursed outside combat"
+    referenced_by: [design/gdd/character-equipment.md]
+
+  - name: max_active_helpers
+    source: design/gdd/combat-bribery.md
+    status: draft
+    revised: 2026-12-16
+    value: 1
+    unit: players
+    # was: "Maximum total helpers allowed over an entire combat (solo fighter may hire mid-combat, but no replacement after bailout/death)" before 2026-12-16
+    description: "Maximum simultaneous helpers allowed (1 total per combat by default; when allow_helper_bailout_escape == true and helper voluntarily bails out, Bribery re-opens for a replacement; no replacement on death or card removal)"
+    referenced_by: []
+
+  - name: elf_helper_level_reward
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: 1
+    unit: level
+    description: "Level gained by an Elf helper per monster slain in a victorious combat"
+    referenced_by: []
+
+  - name: after_escape_roll_window_sec
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: 10.0
+    unit: seconds
+    description: "FIFO multi-card reaction window duration after each escape die roll (resets on legal play/re-roll and from 10.0s on disconnect; closes early on is_auto_escape or all-alive pass)"
+    referenced_by: [design/gdd/card-deck-engine.md, design/gdd/multiplayer-lobby-sync.md, design/gdd/turn-state-machine.md]
+
+  - name: allow_helper_bailout_escape
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: false
+    unit: bool
+    description: "Pre-match lobby toggle controlling whether an active combat helper may initiate individual HelperBailoutEscape (default false = classic Munchkin)"
+    referenced_by: [design/gdd/combat-bribery.md]
+
+  - name: min_players
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 3
+    unit: players
+    description: "Minimum total seats (human + AI bots) required to start a match"
+    referenced_by: [design/gdd/card-deck-engine.md, design/gdd/turn-state-machine.md]
+
+  - name: max_players
+    source: design/gdd/multiplayer-lobby-sync.md
+    status: draft
+    value: 6
+    unit: players
+    description: "Maximum total seats (human + AI bots) supported in a match"
+    referenced_by: [design/gdd/card-deck-engine.md, design/gdd/turn-state-machine.md]
+
+  - name: orc_overkill_margin
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: 10
+    unit: combat_power
+    description: "Strict combat power lead (> 10, i.e. >= 11) required for a solo Orc to earn bonus level on victory"
+    referenced_by: [design/gdd/turn-state-machine.md, design/gdd/character-equipment.md]
+
+  - name: orc_overkill_bonus_level
+    source: design/gdd/combat-bribery.md
+    status: draft
+    value: 1
+    unit: level
+    description: "Bonus level awarded when a solo Orc defeats monster(s) by strictly > orc_overkill_margin"
+    referenced_by: [design/gdd/turn-state-machine.md]
+
+  - name: orc_curse_cancel_level_cost
+    source: design/gdd/character-equipment.md
+    status: draft
+    value: 1
+    unit: level
+    description: "Level cost paid by an Orc (only when current_level > 1) to ignore a Curse targeting them"
+    referenced_by: []
+
+  - name: extra_hand_slots_coat_of_arms
+    source: design/gdd/character-equipment.md
+    status: draft
+    value: 2
+    unit: slots
+    description: "Additional active hand slot capacity granted while Kolluk Kuvvetleri (Coat of Arms) is in play"
+    referenced_by: []
+
+  - name: item_enhancer_doom_bonus
+    source: design/gdd/character-equipment.md
+    status: draft
+    value: 2
+    unit: combat_bonus
+    description: "Permanent combat bonus added to an attached bonus-giving Item by Kıyametin... (. . . of Doom!)"
+    referenced_by: []
+
+  - name: mandatory_choice_afk_sec
+    source: design/gdd/character-equipment.md
+    status: draft
+    value: 120
+    unit: seconds
+    description: "Wait threshold during mid-combat mandatory Curse choices before opening a strict-majority AFK auto-pick/bot-takeover vote"
+    referenced_by: [design/gdd/combat-bribery.md, design/gdd/multiplayer-lobby-sync.md]

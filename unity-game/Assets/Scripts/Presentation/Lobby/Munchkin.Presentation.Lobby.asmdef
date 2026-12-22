@@ -1,0 +1,6 @@
+{
+  "name": "Munchkin.Presentation.Lobby",
+  "rootNamespace": "Munchkin.Presentation.Lobby",
+  "references": ["Munchkin.Foundation.Contracts","Munchkin.Presentation.Artwork"],
+  "autoReferenced": false
+}

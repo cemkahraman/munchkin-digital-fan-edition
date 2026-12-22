@@ -1,0 +1,309 @@
+# Munchkin PC — Technical Requirements Registry
+# Status values: "active", "deprecated", "superseded-by: TR-<system>-NNN" (always quote values containing colons)
+# IDs are permanent once registered; never renumber or delete existing entries.
+
+version: 2
+last_updated: "2026-12-17"
+engine: "Unity 6000.6.11f1"
+
+requirements:
+  - id: "TR-card-001"
+    gdd: "design/gdd/card-deck-engine.md"
+    system: "#1 Card & Deck Data Engine"
+    domain: "Core / Data"
+    requirement: "276 kartlık (168 Base + 108 Deli Balta, modüler ek paket) snake_case JSON şema, manifest SHA-256 ve DTO yükleyici"
+    adrs: ["ADR-0003"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-card-002"
+    gdd: "design/gdd/card-deck-engine.md"
+    system: "#1 Card & Deck Data Engine"
+    domain: "Core"
+    requirement: "Deterministik tohumlu RNG (match_seed, serileştirilebilir PRNG) ve InDeck..ExiledFromMatch bölge makinesi"
+    adrs: ["ADR-0001", "ADR-0004"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-card-003"
+    gdd: "design/gdd/card-deck-engine.md"
+    system: "#1 Card & Deck Data Engine"
+    domain: "Core"
+    requirement: "9 timing_window değeri (anytime_exile_cancel dahil), 5 ResolutionWindow ve ölü oyuncu tüm pencere engeli"
+    adrs: ["ADR-0001", "ADR-0003"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-card-004"
+    gdd: "design/gdd/card-deck-engine.md"
+    system: "#1 Card & Deck Data Engine"
+    domain: "Core"
+    requirement: "effective_card_bonus (-10..+26, attached_enhancer_bonus, has_cursed_thingy sıfırlaması, ignore_restrictions, curse_origin)"
+    adrs: ["ADR-0003", "ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-card-005"
+    gdd: "design/gdd/card-deck-engine.md"
+    system: "#1 Card & Deck Data Engine"
+    domain: "Presentation / Data"
+    requirement: "Munchkin_AllAssets uzantısız görsel anahtar eşleme sözleşmesi (Resources.Load() yasak)"
+    adrs: ["ADR-0003", "ADR-0005"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-net-001"
+    gdd: "design/gdd/multiplayer-lobby-sync.md"
+    system: "#2 Multiplayer & Lobby Sync"
+    domain: "Networking"
+    requirement: "Tarafsız MatchServer yetkisi, sıfır Host ayrıcalığı ve istemci başına gizli el/deste filtresi (PrivacyGate)"
+    adrs: ["ADR-0001", "ADR-0002"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-net-002"
+    gdd: "design/gdd/multiplayer-lobby-sync.md"
+    system: "#2 Multiplayer & Lobby Sync"
+    domain: "Networking"
+    requirement: "NGO 2.x + com.unity.services.multiplayer Relay (dtls) + Direct IP yedeği, sürümlü el sıkışma, spam ve boyut sınırları"
+    adrs: ["ADR-0002"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-net-003"
+    gdd: "design/gdd/multiplayer-lobby-sync.md"
+    system: "#2 Multiplayer & Lobby Sync"
+    domain: "Networking"
+    requirement: "150 ms RTT telafili (compensated_reaction_ms) eşzamanlı reaksiyon FIFO hakemliği (Stopwatch)"
+    adrs: ["ADR-0002"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-net-004"
+    gdd: "design/gdd/multiplayer-lobby-sync.md"
+    system: "#2 Multiplayer & Lobby Sync"
+    domain: "Networking / Core"
+    requirement: "Sunucu saatiyle takvim/tarih bazlı kart kuralı doğrulaması (IServerClock.UtcNow)"
+    adrs: ["ADR-0002"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-net-005"
+    gdd: "design/gdd/multiplayer-lobby-sync.md"
+    system: "#2 Multiplayer & Lobby Sync"
+    domain: "Networking / Core"
+    requirement: "10s+60s kopma duraklatması, 120s AFK salt çoğunluk oylaması (vote_bot_takeover_passed), bot devri ve resync"
+    adrs: ["ADR-0002", "ADR-0008"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-net-006"
+    gdd: "design/gdd/multiplayer-lobby-sync.md"
+    system: "#2 Multiplayer & Lobby Sync"
+    domain: "Save/Load / Networking"
+    requirement: "Şifreli tur-sonu otomatik kayıt (AES-256-CBC + HMAC-SHA256), eş çoğaltma ve Host düşmesinde Kurtarma Lobisi"
+    adrs: ["ADR-0004"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-turn-001"
+    gdd: "design/gdd/turn-state-machine.md"
+    system: "#3 Turn State Machine & Win Rules"
+    domain: "Core"
+    requirement: "Klasik 5 fazlı tur durum makinesi (Quick Game kapalı), deterministik ilk koltuk ve TurnPaused"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-turn-002"
+    gdd: "design/gdd/turn-state-machine.md"
+    system: "#3 Turn State Machine & Win Rules"
+    domain: "Core"
+    requirement: "Seviye 1-10 yalnızca canavar keserek zafer kapısı (resolved_level, level_delta = -9..12, Jabberwock -8)"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-turn-003"
+    gdd: "design/gdd/turn-state-machine.md"
+    system: "#3 Turn State Machine & Win Rules"
+    domain: "Core"
+    requirement: "win_outcome (SoloVictory, SharedVictory: çoklu Keşiş İlahi Müdahale ve yasal Lv-8 Elf + ek canavar, zorla Lv-9 Elf)"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-turn-004"
+    gdd: "design/gdd/turn-state-machine.md"
+    system: "#3 Turn State Machine & Win Rules"
+    domain: "Core"
+    requirement: "Ölüm yağması (DeathLooting, Seviye/Irk/Sınıf korunumu, no_corpse_looting, 4+4 canlanma) ve İlahi Müdahale / YOK OL!"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-char-001"
+    gdd: "design/gdd/character-equipment.md"
+    system: "#4 Character, Equipment & Restrictions"
+    domain: "Core"
+    requirement: "Lobi başlangıç cinsiyeti (MatchInit) ve gender_curse_combat_penalty = -5 (pending_next_combat_penalty)"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-char-002"
+    gdd: "design/gdd/character-equipment.md"
+    system: "#4 Character, Equipment & Restrictions"
+    domain: "Core"
+    requirement: "Doğrudan InDiscard Irk/Sınıf değişimi/terki, Yarım Kan/Süper Munchkin, Ork lanet iptali ve Takma Sakal"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-char-003"
+    gdd: "design/gdd/character-equipment.md"
+    system: "#4 Character, Equipment & Restrictions"
+    domain: "Core"
+    requirement: "Yuvalar + extra_hand_slots_bonus, atomik SwapEquippedItem, aktif base_big_item_limit = 1 ve sınırsız 90° InBackpack"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-char-004"
+    gdd: "design/gdd/character-equipment.md"
+    system: "#4 Character, Equipment & Restrictions"
+    domain: "Core"
+    requirement: "Hamal (ActiveEmpty/ActiveCarryingLocked) ve Hile (CheatEquipped) yaşam döngüsü ve kısıt kuralları"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-char-005"
+    gdd: "design/gdd/character-equipment.md"
+    system: "#4 Character, Equipment & Restrictions"
+    domain: "Core"
+    requirement: "item_enhancer transferi, Lanetli Zamazingo kilit/temizliği (mekanik geri-takas engeli yok), Bumerançer ve 120s seçim duraklatması"
+    adrs: ["ADR-0001", "ADR-0007"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-combat-001"
+    gdd: "design/gdd/combat-bribery.md"
+    system: "#5 Combat, Open Bribery & Reaction Window"
+    domain: "Core"
+    requirement: "player_combat_power, canavar başı taban 1 monster_combat_power, Savaşçı beraberlik kırıcı, Ork >10 ve CombatAbilityHook"
+    adrs: ["ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-combat-002"
+    gdd: "design/gdd/combat-bribery.md"
+    system: "#5 Combat, Open Bribery & Reaction Window"
+    domain: "Core / Networking"
+    requirement: "Açık rüşvet (BriberyOfferState, resolved_treasure_split), Cezbedici Dizlikler 0-hazine kilidi ve allow_helper_bailout_escape ikamesi"
+    adrs: ["ADR-0002", "ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-combat-003"
+    gdd: "design/gdd/combat-bribery.md"
+    system: "#5 Combat, Open Bribery & Reaction Window"
+    domain: "Core / Networking"
+    requirement: "PostCombatWindow8s (8.0s, kopmada sıfırlama, öz-kilitleme yasağı) ve PostCombatLockedSingle (Dilek Yüzüğü/YOK OL!)"
+    adrs: ["ADR-0002", "ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-combat-004"
+    gdd: "design/gdd/combat-bribery.md"
+    system: "#5 Combat, Open Bribery & Reaction Window"
+    domain: "Core"
+    requirement: "Truva Atı 2 modu (canavarlı 2. savaş ve canavarsız 0 hazine zafer) ve üçlü canavar sonuç kovası"
+    adrs: ["ADR-0002", "ADR-0001"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-combat-005"
+    gdd: "design/gdd/combat-bribery.md"
+    system: "#5 Combat, Open Bribery & Reaction Window"
+    domain: "Core / Networking"
+    requirement: "EscapeRollWindow (10.0s FIFO), yalnızca yenilirken gönüllü kaçış, sunucu yetkili 1d6 zar, is_auto_escape ve Bad Stuff"
+    adrs: ["ADR-0002", "ADR-0006"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-trade-001"
+    gdd: "design/gdd/systems-index.md"
+    system: "#6 Delayed Trade & Contract Risk"
+    domain: "Core / Networking"
+    requirement: "Tur-sıralı takas kontratları, Soft Obligation Lock, özel el önizleme/maskeli resync, 3 olay iptali ve Noel Dayı uyumu"
+    adrs: ["ADR-0007", "ADR-0002"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-econ-001"
+    gdd: "design/gdd/systems-index.md"
+    system: "#7 Gold Selling & Charity"
+    domain: "Core"
+    requirement: "1000 Altın = 1 Seviye (9->10 ve 8+2000g engelli), Buçukluk 2x, atomik Charity ve eşit en düşük seviye takdiri"
+    adrs: ["ADR-0007"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-ui-001"
+    gdd: "design/gdd/systems-index.md"
+    system: "#8 2.5D Tabletop, 3D Dice & VFX"
+    domain: "Rendering / UI / Physics"
+    requirement: "Yalnızca UI Toolkit (QQ-01), InputSystemUIInputModule, IPanel.Pick, ILocalizationFileProvider & ILocalizationService, URP RenderGraph, Effekseer, GPU-instanced kart ve Sculta 3D zar"
+    adrs: ["ADR-0005", "ADR-0006"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+    revised: "2026-12-17"
+
+  - id: "TR-ai-001"
+    gdd: "design/gdd/systems-index.md"
+    system: "#9 AI Bot Decision Engine"
+    domain: "Feature / AI"
+    requirement: "Yalnızca Contracts referanslı (BotObservationView) utility AI bot (1.5 ms yumuşak / <= 2.0 ms sert, SplitMix64, GuaranteedLegalFallback)"
+    adrs: ["ADR-0008"]
+    coverage: "covered"
+    status: "active"
+    registered: "2026-12-17"
+
+  - id: "TR-audio-001"
+    gdd: "design/gdd/systems-index.md"
+    system: "#10 Tabletop Audio & SFX"
+    domain: "Audio"
+    requirement: "Kart, zar, savaş, lanet ve UI olaylarını (UiSoundRequestedEvent, DiceBounceSfxEvent) salt okur dinleyen ses/SFX katmanı"
+    adrs: []
+    coverage: "gap"
+    status: "active"
+    registered: "2026-12-17"

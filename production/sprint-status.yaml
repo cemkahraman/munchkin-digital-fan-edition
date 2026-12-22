@@ -1,0 +1,37 @@
+# Aktif Sprint 4 uygulama paketi kullanıcı tarafından onaylandı.
+sprint: 4
+goal: "NGO köprüsü, özel eşya entegrasyonu, Direct IP lobisi ve masada ilk savaşlı turu doğrulamak."
+start: ""
+end: ""
+generated: "2026-12-18"
+updated: "2026-12-20"
+qa_status: "NOT ASSESSED"
+latest_qa: "production/qa/combat-tabletop-2026-12-20.md"
+stories:
+  - id: "2-6"
+    name: "NGO 2.x taşıma köprüsü, el sıkışması ve paket korumaları"
+    file: "production/epics/multiplayer-lobby-sync/story-006-ngo2-handshake-spam-bandwidth.md"
+    priority: must-have
+    status: in-progress
+    owner: ""
+    estimate_days: 2.5
+    blocker: "Üç süreçte savaş, reconnect, el gizliliği, yetkisiz karar reddi ve tur devri başarılı. Altı oyuncuda ölçülmüş trafik kabulü bekleniyor."
+  - id: "4-4"
+    name: "Lanetli eşya, Bumerançer, ölüm ve AFK entegrasyonu"
+    file: "production/epics/character-equipment/story-004-cursed-thingy-boomerang-death-afk.md"
+    priority: must-have
+    status: done
+    owner: ""
+    estimate_days: 1.5
+    blocker: ""
+  - id: "2-7"
+    name: "Direct IP lobisi ve Relay/Join Code canlı ağ doğrulaması"
+    file: "production/epics/multiplayer-lobby-sync/story-007-relay-join-code-direct-ip-playtest.md"
+    priority: must-have
+    status: in-progress
+    owner: ""
+    blocker: "Direct IP paketi uygulandı. Relay DTLS/Join Code ve dış bilgisayarlar arası oturum bekleniyor."
+
+# Sprint 3 dört story ile kapatıldı. Kanıt ve NOT ASSESSED QA sonucu sprint-003.md altında.
+# Sprint 4 kanıtları production/qa/qa-plan-sprint-004-2026-12-18.md içinde tutulur.
+# 1-8, 2-7, 3-6 ve 4-5 tamamlandı olarak işaretlenmedi.

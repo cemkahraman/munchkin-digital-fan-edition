@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "catalog_name": "Munchkin PC Modular Turkish Card Catalog",
+  "total_copies": 276,
+  "expansions": [
+    {
+      "expansion_id": "base_game",
+      "title_tr": "Temel Oyun",
+      "default_enabled": true,
+      "required": true,
+      "total_copies": 168
+    },
+    {
+      "expansion_id": "unnatural_axe",
+      "title_tr": "Munchkin 2: Deli Balta",
+      "default_enabled": true,
+      "required": false,
+      "total_copies": 108
+    }
+  ],
+  "files": [
+    {
+      "file": "cards_base_treasure.json",
+      "expansion_id": "base_game",
+      "deck_type": "treasure",
+      "unique_definitions": 72,
+      "total_copies": 73,
+      "sha256": "fc06e2bcd02bad6ff2dd19c944428a74f4dd8c5876cd9d3127ffb74d420b60b6"
+    },
+    {
+      "file": "cards_base_door.json",
+      "expansion_id": "base_game",
+      "deck_type": "door",
+      "unique_definitions": 75,
+      "total_copies": 95,
+      "sha256": "28a6bfe5dd82ab039dd478110bc0d0d0161608a62f5fced73746564e97337a57"
+    },
+    {
+      "file": "cards_deli_balta_treasure.json",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "unique_definitions": 43,
+      "total_copies": 44,
+      "sha256": "bae36af2f9288be107fabc065cfc8a8817a124d12af90d04b430bdda9d6dd4c0"
+    },
+    {
+      "file": "cards_deli_balta_door.json",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "unique_definitions": 59,
+      "total_copies": 64,
+      "sha256": "982cad5e93e6827027b147c938c062604bacdd457d8ad3ea0f691c1cf71282b7"
+    }
+  ]
+}

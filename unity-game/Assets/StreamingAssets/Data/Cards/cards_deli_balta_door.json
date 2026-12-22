@@ -1,0 +1,3300 @@
+{
+  "schema_version": 1,
+  "expansion_id": "unnatural_axe",
+  "deck_type": "door",
+  "unique_definitions": 59,
+  "total_copies": 64,
+  "cards": [
+    {
+      "card_id": "db_brood",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "enhancer",
+      "title_tr": "Çoluk Çombalak",
+      "english_title": "BROOD",
+      "description_tr": "Canavarı güçlendirir, yavrular ayrı hedef sayılmaz. Zaferde iki ek hazine gelir.",
+      "source_csv_ids": [
+        "caf7ee85-a0db-4d1f-8298-7d5de86071da"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Brood",
+      "art_asset_variants": [
+        "Card_Brood"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 10,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": {
+        "monster_level_delta": 10,
+        "treasure_delta": 2,
+        "item_bonus_delta": 0,
+        "adds_undead_tag": false,
+        "requires_non_undead": false,
+        "mutually_exclusive_with": []
+      },
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_cat_girl",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Kedi Kadın",
+      "english_title": "CAT GIRL",
+      "description_tr": "Orka karşı +5 alır. Yakalanırsan zar kadar el kartı atarsın.",
+      "source_csv_ids": [
+        "4fa8cee0-cd75-4e4f-b28c-97e5c0bb8fc2"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CatGirl",
+      "art_asset_variants": [
+        "Card_CatGirl"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "orc",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 9,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Orka karşı +5 alır. Yakalanırsan zar kadar el kartı atarsın.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_cheat",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Hile!",
+      "english_title": "CHEAT!",
+      "description_tr": "Bağlandığı eşyayı normal kullanım koşulları dışında kuşanmana izin verir. Eşyayla birlikte gider.",
+      "source_csv_ids": [
+        "941f05dc-69f5-42a0-95c5-b4e41a4ab087"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Cheat",
+      "art_asset_variants": [
+        "Card_Set2_Cheat"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "cheat_attach_to_item",
+      "effects": []
+    },
+    {
+      "card_id": "db_cleric",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "class",
+      "title_tr": "Keşiş",
+      "english_title": "CLERIC",
+      "description_tr": "Diriliş: Açık çekilecek kartları elinden kart atarak atık destesinden alabilir. Dönüşüm: Yaşayan Ölüler'e karşı en fazla 3 kart atıp her biriyle +3 güç kazanabilir.",
+      "source_csv_ids": [
+        "533ed8b4-61a8-4a9e-8f08-10ce770b1f2a"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Cleric",
+      "art_asset_variants": [
+        "Card_Set2_Cleric"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "class_cleric",
+      "effects": []
+    },
+    {
+      "card_id": "db_crawling_hand",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Gelmiş Gelmiş",
+      "english_title": "CRAWLING HAND",
+      "description_tr": "Yaşayan Ölü. Dilek Yüzüğü verirsen +3 bonus veren küçük eşyaya dönüşür.",
+      "source_csv_ids": [
+        "066c5450-9e85-4ec5-84df-338efe715fff"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CrawlingHand",
+      "art_asset_variants": [
+        "Card_CrawlingHand"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 5,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Yaşayan Ölü. Dilek Yüzüğü verirsen +3 bonus veren küçük eşyaya dönüşür.",
+        "no_corpse_looting": false,
+        "transform_to_item": {
+          "title_tr": "Gelmiş Gelmiş (Minik Dost)",
+          "slot": "none",
+          "is_big": false,
+          "base_bonus": 3,
+          "gold_value": 0
+        }
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": true,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "crawling_hand_wishing_ring_transform",
+      "effects": []
+    },
+    {
+      "card_id": "db_b_o",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Yemekte Pastırma Vardı",
+      "english_title": "B.O.",
+      "description_tr": "Mevcut veya bir sonraki savaşta yardımcı alamazsın; mevcut yardımcı ayrılır. Seyyar Burun ve Gölge Burun hazinesini bırakıp kaçar.",
+      "source_csv_ids": [
+        "2f1e7a30-a24d-4c9a-bac5-eb53743418b1"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CurseBO",
+      "art_asset_variants": [
+        "Card_CurseBO"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_big_feet",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! 53 Numara",
+      "english_title": "BIG FEET",
+      "description_tr": "Ayak ekipmanı giyemezsin ve mevcut ekipmanı kaybedersin.",
+      "source_csv_ids": [
+        "1141da13-8739-42ab-9312-41e2344cd19f"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CurseBigFeet",
+      "art_asset_variants": [
+        "Card_CurseBigFeet"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "curse_disable_footwear_slot",
+      "effects": []
+    },
+    {
+      "card_id": "db_cursed_thingy",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Lanetli Zamazingo",
+      "english_title": "CURSED THINGY",
+      "description_tr": "Bir eşyanın gücünü sıfırlar ve gönüllü çıkarılmasını engeller. Dilek Yüzüğü ile kalkar, hedefli lanetle yok olabilir, ölümde otomatik temizlenip ganimete tertemiz gider.",
+      "source_csv_ids": [
+        "c1b3c178-9b4d-4551-be76-9ba96b3b558a",
+        "87a845e0-c5ec-48ca-9492-663937a0b3e9"
+      ],
+      "copy_count": 2,
+      "art_asset_id": "Card_CurseCursedThingy",
+      "art_asset_variants": [
+        "Card_CurseCursedThingy",
+        "Card_CurseCursedThingy2"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "curse_cursed_thingy",
+      "effects": []
+    },
+    {
+      "card_id": "db_fools_gold",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Umut Fakirin Ekmeğidir",
+      "english_title": "FOOL’S GOLD",
+      "description_tr": "Mevcut veya bir sonraki savaştan hazine alamazsın.",
+      "source_csv_ids": [
+        "766d3874-0992-44ed-9c5f-499f990f43b8"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CurseFoolsGold",
+      "art_asset_variants": [
+        "Card_CurseFoolsGold"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_generosity",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Cömertlik",
+      "english_title": "GENEROSITY",
+      "description_tr": "Seçtiğin sırayla her rakibe oyundaki bir eşyanı verirsin; yetmezse kalanlar elinden 2 rastgele kart çeker.",
+      "source_csv_ids": [
+        "ff4be565-5154-4f79-b106-1f4e3087ec11"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CurseGenerosity",
+      "art_asset_variants": [
+        "Card_CurseGenerosity"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_lose_a_big_item",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Bir Büyük Eşya Kaybedin",
+      "english_title": "LOSE A BIG ITEM",
+      "description_tr": "Oyundaki büyük eşyalarından seçtiğin birini ıskartaya çıkarırsın.",
+      "source_csv_ids": [
+        "61b6dd4e-4879-453c-b83d-95dd71249c16"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_CurseLoseABigItem",
+      "art_asset_variants": [
+        "Card_Set2_CurseLoseABigItem"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_lose_a_small_item",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Bir Küçük Eşya Kaybedin",
+      "english_title": "LOSE A SMALL ITEM",
+      "description_tr": "Seçtiğin bir küçük eşyayı atarsın.",
+      "source_csv_ids": [
+        "8c4c7944-bb3f-4ba2-9ae2-f4b43a30a544"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_CurseLoseASmallItem",
+      "art_asset_variants": [
+        "Card_Set2_CurseLoseASmallItem"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_necrophobia",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Ölü Korkusu",
+      "english_title": "NECROPHOBIA",
+      "description_tr": "Yaşayan Ölü canavarlara karşı yardım edemezsin (savaşa sonradan girerse cezasız ayrılırsın); kendi savaşında Yaşayan Ölü gelirse yardım alamaz ve kaçmak zorunda kalırsın.",
+      "source_csv_ids": [
+        "05e9b4ff-b025-4d0c-9bf6-1e5e9869226c"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CurseNecrophobia",
+      "art_asset_variants": [
+        "Card_CurseNecrophobia"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "curse_necrophobia",
+      "effects": []
+    },
+    {
+      "card_id": "db_new_edition_rules",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Final Haftası",
+      "english_title": "NEW EDITION RULES",
+      "description_tr": "Herkes 1 seviye kaybeder. Dilek Yüzüğü oynayan oyuncu kendisini ve seçtiği diğer oyuncuları kurtarabilir.",
+      "source_csv_ids": [
+        "b23af1fe-1e2d-4b3a-b1d8-1fa60ce32b43"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CurseNewEditionRules",
+      "art_asset_variants": [
+        "Card_CurseNewEditionRules"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "curse_new_edition_rules",
+      "effects": []
+    },
+    {
+      "card_id": "db_tiny_hands",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "curse",
+      "title_tr": "Lanet! Minimini Eller",
+      "english_title": "TINY HANDS",
+      "description_tr": "Bir elden fazlasını isteyen eşyaları taşıyamazsın.",
+      "source_csv_ids": [
+        "c647f1d8-c763-4004-9e93-db4687c5aeb3"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CurseTinyHands",
+      "art_asset_variants": [
+        "Card_CurseTinyHands"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "curse_ban_two_handed_items",
+      "effects": []
+    },
+    {
+      "card_id": "db_dead",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Ölü Ayı Oynamaz",
+      "english_title": "DEAD",
+      "description_tr": "Seçilen canavarı savaş dışı bırakır ve hazinesini verir. Bu yolla seviye kazanılmaz.",
+      "source_csv_ids": [
+        "7ab2bff0-9fc4-47db-9ff1-0ecab3ab728b"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Dead",
+      "art_asset_variants": [
+        "Card_Dead"
+      ],
+      "timing_window": "post_combat_window",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "dead_remove_monster_keep_treasure",
+      "effects": []
+    },
+    {
+      "card_id": "db_dead_broke",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Ölümüne Züğürt",
+      "english_title": "DEAD BROKE",
+      "description_tr": "Hedef canavarın hazine ödülünü sıfırlar.",
+      "source_csv_ids": [
+        "cba01cfd-0ef5-4ff8-99d9-362a45dbfea6"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_DeadBroke",
+      "art_asset_variants": [
+        "Card_DeadBroke"
+      ],
+      "timing_window": "post_combat_window",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "dead_broke_zero_treasures",
+      "effects": []
+    },
+    {
+      "card_id": "db_deck_of_too_many_things",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Kirli Çıkı",
+      "english_title": "DECK OF TOO MANY THINGS",
+      "description_tr": "Kendi turunda elindeki istediğin kadar kartı atar ve iki desteden aynı sayıda kapalı kart çekersin.",
+      "source_csv_ids": [
+        "a6f163da-dcd9-4794-a595-2709f30e6d9d"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_DeckOfTooManyThings",
+      "art_asset_variants": [
+        "Card_DeckOfTooManyThings"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "deck_of_too_many_things_swap",
+      "effects": []
+    },
+    {
+      "card_id": "db_dwarf",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "race",
+      "title_tr": "Cüce",
+      "english_title": "DWARF",
+      "description_tr": "Büyük eşya taşıma ve kuşanma sınırı kalkar, el sınırı altı karta çıkar.",
+      "source_csv_ids": [
+        "d0393cf7-793f-414b-befa-4de568ffef46"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Dwarf",
+      "art_asset_variants": [
+        "Card_Set2_Dwarf"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "race_dwarf",
+      "effects": []
+    },
+    {
+      "card_id": "db_find_a_map",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "T.C. Zindan Yolları Haritası",
+      "english_title": "FIND A MAP",
+      "description_tr": "Kendi turunda sıradaki üç Kapı kartına gizlice bakıp sıralarını değiştirebilirsin.",
+      "source_csv_ids": [
+        "f3c0a8a4-a0d4-4753-9d11-980efdae1964"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_FindAMap",
+      "art_asset_variants": [
+        "Card_FindAMap"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "find_a_map_peek_reorder_3",
+      "effects": []
+    },
+    {
+      "card_id": "db_friendly",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "enhancer",
+      "title_tr": "Dost Canlısı",
+      "english_title": "FRIENDLY",
+      "description_tr": "Canavarların hazinesini savaşmadan almayı sağlar. Yine de savaşırsan her canavar iki zar toplamı kadar güçlenir.",
+      "source_csv_ids": [
+        "13ecd85a-5fa9-46d1-ab51-635f73ad64f1"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Friendly",
+      "art_asset_variants": [
+        "Card_Friendly"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": {
+        "monster_level_delta": 0,
+        "treasure_delta": 0,
+        "item_bonus_delta": 0,
+        "adds_undead_tag": false,
+        "requires_non_undead": false,
+        "mutually_exclusive_with": [
+          "base_enraged",
+          "db_sleeping"
+        ]
+      },
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "friendly_loot_or_2d6_fight",
+      "effects": []
+    },
+    {
+      "card_id": "db_frost_giant",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Kardan-a-Man",
+      "english_title": "FROST GIANT",
+      "description_tr": "Ateş eşyaları iki kat etkili olur. Yakalanırsan bütün ateş eşyalarını kaybedersin.",
+      "source_csv_ids": [
+        "6556649d-6af9-45b0-acd1-fd4ec9f7116c"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_FrostGiant",
+      "art_asset_variants": [
+        "Card_FrostGiant"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 15,
+        "treasures_reward": 4,
+        "levels_reward": 2,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Ateş eşyaları iki kat etkili olur. Yakalanırsan bütün ateş eşyalarını kaybedersin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "frost_giant_double_fire_items",
+      "effects": []
+    },
+    {
+      "card_id": "db_fungus",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Kültürsüz Mantar",
+      "english_title": "FUNGUS",
+      "description_tr": "Devasa etkisi +10 yerine +25 verir. Yakalanan Elf iki, diğerleri bir seviye kaybeder. Devasa durumda ceza iki kattır.",
+      "source_csv_ids": [
+        "32aff1b5-69ea-45bd-bac8-b1162bee6f13"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Fungus",
+      "art_asset_variants": [
+        "Card_Fungus"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 5,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Devasa etkisi +10 yerine +25 verir. Yakalanan Elf iki, diğerleri bir seviye kaybeder. Devasa durumda ceza iki kattır.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "fungus_humongous_25_and_double_bad_stuff",
+      "effects": []
+    },
+    {
+      "card_id": "db_giant_cockroach",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Entel Karafatma",
+      "english_title": "GIANT COCKROACH",
+      "description_tr": "Elf veya insana karşı güçlenir. Yakalanırsan başlığını kaybedersin.",
+      "source_csv_ids": [
+        "00fb3af3-d485-42f0-a04a-956c990f55e4"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_GiantCockroach",
+      "art_asset_variants": [
+        "Card_GiantCockroach"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "elf",
+            "delta": 5,
+            "notes": ""
+          },
+          {
+            "condition_type": "race",
+            "condition_value": "human",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 7,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Elf veya insana karşı güçlenir. Yakalanırsan başlığını kaybedersin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_giant_skunk",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Dev Kokarca",
+      "english_title": "GIANT SKUNK",
+      "description_tr": "Çoğu dış müdahaleyi ve yardımı engeller. Yakalanınca mevcut giysi ve zırhlarını elden çıkarana kadar yardım alamazsın.",
+      "source_csv_ids": [
+        "a8d0abb8-23d8-489f-b122-664dd4465e9b"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_GiantSkunk",
+      "art_asset_variants": [
+        "Card_GiantSkunk"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 9,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Mevcut giysi ve zırhlarını elden çıkarana kadar kimse yardım edemez ve bu eşyaların altın değeri yarıya düşer.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "giant_skunk_restrict_outsider_cards_and_stench",
+      "effects": []
+    },
+    {
+      "card_id": "db_grassy_gnoll",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Davar",
+      "english_title": "GRASSY GNOLL",
+      "description_tr": "İnsanlara karşı +5 alır. Yakalanınca üç seviye kaybedersin ve hemen attığın iksir başına birini geri alabilirsin.",
+      "source_csv_ids": [
+        "0286857d-ce4e-402f-8154-51143ab16963"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_GrassyGnoll",
+      "art_asset_variants": [
+        "Card_GrassyGnoll"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "human",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 7,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "3 seviye kaybedersin; hemen elinden attığın iksir başına 1 seviyesini geri alabilirsin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_hydrant",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Tulumbacılar",
+      "english_title": "HYDRANT",
+      "description_tr": "Yardımcın yoksa +5 alır. Seviye 2 ve altını izlemez. Yakalanan zar kadar seviye kaybeder.",
+      "source_csv_ids": [
+        "dbe53898-4246-457f-89cf-aa22283ad4a6"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Hydrant",
+      "art_asset_variants": [
+        "Card_Hydrant"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 15,
+        "treasures_reward": 4,
+        "levels_reward": 2,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": 2,
+        "bad_stuff_tr": "Yardımcın yoksa +5 alır. Seviye 2 ve altını izlemez. Yakalanan zar kadar seviye kaybeder.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "hydrant_plus_5_if_solo",
+      "effects": []
+    },
+    {
+      "card_id": "db_jabberwock",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Jabberwock",
+      "english_title": "JABBERWOCK",
+      "description_tr": "Cüceye ve Büyücüye ayrı ayrı +3 alır. Seviye 4 ve altını kovalamaz. Yakalandığında seviye 1’e inmekle eşyalarını kaybetmek arasında seçersin.",
+      "source_csv_ids": [
+        "56d0c585-a3be-4f9c-83ab-bb48831403bd"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Jabberwock",
+      "art_asset_variants": [
+        "Card_Jabberwock"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "dwarf",
+            "delta": 3,
+            "notes": ""
+          },
+          {
+            "condition_type": "class",
+            "condition_value": "wizard",
+            "delta": 3,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 17,
+        "treasures_reward": 4,
+        "levels_reward": 2,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": 4,
+        "bad_stuff_tr": "Seviye 1'e inmek ile bütün eşyalarını kaybetmek arasında seçim yaparsın. (Orijinal kanon kural)",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_judge_fredd",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Bekçi Murtaza",
+      "english_title": "JUDGE FREDD",
+      "description_tr": "Hırsıza karşı +5 alır. Yakalanırsan ölürsün ve eşyaların ganimete kalmaz.",
+      "source_csv_ids": [
+        "382c19e9-d735-4da0-b4bd-fc11ab56c796"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_JudgeFredd",
+      "art_asset_variants": [
+        "Card_JudgeFredd"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "class",
+            "condition_value": "thief",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 17,
+        "treasures_reward": 4,
+        "levels_reward": 2,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Ölürsün ve eşyaların ganimete/ölüm yağmasına kalmaz.",
+        "no_corpse_looting": true,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": true
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_lust_monster",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Libidobik Canavar",
+      "english_title": "LUST MONSTER",
+      "description_tr": "Karşı cinsten bir yardımcı gerektirir. Yakalanınca bir seviye kaybedersin ve sonraki savaşta el eşyaların etkisiz kalır.",
+      "source_csv_ids": [
+        "897a0aa1-1b1c-46f5-b170-973d3052d7b9"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_LustMonster",
+      "art_asset_variants": [
+        "Card_LustMonster"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 13,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Karşı cinsten bir yardımcı gerektirir. Yakalanınca bir seviye kaybedersin ve sonraki savaşta el eşyaların etkisiz kalır.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "lust_monster_require_opposite_sex_helper",
+      "effects": []
+    },
+    {
+      "card_id": "db_m_t_suit",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Patron Zırhı",
+      "english_title": "M.T. SUIT",
+      "description_tr": "Büyücü veya Hırsıza karşı +5 alır. Yakalanan üç seviye kaybeder.",
+      "source_csv_ids": [
+        "6d230485-142d-430b-ba98-38b544efc504"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_MTSuit",
+      "art_asset_variants": [
+        "Card_MTSuit"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "class",
+            "condition_value": "wizard",
+            "delta": 5,
+            "notes": ""
+          },
+          {
+            "condition_type": "class",
+            "condition_value": "thief",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 11,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Büyücü veya Hırsıza karşı +5 alır. Yakalanan üç seviye kaybeder.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": true,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_mommy",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "enhancer",
+      "title_tr": "Ana Yüreği",
+      "english_title": "MOMMY",
+      "description_tr": "Seviyesi en fazla 5 olan veya Bebek durumundaki canavarın 10 seviye daha güçlü bir eşini savaşa sokar.",
+      "source_csv_ids": [
+        "d5f665d8-3c04-483d-ae67-348e6ed36603"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Mommy",
+      "art_asset_variants": [
+        "Card_Mommy"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": {
+        "monster_level_delta": 0,
+        "treasure_delta": 0,
+        "item_bonus_delta": 0,
+        "adds_undead_tag": false,
+        "requires_non_undead": false,
+        "mutually_exclusive_with": []
+      },
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "mommy_spawn_twin_plus_10",
+      "effects": []
+    },
+    {
+      "card_id": "db_monster_the_gm_made_up_himself",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Oyun Yöneticisinin Bir Yerinden Uydurduğu Yaratık",
+      "english_title": "MONSTER THE GM MADE UP HIMSELF",
+      "description_tr": "Irk, sınıf, cinsiyet ve gün savaş gücünü değiştirebilir. Yakalanma cezası karakter özelliklerine göre farklılaşır.",
+      "source_csv_ids": [
+        "d2ebcfda-0ddf-4957-8a3f-583ff6b420f3"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_MonsterTheGMMadeUp",
+      "art_asset_variants": [
+        "Card_MonsterTheGMMadeUp"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "dwarf",
+            "delta": 4,
+            "notes": ""
+          },
+          {
+            "condition_type": "gender",
+            "condition_value": "female",
+            "delta": 2,
+            "notes": ""
+          },
+          {
+            "condition_type": "class",
+            "condition_value": "wizard",
+            "delta": -3,
+            "notes": ""
+          },
+          {
+            "condition_type": "server_day_of_week",
+            "condition_value": "saturday",
+            "delta": -2,
+            "notes": "MatchServer tarihine göre Cumartesi -2"
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 7,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Buçukluk 1, Elf 2 seviye; Erkek ek 1 seviye + 1 kart kaybeder; hiçbiri değilse 2 kart atar.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_moon_maidens",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Ay Cadıları",
+      "english_title": "MOON MAIDENS",
+      "description_tr": "Silah bonuslarını kapatır. Yakalanırsan elindeki kartları masaya açarsın.",
+      "source_csv_ids": [
+        "2608cecf-8072-4dc0-9b12-7c8cf4aab48a"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_MoonMaidens",
+      "art_asset_variants": [
+        "Card_MoonMaidens"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 7,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Elindeki kartları yüzü açık dizer ve her oyuncunun seçtiğin sırayla 1 kart çekmesini izlersin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "moon_maidens_disable_hand_weapons",
+      "effects": []
+    },
+    {
+      "card_id": "db_orc",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "race",
+      "title_tr": "Ork",
+      "english_title": "ORC",
+      "description_tr": "Bir lanet yerine, seviye 1 üzerinde olduğu sürece seviye kaybını seçebilir. Tek başına 10’dan büyük farkla kazanırsa bir ek seviye alır.",
+      "source_csv_ids": [
+        "d6a72a05-e576-46b3-a635-5ce0c9d2ce66",
+        "6d72af7d-aa54-4575-9d9c-b4dcbc7b4a02",
+        "2b07bbf8-142f-4bb2-97f9-1e956ba37fc8",
+        "57306f2f-4f86-4c81-bb3f-e7f1a14b1d48"
+      ],
+      "copy_count": 4,
+      "art_asset_id": "Card_Orc",
+      "art_asset_variants": [
+        "Card_Orc",
+        "Card_Orc2",
+        "Card_Orc3",
+        "Card_Orc4"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "race_orc",
+      "effects": []
+    },
+    {
+      "card_id": "db_pinata",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Piñata",
+      "english_title": "PIÑATA",
+      "description_tr": "Yenilince herkes bir açık hazine alır. Yakalanırsan sıradaki oyuncu atacağın bir eşyayı seçer.",
+      "source_csv_ids": [
+        "7399b5c4-66d1-42e4-9fe4-182cd93c26a4"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Pinata",
+      "art_asset_variants": [
+        "Card_Pinata"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 3,
+        "treasures_reward": 0,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Solundaki oyuncu önündeki bir kartı seçip ıskartaya atar.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "pinata_all_players_draw_1_treasure",
+      "effects": []
+    },
+    {
+      "card_id": "db_plague_rats",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Heder Olmuş Fareler",
+      "english_title": "PLAGUE RATS",
+      "description_tr": "Orktan kaçar ve hazinesini bırakır. Diğerleri kaçışa −1 alır ve yakalanırsa iki seviye kaybeder.",
+      "source_csv_ids": [
+        "41e09e30-2b2b-4740-992a-ae46d8b9e950"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_PlagueRats",
+      "art_asset_variants": [
+        "Card_PlagueRats"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 5,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": -1,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Orktan kaçar ve hazinesini bırakır. Diğerleri kaçışa −1 alır ve yakalanırsa iki seviye kaybeder.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "plague_rats_flee_from_orc",
+      "effects": []
+    },
+    {
+      "card_id": "db_psycho_squirrel",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Kaçık Sincap",
+      "english_title": "PSYCHO SQUIRREL",
+      "description_tr": "Kadın karakterlere ve çivili kasık zırhı giyenlere saldırmaz. Yakalanınca bir seviye kaybedersin.",
+      "source_csv_ids": [
+        "52bf26e0-274a-4731-96c5-054a3046ec99"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_PsychoSquirrel",
+      "art_asset_variants": [
+        "Card_PsychoSquirrel"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 3,
+        "treasures_reward": 1,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Kadın karakterlere ve çivili kasık zırhı giyenlere saldırmaz. Yakalanınca bir seviye kaybedersin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "psycho_squirrel_skip_female_or_spiked_codpiece",
+      "effects": []
+    },
+    {
+      "card_id": "db_pterodactyl",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Pterodactyl",
+      "english_title": "PTERODACTYL",
+      "description_tr": "Buçukluğa karşı +5 alır. Yakalanınca el kartlarını veya küçük eşyalarının tamamını atarsın.",
+      "source_csv_ids": [
+        "398c80e7-adf2-48e6-adc4-e618e855810b"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Pterodactyl",
+      "art_asset_variants": [
+        "Card_Pterodactyl"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "halfling",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 11,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Buçukluğa karşı +5 alır. Yakalanınca el kartlarını veya küçük eşyalarının tamamını atarsın.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_santa",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Noel Dayı",
+      "english_title": "SANTA",
+      "description_tr": "Elfe karşı −5 alır. Yakalanan oyuncu bir canavarı tek başına öldürene kadar hazine alamaz.",
+      "source_csv_ids": [
+        "c5f292dd-687d-444b-9d20-19722347e7dd"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Santa",
+      "art_asset_variants": [
+        "Card_Santa"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "elf",
+            "delta": -5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 9,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Tek başına bir canavar öldürene kadar hiçbir yolla (diğer oyunculardan dahi) hazine alamazsın.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_scary_clowns",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Korkunçlu Palyaçolar",
+      "english_title": "SCARY CLOWNS",
+      "description_tr": "Buçukluğa karşı +5 alır. Yakalanınca üç seviye kaybedersin.",
+      "source_csv_ids": [
+        "4a563b3d-b814-40f3-8741-20da7183e80e"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_ScaryClowns",
+      "art_asset_variants": [
+        "Card_ScaryClowns"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "halfling",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 9,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Buçukluğa karşı +5 alır. Yakalanınca üç seviye kaybedersin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": true,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_sleeping",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "enhancer",
+      "title_tr": "Şekerlemeci",
+      "english_title": "SLEEPING",
+      "description_tr": "Canavarı zayıflatır ve ödülü en az bir kalacak şekilde azaltır. Öfkeli veya Dost canlısı etkileriyle birleştirilemez.",
+      "source_csv_ids": [
+        "a4ce96e7-32e3-43bd-a6fb-06913e035593"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Sleeping",
+      "art_asset_variants": [
+        "Card_Sleeping"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": -5,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": {
+        "monster_level_delta": -5,
+        "treasure_delta": -1,
+        "item_bonus_delta": 0,
+        "adds_undead_tag": false,
+        "requires_non_undead": false,
+        "mutually_exclusive_with": [
+          "base_enraged",
+          "db_friendly"
+        ]
+      },
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_snot_elemental",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Tatak",
+      "english_title": "SNOT ELEMENTAL",
+      "description_tr": "Elfe karşı +4 alır. Burun veya gölgesiyle savaşırsa ikisi de +10 alır. Yakalanan, ırkına bonus veren eşyaları kaybeder.",
+      "source_csv_ids": [
+        "bff778f8-3093-4892-8c0d-184fbf989141"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_SnotElemental",
+      "art_asset_variants": [
+        "Card_SnotElemental"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "elf",
+            "delta": 4,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 13,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Elfe karşı +4 alır. Burun veya gölgesiyle savaşırsa ikisi de +10 alır. Yakalanan, ırkına bonus veren eşyaları kaybeder.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "snot_elemental_nose_synergy_plus_10",
+      "effects": []
+    },
+    {
+      "card_id": "db_teddy_bear",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Ponçik Ayıcık",
+      "english_title": "TEDDY BEAR",
+      "description_tr": "Orka karşı +5 alır. Yakalanınca elini atarsın. Birden fazla kart attıysan bir hazine çekebilirsin.",
+      "source_csv_ids": [
+        "6a784535-4673-4b64-a935-7c9587ebee69"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_TeddyBear",
+      "art_asset_variants": [
+        "Card_TeddyBear"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "orc",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 5,
+        "treasures_reward": 2,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Orka karşı +5 alır. Yakalanınca elini atarsın. Birden fazla kart attıysan bir hazine çekebilirsin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_tentacle_demon",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Metrobüs Canavarı",
+      "english_title": "TENTACLE DEMON",
+      "description_tr": "Keşişe karşı +5 alır. Seviye 2 ve altını izlemez. Yakalanma ölümle sonuçlanır.",
+      "source_csv_ids": [
+        "736418dc-57ee-4268-b865-a922c7700eec"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_TentacleDemon",
+      "art_asset_variants": [
+        "Card_TentacleDemon"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "class",
+            "condition_value": "cleric",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 15,
+        "treasures_reward": 4,
+        "levels_reward": 2,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": 2,
+        "bad_stuff_tr": "Keşişe karşı +5 alır. Seviye 2 ve altını izlemez. Yakalanma ölümle sonuçlanır.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_the_mighty_germ",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Muazzam Mikrop",
+      "english_title": "THE MIGHTY GERM",
+      "description_tr": "Buçukluk onu doğrudan yenebilir. Yakalanırsan seçtiğin iki el kartını atarsın.",
+      "source_csv_ids": [
+        "a9b358e9-f165-4c8e-b4b3-41d7fa9dc517"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_TheMightyGerm",
+      "art_asset_variants": [
+        "Card_TheMightyGerm"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 3,
+        "treasures_reward": 1,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Buçukluk onu doğrudan yenebilir. Yakalanırsan seçtiğin iki el kartını atarsın.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "halfling_instakill",
+      "effects": []
+    },
+    {
+      "card_id": "db_the_shadow_nose",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Gölge Burun",
+      "english_title": "THE SHADOW NOSE",
+      "description_tr": "Yaşayan Ölü. Asıl Seyyar Burun'u etkileyen özel kartlardan etkilenir ama pazarlık/rüşvet kabul etmez. Kaçmana izin vermez, yakalanınca 3 seviye kaybedersin.",
+      "source_csv_ids": [
+        "b4fc6d65-458a-458e-a67e-d8d7fdb5c4b1"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_TheShadowNose",
+      "art_asset_variants": [
+        "Card_TheShadowNose"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 11,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": true,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Yaşayan Ölü. Asıl Seyyar Burun'u etkileyen özel kartlardan etkilenir ama pazarlık/rüşvet kabul etmez. Kaçmana izin vermez, yakalanınca 3 seviye kaybedersin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": true,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_thief",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "class",
+      "title_tr": "Hırsız",
+      "english_title": "THIEF",
+      "description_tr": "Kart harcayıp bir oyuncunun savaş gücünü −2 düşürebilir. Savaş dışındayken kart harcayıp küçük bir eşyayı çalmayı deneyebilir.",
+      "source_csv_ids": [
+        "3a8e6845-ee3e-4703-a6fc-4000c60f76b1"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Thief",
+      "art_asset_variants": [
+        "Card_Set2_Thief"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "class_thief",
+      "effects": []
+    },
+    {
+      "card_id": "db_thing_with_a_name_so_long_theres_no_room_for_a_picture_on_the_card",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Kartta Resme Yer Bırakmayacak Kadar Uzun İsimli Şey",
+      "english_title": "THING WITH A NAME SO LONG THERE’S NO ROOM FOR A PICTURE ON THE CARD",
+      "description_tr": "Savaşçıya karşı +5 alır. Yakalanan, sınıfına özel bonus veren eşyalarını kaybeder.",
+      "source_csv_ids": [
+        "d439c672-2626-44b2-ad07-422861051a56"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_ThingWithaNameSoLong",
+      "art_asset_variants": [
+        "Card_ThingWithaNameSoLong"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "class",
+            "condition_value": "warrior",
+            "delta": 5,
+            "notes": ""
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 13,
+        "treasures_reward": 3,
+        "levels_reward": 1,
+        "escape_modifier": 0,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Savaşçıya karşı +5 alır. Yakalanan, sınıfına özel bonus veren eşyalarını kaybeder.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_undead",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "enhancer",
+      "title_tr": "Yaşayan Ölü",
+      "english_title": "UNDEAD",
+      "description_tr": "Canavarı hortlağa dönüştürüp güçlendirir. Zaferde iki ek hazine verir.",
+      "source_csv_ids": [
+        "d9489114-374a-45f0-a402-184ae66c3360"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Undead",
+      "art_asset_variants": [
+        "Card_Undead"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 5,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": {
+        "monster_level_delta": 5,
+        "treasure_delta": 2,
+        "item_bonus_delta": 0,
+        "adds_undead_tag": true,
+        "requires_non_undead": true,
+        "mutually_exclusive_with": []
+      },
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_wandering_monster",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Avare Canavar",
+      "english_title": "WANDERING MONSTER",
+      "description_tr": "Devam eden savaşa elinden bir canavar eklersin. Kaçışlar her canavar için ayrı çözülür.",
+      "source_csv_ids": [
+        "48f618b9-7452-4678-92d9-96847082b5fd",
+        "15f7d0e1-f327-4561-a3c3-65b58cdf9957"
+      ],
+      "copy_count": 2,
+      "art_asset_id": "Card_Set2_WanderingMonster",
+      "art_asset_variants": [
+        "Card_Set2_WanderingMonster",
+        "Card_Set2_WanderingMonster2"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "wandering_monster_add",
+      "effects": []
+    },
+    {
+      "card_id": "db_warrior",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "class",
+      "title_tr": "Savaşçı",
+      "english_title": "WARRIOR",
+      "description_tr": "Savaşta en çok üç kart atıp her karttan +1 güç alır. Beraberlikleri kazanır.",
+      "source_csv_ids": [
+        "816e29bb-3974-4059-a456-362e6e0a7366"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Warrior",
+      "art_asset_variants": [
+        "Card_Set2_Warrior"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "class_warrior",
+      "effects": []
+    },
+    {
+      "card_id": "db_were_turtle",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "monster",
+      "title_tr": "Terbiyeci Kaplumbağa",
+      "english_title": "WERE-TURTLE",
+      "description_tr": "Kaçışa +2 verir. Yakalanırsan bir insan dışı ırkını kaybedersin. Zaten insansan etkilenmezsin.",
+      "source_csv_ids": [
+        "b0d6012c-e420-4133-9ddd-4a090e1982f6"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_WereTurtle",
+      "art_asset_variants": [
+        "Card_WereTurtle"
+      ],
+      "timing_window": "immediate_on_draw",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": {
+        "monster_level": 3,
+        "treasures_reward": 1,
+        "levels_reward": 1,
+        "escape_modifier": 2,
+        "cannot_run_away": false,
+        "will_not_pursue_level_lte": null,
+        "bad_stuff_tr": "Kaçışa +2 verir. Yakalanırsan bir insan dışı ırkını kaybedersin. Zaten insansan etkilenmezsin.",
+        "no_corpse_looting": false,
+        "transform_to_item": null
+      },
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_wizard",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "class",
+      "title_tr": "Büyücü",
+      "english_title": "WIZARD",
+      "description_tr": "Kaçış zarına kart atarak en çok +3 ekler. En az üç kartlık elini atarak bir canavardan seviye almadan hazinesini alabilir.",
+      "source_csv_ids": [
+        "77cee052-5c18-4f95-beb7-c606886c5e2b"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Wizard",
+      "art_asset_variants": [
+        "Card_Set2_Wizard"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "class_wizard",
+      "effects": []
+    },
+    {
+      "card_id": "db_elf",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "race",
+      "title_tr": "Elf",
+      "english_title": "ELF",
+      "description_tr": "Kaçışa +1 alır ve öldürülmesine yardım ettiği her canavar için bir seviye kazanır.",
+      "source_csv_ids": [
+        "ee09327a-b471-11ed-afa1-0242ac120002"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Elf",
+      "art_asset_variants": [
+        "Card_Set2_Elf"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "race_elf",
+      "effects": []
+    },
+    {
+      "card_id": "db_halfling",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "race",
+      "title_tr": "Buçukluk",
+      "english_title": "HALFLING",
+      "description_tr": "Her tur bir eşyayı iki katına satabilir. Başarısız kaçış zarını elinde kart kaldıkça her denemede bir kart atarak birden fazla kez tekrarlayabilir.",
+      "source_csv_ids": [
+        "ee09363a-b471-11ed-afa1-0242ac120002"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_Halfling",
+      "art_asset_variants": [
+        "Card_Set2_Halfling"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "race_halfling",
+      "effects": []
+    },
+    {
+      "card_id": "db_super_munchkin",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Süper Munchkin",
+      "english_title": "SUPER MUNCHKIN",
+      "description_tr": "İki sınıf kullanmana veya tek sınıfın avantajlarını dezavantajları olmadan almana izin verir.",
+      "source_csv_ids": [
+        "ee093a54-b471-11ed-afa1-0242ac120002"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_SuperMunchkin",
+      "art_asset_variants": [
+        "Card_Set2_SuperMunchkin"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "super_munchkin",
+      "effects": []
+    },
+    {
+      "card_id": "db_half_breed",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Melez",
+      "english_title": "HALF-BREED",
+      "description_tr": "İki ırk kullanmana veya tek ırkın avantajlarını dezavantajları olmadan almana izin verir.",
+      "source_csv_ids": [
+        "ee093c3e-b471-11ed-afa1-0242ac120002"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_HalfBreed",
+      "art_asset_variants": [
+        "Card_Set2_HalfBreed"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "half_breed",
+      "effects": []
+    },
+    {
+      "card_id": "db_annihilation",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "door",
+      "category": "special",
+      "title_tr": "Yok Ol!",
+      "english_title": "ANNIHILATION",
+      "description_tr": "Herhangi bir anda oyundan tümüyle çıkarmak istediğin oyundaki bir kart üzerinde oynayabilirsin; ilgili kart ıskarta destesine değil kalıcı olarak kutuya (ExiledFromMatch) yerleştirilir. Rakibin bir kartı oynadıktan hemen sonra oynarsan o kartın etkisi iptal edilir.",
+      "source_csv_ids": [],
+      "copy_count": 1,
+      "art_asset_id": "Card_Annihilation",
+      "art_asset_variants": [
+        "Card_Annihilation"
+      ],
+      "timing_window": "anytime_exile_cancel",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "annihilation_exile_or_cancel",
+      "effects": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<linker>
+  <assembly fullname="Munchkin.Foundation.Data" preserve="all" />
+  <assembly fullname="Munchkin.Foundation.Contracts">
+    <type fullname="Munchkin.Foundation.Contracts.MatchSnapshot" preserve="all" />
+    <type fullname="Munchkin.Foundation.Contracts.SavedSeat" preserve="all" />
+    <type fullname="Munchkin.Foundation.Contracts.SavedCard" preserve="all" />
+    <type fullname="Munchkin.Foundation.Contracts.SavedDeck" preserve="all" />
+    <type fullname="Munchkin.Foundation.Contracts.SavedLink" preserve="all" />
+    <type fullname="Munchkin.Foundation.Contracts.SavedSection" preserve="all" />
+  </assembly>
+  <assembly fullname="mscorlib">
+    <type fullname="System.Security.Cryptography.Aes" preserve="all" />
+    <type fullname="System.Security.Cryptography.HMACSHA256" preserve="all" />
+  </assembly>
+  <assembly fullname="System">
+    <type fullname="System.IO.Compression.GZipStream" preserve="all" />
+  </assembly>
+</linker>

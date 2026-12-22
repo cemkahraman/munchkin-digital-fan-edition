@@ -1,0 +1,7 @@
+{
+  "name": "Munchkin.Presentation.Artwork",
+  "autoReferenced": false,
+  "references": [
+    "Munchkin.Foundation.Contracts"
+  ]
+}

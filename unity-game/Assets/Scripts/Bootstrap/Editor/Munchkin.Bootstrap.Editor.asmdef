@@ -1,0 +1,7 @@
+{
+  "name": "Munchkin.Bootstrap.Editor",
+  "rootNamespace": "Munchkin.Bootstrap.Editor",
+  "references": ["Munchkin.Bootstrap", "Munchkin.Foundation.Contracts", "Munchkin.Infrastructure.Networking", "Unity.Netcode.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

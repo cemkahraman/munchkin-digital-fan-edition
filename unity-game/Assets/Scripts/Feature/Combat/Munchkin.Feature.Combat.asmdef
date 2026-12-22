@@ -1,0 +1,8 @@
+{
+    "name": "Munchkin.Feature.Combat",
+    "rootNamespace": "Munchkin.Feature.Combat",
+    "references": ["Munchkin.Foundation.Contracts"],
+    "autoReferenced": false,
+    "noEngineReferences": true,
+    "useGUIDs": false
+}

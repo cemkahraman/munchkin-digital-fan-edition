@@ -1,0 +1,73 @@
+﻿Deste sırası;Türkçe kart adı;İngilizce kart adı;Kart türü;Temel savaş bonusu;Koşullu veya tek kullanımlık bonus;Altın değeri;Canavar seviyesi;Hazine ödülü;Seviye ödülü;Kullanım şartı;Etki özeti;Kart kimliği
+1;1.000 ALTIN;1,000 GOLD PIECES;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;809a7b83-272b-4f46-9e6e-8b7db792beb6
+2;SERSERI BANDANASI;BAD-ASS BANDANA;Eşya;+3;;400;;;;Yalnızca insan kullanabilir.;Başlık olarak kuşanılır.;377084fc-4baa-4efa-944b-fd090892c031
+3;SERIN HIKAYE BIRADER;BOIL AN ANTHILL;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;9ea3a17f-97f6-4aa7-a1c0-a287ce74e8f7
+4;ÖLÜMCÜL BOT;BOOTS OF BUTT-KICKING;Eşya;+2;;400;;;;;Ayak ekipmanı olarak kuşanılır.;eb7c59af-c029-4b93-bf65-1cca669e1d1a
+5;TABANA KUVVET VEREN AYAKKABI;BOOTS OF RUNNING REALLY FAST;Eşya;;Kaçış +2;400;;;;;Kaçış zarına +2 verir.;1c542973-9445-452b-8bb9-c8de9c5e431b
+6;KURDELELI YAY;BOW WITH RIBBONS;Eşya;+4;;800;;;;Yalnızca Elf kullanabilir.;El ekipmanı olarak kuşanılır. 2 el kullanır.;a93afb4f-fc2a-489b-9f94-e5ee450af48f
+7;OYUN YÖNETICISINE YEMEK ISMARLA;BRIBE GM WITH FOOD;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;4eef09b0-311c-4a21-bed3-b8b320618218
+8;GENIŞ KILIÇ;BROAD SWORD;Eşya;+3;;400;;;;Yalnızca kadın karakter kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;f08f4fef-42c6-4b3e-b189-cc5dd37d00a8
+9;KALKANIMSI;BUCKLER OF SWASHING;Eşya;+2;;400;;;;;El ekipmanı olarak kuşanılır. 1 el kullanır.;57f25b88-39fc-448c-b345-bcd6f8cf18d9
+10;UZUV DÜŞMANI MOTORLU TESTER;CHAINSAW OF BLOODY DISMEMBERMENT;Eşya;+3;;600;;;;;El ekipmanı olarak kuşanılır. 2 el kullanır. Büyük eşya sayılır.;0ec11cb6-b54b-4149-907f-c5c593de9f83
+11;BARIŞ GETIREN PEYNIR RENDESI;CHEESE GRATER OF PEACE;Eşya;+3;;400;;;;Yalnızca Keşiş kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;b25c2d56-b5b7-4f69-ad18-50218663e904
+12;GÖRÜNMEZLIK PELERINI;CLOAK OF OBSCURITY;Eşya;+4;;600;;;;Yalnızca Hırsız kullanabilir.;Kuşanılabilen bir ekipmandır.;d2e348c6-1d45-4de2-b4ba-f1b5299594f7
+13;MATEMATIK TERK;CONVENIENT ADDITION ERROR;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;0e5c6c75-98ab-4bee-b3d8-98018b63a50d
+14;KARMAŞA İKSIR;COTION OF PONFUSION;Eşya;;Seçilen tarafa +3;100;;;;;Savaşta seçtiğin tarafa +3 güç verir. Tek kullanımlıktır.;9b45cc0d-e712-40df-b3f6-f8367737a241
+15;KALLEŞLIK HANÇERI;DAGGER OF TREACHERY;Eşya;+3;;400;;;;Yalnızca Hırsız kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;b7b46f34-6a41-46ec-8931-df8080fc7e91
+16;İKIZIMLE TANIŞ;DOPPLEGANGER;Eşya;;Tek başına savaşta güç ×2;300;;;;;Savaşan tek oyuncuysan gücünü tek seferlik iki katına çıkarır.;572c199d-5ef9-4e96-be7b-1878fc121faf
+17;ELEKTRIKLENMIŞ RADYOAKTIF ASIT İKSIR;ELECTRIC RADIOACTIVE ACID POTION;Eşya;;Seçilen tarafa +5;200;;;;;Savaşta seçtiğin tarafa +5 güç verir. Tek kullanımlıktır.;b493204a-28ba-4ff5-b17f-22bf0e0241b1
+18;3 METRELIK SIRIK;ELEVEN-FOOT POLE;Eşya;+1;;200;;;;;El ekipmanı olarak kuşanılır. 2 el kullanır.;8ff92ccf-abcf-4190-b405-828766f21113
+19;ATEŞLI ZIRH;FLAMING ARMOR;Eşya;+2;;400;;;;;Zırh olarak kuşanılır.;c6fe1a3b-7c10-4703-b4fb-497bb375389f
+20;ATEŞLI ZEHIR İKSIR;FLAMING POISON POTION;Eşya;;Seçilen tarafa +3;100;;;;;Savaşta seçtiğin tarafa +3 güç verir. Tek kullanımlıktır.;f7cd336c-60b8-4e61-a4fe-cb1e6dce2c39
+21;DONMUŞ PATLAYICI İKSIR;FREEZING EXPLOSIVE POTION;Eşya;;Seçilen tarafa +3;100;;;;;Savaşta seçtiğin tarafa +3 güç verir. Tek kullanımlıktır.;fd24ac44-4967-4a73-b8aa-06079d2b0905
+22;DOSTLUK IKSIR;FRIENDSHIP POTION;Eşya;;;200;;;;;Bütün canavarları kaldırır. Hazine alınmaz ama oda yağmalanabilir.;c6a15483-66f3-4dbe-93be-cb1fb252e896
+23;CENTILMEN SOPASI;GENTLEMEN’S CLUB;Eşya;+3;;400;;;;Yalnızca erkek karakter kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;89a4bc60-e43e-4145-a2af-a82600c9c261
+24;SON DIZ BÜKÜCÜ BALYOZ;HAMMER OF KNEECAPPING;Eşya;+4;;600;;;;Yalnızca Cüce kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;24b6690b-4ac7-4ad0-b8b2-14e93e59d441
+25;CESARET MIĞFER;HELM OF COURAGE;Eşya;+1;;200;;;;;Başlık olarak kuşanılır.;960594e9-a865-42ea-ba5a-461f8063681d
+26;ZULA!;HOARD!;Özel;;;;;;;;Bu kartı nasıl çektiysen aynı görünürlükte hemen üç hazine daha çekersin.;a685c4ed-40a4-4cd8-a640-02aa65d2c768
+27;VIKING KASKI;HORNY HELMET;Eşya;+1;Elf takıyorsa toplam +2;600;;;;;Başlık normalde +1, Elf takıyorsa +2 savaş bonusu verir.;3dc3ee77-f659-4958-bbad-e96d2150b04e
+28;DEV KAYA;HUGE ROCK;Eşya;+3;;0;;;;;El ekipmanı olarak kuşanılır. 2 el kullanır. Büyük eşya sayılır.;d161d2e4-ac68-4c7b-9717-0622bc3bc9cb
+29;BEKLENMEDIK DUVAR;INSTANT WALL;Eşya;;;300;;;;;Bir veya iki oyuncuya otomatik kaçış sağlar. Tek kullanımlıktır.;af149629-7862-46fe-ae34-032d32fe4426
+30;GÖRÜNMEZLIK İKSIR;INVISIBILITY POTION;Eşya;;;200;;;;;Kaçış zarın başarısız olursa otomatik kaçmanı sağlar. Tek kullanımlıktır.;b2dd96da-6302-4d5d-8f43-e1fb2efb10e4
+31;İLAHI EMIR;INVOKE OBSCURE RULES;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;53998110-a846-46d9-8e0f-3986f5a3038d
+32;DERI ZIRH;LEATHER ARMOR;Eşya;+1;;200;;;;;Zırh olarak kuşanılır.;67b44251-96b9-431a-ac9d-f733809e7097
+33;LAZ’IN KILICI;MACE OF SHARPNESS;Eşya;+4;;600;;;;Yalnızca Keşiş kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;465e86f2-0caf-40cc-a01d-28009a2aaf4c
+34;SIHIRLI LAMBA;MAGIC LAMP;Eşya;;;500;;;;;Kendi turunda, başarısız kaçıştan sonra bile bir canavarı uzaklaştırır. Tek canavarsa hazinesini alabilirsin, seviye kazanmazsın.;c75e93c1-aa61-4183-b61b-4e6865310279
+35;OKKALI FÜZE;MAGIC MISSILE;Eşya;;Seçilen tarafa +5;300;;;;;Savaşta seçtiğin tarafa +5 güç verir. Tek kullanımlıktır.;4a31ba6f-b418-4549-91a2-2ff916079b76
+36;MITHRIL ZIR;MITHRIL ARMOR;Eşya;+3;;600;;;;Büyücü kullanamaz.;Zırh olarak kuşanılır. Büyük eşya sayılır.;e712b749-e3ea-4d07-9169-72c33baea44f
+37;ANLAMSIZ ŞIDDET;MUTILATE THE BODIES;Özel;;;;;;;;Bir savaş sonrasında bir seviye kazanırsın. Savaşa katılmış olman gerekmez.;11a0ccea-b9ac-4a91-a00e-a6a227da377c
+38;ASIDI KAÇMIŞ GAZOZ;NASTY-TASTING SPORTS DRINK;Eşya;;Seçilen tarafa +2;200;;;;;Savaşta seçtiğin tarafa +2 güç verir. Tek kullanımlıktır.;38254fbc-79f9-48fc-ae10-ebe6ee0fbb4d
+39;KAÇMAYAN KÜLOTLU ÇORAP;PANTYHOSE OF GIANT STRENGTH;Eşya;+3;;600;;;;Savaşçı kullanamaz.;Kuşanılabilen bir ekipmandır.;a4b9df0f-71ad-4e20-9c61-cc2e6822d44d
+40;BÜYÜCÜ ŞAPKASI;POINTY HAT OF POWER;Eşya;+3;;400;;;;Yalnızca Büyücü kullanabilir.;Başlık olarak kuşanılır.;e0b9571f-352f-4728-b29c-eee1d4870e7b
+41;DÖNÜŞÜM İKSIR;POLLYMORPH POTION;Eşya;;;1300;;;;;Bir canavarı uçup giden papağana çevirir. Hazinesi kalır. Tek kullanımlıktır.;0c2c5abd-aea7-418e-9e9e-a2e19fe3d2ef
+42;ADAMIN DIBI İKSIR;POTION OF GENERAL STUDLINESS;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;b7770f9c-5ec6-40a3-813c-45ecec1758ca
+43;AĞIZ KOKUSU İKSIR;POTION OF HALITOSIS;Eşya;;Seçilen tarafa +2 veya Yüzen Burun’u öldürür;100;;;;;Savaşta herhangi bir tarafa +2 verir veya Yüzen Burun’u anında öldürür.;adb879cd-9d2b-408a-bac2-54a0bcad9e18
+44;DELI CESARETI İKSIR;POTION OF IDIOTIC BRAVERY;Eşya;;Seçilen tarafa +2;100;;;;;Savaşta seçtiğin tarafa +2 güç verir. Tek kullanımlıktır.;89f5f35f-d81e-4a95-8cc5-a9c188522bce
+45;SEVIMLI BALONLAR;PRETTY BALLOONS;Eşya;;Seçilen tarafa +5;0;;;;;Savaşta seçtiğin tarafa +5 güç verir. Tek kullanımlıktır.;ec6ba1d5-3ecf-40a2-82b1-592fc7799d5c
+46;ORANTISIZ GÜÇ KILICI;RAPIER OF UNFAIRNESS;Eşya;+3;;600;;;;Yalnızca Elf kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;f8f3606d-0532-46bf-aeba-060b370ca22a
+47;İNTERNET FENOMENI;REALLY IMPRESSIVE TITLE;Özel;+3;;;;;;;Savaş gücüne sabit bonus katan özel bir unvandır.;4a44eff7-1d4d-43bc-8994-9d9e0533cfaf
+48;MUSKALI TAKUNYA;SANDALS OF PROTECTION;Eşya;;;700;;;;;Kapıyı açarken çektiğin lanetlere karşı korur.;7bc68e56-6b74-4c4e-80f1-d76e7456759b
+49;KALKMAYAN KALKAN;SHIELD OF UBIQUITY;Eşya;+4;;600;;;;Yalnızca Savaşçı kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır. Büyük eşya sayılır.;40c01965-1169-4e05-a1c1-fc8719bb36bf
+50;KISA GENIŞ ZIRH;SHORT WIDE ARMOR;Eşya;+3;;400;;;;Yalnızca Cüce kullanabilir.;Zırh olarak kuşanılır.;91af4f9b-1ab3-4e6d-a606-ee73d9511354
+51;ŞARKI SÖYLEYIP DANS EDEN KILIÇ;SINGING & DANCING SWORD;Eşya;+2;;400;;;;Hırsız kullanamaz.;Kuşanılabilen bir ekipmandır.;a7cfecc2-8f03-469c-86d1-eca7abd48563
+52;UYKU İKSIR;SLEEP POTION;Eşya;;Seçilen tarafa +2;100;;;;;Savaşta seçtiğin tarafa +2 güç verir. Tek kullanımlıktır.;8ca5bc1d-d31a-404f-8a2c-08d684acb661
+53;SÜMÜKSÜ ZIR;SLIMY ARMOR;Eşya;+1;;200;;;;;Zırh olarak kuşanılır.;e40ee953-081e-4b41-b095-0ca9ad681d8a
+54;BRÜTÜS’ÜN KILICI;SNEAKY BASTARD SWORD;Eşya;+2;;400;;;;;El ekipmanı olarak kuşanılır. 1 el kullanır.;f1a6aaf7-47ca-4952-b46b-b2e9bd5ae27a
+55;METALCI DIZLIĞI;SPIKY KNEES;Eşya;+1;;200;;;;;Kuşanılabilen bir ekipmandır.;61bb425e-f07a-4db1-87cc-2fc4b8802c51
+56;NAPALM ASASI;STAFF OF NAPALM;Eşya;+5;;800;;;;Yalnızca Büyücü kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;9cc482d6-25ea-4502-bb10-12ed4deff95e
+57;SEVIYE ÇALIN!;STEAL A LEVEL;Özel;;;;;;;;Seçtiğin oyuncu bir seviye kaybeder ve sen bir seviye kazanırsın.;d45aaf27-559f-488f-a477-d6858bb56fad
+58;SEYYAR MERDIVEN;STEPLADDER;Eşya;+3;;400;;;;Yalnızca Buçukluk kullanabilir.;Kuşanılabilen bir ekipmandır. Büyük eşya sayılır.;af9daf73-1d23-4ac1-b3c2-88bc10587054
+59;BÜYÜK İSVIÇRE ÇAKISI;SWISS ARMY POLEARM;Eşya;+4;;600;;;;Yalnızca insan kullanabilir.;El ekipmanı olarak kuşanılır. 2 el kullanır. Büyük eşya sayılır.;70b796bf-98e7-401d-b36f-e71399a3c403
+60;TILSIMLI TUBA;TUBA OF CHARM;Eşya;;Kaçış +3;300;;;;;Kaçışa +3 verir ve başarılı kaçışta bir kapalı hazine çektirir.;d6b481cd-18fc-4de3-a5e3-95f0858bf832
+61;OYUN YÖNETICISINE MIZMIZLAN;WHINE AT THE GM;Özel;;;;;;;;En yüksek seviyede değilsen veya liderle berabere değilsen bir seviye kazanırsın.;9957a953-ba2b-4dd6-b74e-a74a0421c672
+62;DILEK YÜZÜĞÜ;WISHING RING;Eşya;;;500;;;;;Bir laneti istediğin zamanda kaldırır. Tek kullanımlıktır.;bd195b65-4e6a-4674-aa26-b6562b50a7d2
+63;DILEK YÜZÜĞÜ;WISHING RING;Eşya;;;500;;;;;Bir laneti istediğin zamanda kaldırır. Tek kullanımlıktır.;b5723359-1ef2-47ac-967c-7f2cef6a4d06
+64;CONCON İÇECEĞI;YUPPIE WATER;Eşya;;Savaştaki Elf başına +2;100;;;;;Savaştaki Elfler için Elf başına +2 sağlar. Tek kullanımlıktır.;bb8ffb65-35e4-4dcf-9860-af3bd016953b
+65;LIMBURGER AROMALI, HAMSILI SANDVIÇ;LIMBURGER AND ANCHOVY SANDWICH;Eşya;+3;;400;;;;Yalnızca Buçukluk kullanabilir.;Kuşanılabilen bir ekipmandır.;4e5de80a-9f85-42e7-8cf7-9e226f499824
+66;FARE ŞIŞ;RAT ON A STICK;Eşya;+1;;0;;;;;Eşyayı atarak seviye 8 ve altındaki bir canavardan otomatik kaçabilirsin.;6677b88d-6f08-49e9-adc0-5125f4549f41
+67;SU BULMA DEĞNEĞI;WAND OF DOWSING;Eşya;;;1100;;;;;Atıklardan seçtiğin bir kartı aldırır. Tek kullanımlıktır.;c337a23b-3fa8-4295-96b7-e3706cdba824
+68;HAMAL;HIRELING;Özel;+1;;;;;;;Fazladan eşya kullanmana izin verir. Yardımcıyı bırakarak otomatik kaçabilirsin ve taşıdığı eşya onunla gider.;f233b5ea-f811-4ea6-b518-cda41543639a
+69;BI TUTAM TUTKAL;FLASK OF GLUE;Eşya;;;100;;;;;Başarılı veya otomatik bir kaçışın ardından kaçış zarını yeniden attırır.;bab711fd-f1c8-4524-8ab4-6ad7ad2a78c4
+70;HAMALI ÖLDÜR;KILL THE HIRELING;Özel;;;;;;;;Oyundaki bir yardımcıyı atığa gönderip bir seviye kazanırsın.;22f8ccc0-072b-4c86-ab72-0d12bec6fe01
+71;HILELI ZAR;LOADED DIE;Eşya;;;300;;;;;Kendi zar atışının sonucunu istediğin zar yüzüyle değiştirir. Tek kullanımlıktır.;63f73b7d-acc0-4122-a612-4840df4d776a
+72;CEZBEDICI DIZLIKLER;KNEEPADS OF ALLURE;Eşya;;;600;;;;Keşiş kullanamaz.;Daha yüksek seviyeli bir oyuncuyu karşılıksız yardıma zorlayabilir. Bu yolla kazanma seviyesi alınamaz.;5f2391a7-e51d-4404-a5ee-f2f9edaa6a2b

@@ -1,0 +1,17 @@
+{
+  "name": "Munchkin.Foundation.Cards",
+  "rootNamespace": "Munchkin.Foundation.Cards",
+  "references": [
+    "Munchkin.Foundation.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true,
+  "useGUIDs": false
+}

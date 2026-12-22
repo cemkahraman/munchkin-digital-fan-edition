@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="Munchkin.Presentation.Tabletop">
+    <type fullname="Munchkin.Presentation.Tabletop.TabletopView" preserve="all"/>
+  </assembly>
+</linker>

@@ -1,0 +1,33 @@
+{
+  "name": "Munchkin.Tests.EditMode",
+  "rootNamespace": "Munchkin.Tests.EditMode",
+  "references": [
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "Munchkin.Foundation.Contracts",
+    "Munchkin.Foundation.Data",
+    "Munchkin.Foundation.Cards",
+    "Munchkin.Application.Match",
+    "Munchkin.Core.Turn",
+    "Munchkin.Core.Character",
+    "Munchkin.Infrastructure.Networking",
+    "Unity.Netcode.Runtime",
+    "Unity.Collections",
+    "Munchkin.Feature.Combat"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

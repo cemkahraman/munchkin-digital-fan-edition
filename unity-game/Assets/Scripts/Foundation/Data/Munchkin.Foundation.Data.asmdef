@@ -1,0 +1,19 @@
+{
+  "name": "Munchkin.Foundation.Data",
+  "rootNamespace": "Munchkin.Foundation.Data",
+  "references": [
+    "Munchkin.Foundation.Contracts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Newtonsoft.Json.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": true,
+  "useGUIDs": false
+}

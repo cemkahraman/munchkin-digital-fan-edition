@@ -1,0 +1,42 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Tabletop.uss" />
+    <ui:VisualElement class="table">
+        <ui:VisualElement name="table-surface" class="table-surface" picking-mode="Ignore" />
+        <ui:VisualElement class="table-head">
+            <ui:Label name="turn" class="turn-title" />
+            <ui:Label name="phase" class="phase" />
+            <ui:VisualElement name="turn-actions" class="turn-actions" />
+            <ui:Button name="table-settings" class="table-settings-icon" />
+        </ui:VisualElement>
+        <ui:VisualElement name="table-menu-popup" class="table-menu-popup">
+            <ui:Button name="table-open-settings" />
+            <ui:Button name="leave-table" />
+        </ui:VisualElement>
+        <ui:Label name="choice-count" class="choice-count" picking-mode="Ignore" />
+        <ui:VisualElement class="board">
+            <ui:VisualElement name="seats" class="seats" picking-mode="Ignore" />
+            <ui:VisualElement class="combat-info" picking-mode="Ignore">
+                <ui:Label name="combat-summary" class="combat-summary" />
+                <ui:VisualElement name="combat-arena" class="combat-arena" picking-mode="Ignore" />
+                <ui:VisualElement name="dice-panel" class="dice-panel" picking-mode="Ignore" />
+                <ui:Label name="combat-notice" class="combat-notice" />
+                <ui:VisualElement name="monster-special-badge" class="monster-special-badge" />
+            </ui:VisualElement>
+            <ui:VisualElement name="piles" class="piles" picking-mode="Ignore" />
+            <ui:VisualElement class="encounter">
+                <ui:Label name="public-heading" class="section-title" />
+                <ui:ScrollView name="public-cards" mode="Horizontal" />
+            </ui:VisualElement>
+            <ui:VisualElement name="turn-stone" class="turn-stone" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement class="hand-zone" picking-mode="Ignore">
+            <ui:Label name="hand-heading" class="section-title hand-heading" picking-mode="Ignore" />
+            <ui:Label name="combat-scope" class="combat-scope" picking-mode="Ignore" />
+            <ui:VisualElement name="hand" class="hand" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="card-motion" class="card-motion" picking-mode="Ignore" />
+        <ui:VisualElement name="hover-card" class="hover-card" picking-mode="Ignore" />
+        <ui:VisualElement name="detail" class="detail" />
+        <ui:VisualElement name="settings-host" class="detail" />
+    </ui:VisualElement>
+</ui:UXML>

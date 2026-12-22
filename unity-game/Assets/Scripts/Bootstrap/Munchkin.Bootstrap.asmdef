@@ -1,0 +1,6 @@
+{
+  "name": "Munchkin.Bootstrap",
+  "rootNamespace": "Munchkin.Bootstrap",
+  "references": ["Munchkin.Foundation.Contracts", "Munchkin.Foundation.Data", "Munchkin.Application.Match", "Munchkin.Infrastructure.Networking", "Munchkin.Presentation.Lobby", "Munchkin.Presentation.Tabletop", "Unity.Netcode.Runtime", "Unity.InputSystem", "Unity.ugui"],
+  "autoReferenced": false
+}

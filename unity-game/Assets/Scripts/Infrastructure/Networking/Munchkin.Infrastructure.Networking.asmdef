@@ -1,0 +1,10 @@
+{
+  "name": "Munchkin.Infrastructure.Networking",
+  "rootNamespace": "Munchkin.Infrastructure.Networking",
+  "references": ["Munchkin.Foundation.Contracts", "Munchkin.Application.Match", "Munchkin.Core.Turn", "Unity.Netcode.Runtime", "Unity.Networking.Transport", "Unity.Collections"],
+  "overrideReferences": true,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "noEngineReferences": false,
+  "useGUIDs": false
+}

@@ -1,0 +1,2142 @@
+{
+  "schema_version": 1,
+  "expansion_id": "unnatural_axe",
+  "deck_type": "treasure",
+  "unique_definitions": 43,
+  "total_copies": 44,
+  "cards": [
+    {
+      "card_id": "db_loaded_die",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Hileli Zar",
+      "english_title": "LOADED DIE",
+      "description_tr": "Kendi zar atışının sonucunu istediğin zar yüzüyle değiştirir. Tek kullanımlıktır.",
+      "source_csv_ids": [
+        "c749c809-e7ec-4e86-9d2f-d71c4a7cb5a0",
+        "3ec595be-d2f7-40b2-92fb-2b6c0db43422"
+      ],
+      "copy_count": 2,
+      "art_asset_id": "Card_Set2_LoadedDie",
+      "art_asset_variants": [
+        "Card_Set2_LoadedDie",
+        "Card_Set2_LoadedDie2"
+      ],
+      "timing_window": "after_escape_roll",
+      "gold_value": 300,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "loaded_die_set_face",
+      "effects": []
+    },
+    {
+      "card_id": "db_wishing_ring",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Dilek Yüzüğü",
+      "english_title": "WISHING RING",
+      "description_tr": "Bir laneti istediğin zamanda kaldırır. Tek kullanımlıktır.",
+      "source_csv_ids": [
+        "19507843-7edd-487a-b950-d01da9a55040"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Set2_WishingRing",
+      "art_asset_variants": [
+        "Card_Set2_WishingRing"
+      ],
+      "timing_window": "anytime_curse_cancel",
+      "gold_value": 500,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "cancel_any_curse",
+      "effects": []
+    },
+    {
+      "card_id": "db_of_doom",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "item_enhancer",
+      "title_tr": "Kıyametin. . .",
+      "english_title": ". . . OF DOOM!",
+      "description_tr": "Savaş bonusu veren bir eşyaya kalıcı +2 ekler. Eşya kaybedilirse bu kart da gider.",
+      "source_csv_ids": [
+        "8c1c4136-b842-40a8-ba9c-e3488cf0fc95"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_OfDoom",
+      "art_asset_variants": [
+        "Card_OfDoom"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": {
+        "monster_level_delta": 0,
+        "treasure_delta": 0,
+        "item_bonus_delta": 2,
+        "adds_undead_tag": false,
+        "requires_non_undead": false,
+        "mutually_exclusive_with": []
+      },
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "item_enhancer_attach",
+      "effects": []
+    },
+    {
+      "card_id": "db_baby_oil",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Bebe Yağı",
+      "english_title": "BABY OIL",
+      "description_tr": "Bir veya iki karaktere otomatik kaçış verir. Normalde kaçılması mümkün olmayan canavarlara karşı da kullanılabilir. Tek kullanımlıktır.",
+      "source_csv_ids": [
+        "e1ce1e65-ed2d-4566-b51f-19db3d150303"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_BabyOil",
+      "art_asset_variants": [
+        "Card_BabyOil"
+      ],
+      "timing_window": "after_escape_roll",
+      "gold_value": 300,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "auto_escape_unblockable_1_or_2",
+      "effects": []
+    },
+    {
+      "card_id": "db_bag_of_caltrops",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Çuval Dolusu Diken",
+      "english_title": "BAG OF CALTROPS",
+      "description_tr": "Kaçış zarına +1 verir. Tek kullanımlık değildir, birçok kez kullanılabilir.",
+      "source_csv_ids": [
+        "795d04bc-a416-4411-ae8c-3f745b35dc42"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_BagofCaltrops",
+      "art_asset_variants": [
+        "Card_BagofCaltrops"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 200,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": [
+        {
+          "trigger": "on_escape_roll",
+          "target": "self",
+          "action": "escape_modifier",
+          "value": 1,
+          "notes": "Reusable permanent item"
+        }
+      ]
+    },
+    {
+      "card_id": "db_barbecue_fork",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Fondü Mızrağı",
+      "english_title": "BARBECUE FORK",
+      "description_tr": "El ekipmanı olarak kuşanılır. 1 el kullanır.",
+      "source_csv_ids": [
+        "7860dddd-011f-4c93-95c1-cba3a470b9d9"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_BarbecueFork",
+      "art_asset_variants": [
+        "Card_BarbecueFork"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 400,
+      "slot": "hand_1",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [
+          "halfling"
+        ],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_blessed_mallet_of_st_eeeeeeuuuuuuuuw",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Aziz'in Tokmağı",
+      "english_title": "BLESSED MALLET OF ST. EEEEEEUUUUUUUUW",
+      "description_tr": "Çift El, Büyük eşya. Sahibine Keşişlerin Yaşayan Ölülere karşı en fazla 3 kart atıp kart başına +3 bonus alma gücünü kazandırır.",
+      "source_csv_ids": [
+        "5ec9fc79-a625-4821-93ed-09744208c695"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_BlessedMallet",
+      "art_asset_variants": [
+        "Card_BlessedMallet"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 1200,
+      "slot": "hand_2",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 4,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "grant_cleric_turning_ability",
+      "effects": []
+    },
+    {
+      "card_id": "db_boomdagger",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Bumerançer",
+      "english_title": "BOOMDAGGER",
+      "description_tr": "Elsiz(!). Sadece Hırsızlar kullanabilir. Çalınır, lanetlenir veya satılırsa sonraki tur başında sahibine döner; takas/yağma/hediye ile yeni sahibine sadık kalır; yalnızca ölüm veya Kötü Şeyle kalıcı kaybedilir.",
+      "source_csv_ids": [
+        "5147254b-85fc-4396-9990-420b1a5b12d3"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Boomdagger",
+      "art_asset_variants": [
+        "Card_Boomdagger"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 100,
+      "slot": "hand_0",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 1,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [
+          "thief"
+        ],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "boomdagger_cause_aware_return",
+      "effects": []
+    },
+    {
+      "card_id": "db_coat_of_arms",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Kolluk Kuvvetleri",
+      "english_title": "COAT OF ARMS",
+      "description_tr": "İki el kapasitesi daha kazandırır (-2 El).",
+      "source_csv_ids": [
+        "0e26eba7-1a19-4c55-84f1-ed7879d888ea"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CoatofArms",
+      "art_asset_variants": [
+        "Card_CoatofArms"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 500,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 2,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_contemplate_your_navel",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "go_up_level",
+      "title_tr": "Göbüş Deliğine Odaklan",
+      "english_title": "CONTEMPLATE YOUR NAVEL",
+      "description_tr": "Bir seviye kazanırsın. En az üç kartlık elinin tamamını atarsan iki seviye kazanırsın.",
+      "source_csv_ids": [
+        "f7a2703b-a96b-48ef-9ec1-ca6563aa0b05"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_ContemplateYourNavel",
+      "art_asset_variants": [
+        "Card_ContemplateYourNavel"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "gual_or_discard_hand_for_2",
+      "effects": []
+    },
+    {
+      "card_id": "db_cute_shoulder_dragon",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Sevimli Muhabbet Ejderhası",
+      "english_title": "CUTE SHOULDER DRAGON",
+      "description_tr": "Kadın karaktere +4, erkek karaktere +2 bonus verir.",
+      "source_csv_ids": [
+        "94c608b5-3be4-46d7-bab0-6a80d77fdbd6"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_CuteShoulderDragon",
+      "art_asset_variants": [
+        "Card_CuteShoulderDragon"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 600,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "gender",
+            "condition_value": "female",
+            "delta": 4,
+            "notes": "Kadınlara +4"
+          },
+          {
+            "condition_type": "gender",
+            "condition_value": "male",
+            "delta": 2,
+            "notes": "Erkeklere +2"
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_druid_fluid",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Kocakarı İlacı",
+      "english_title": "DRUID FLUID",
+      "description_tr": "Savaşta seçtiğin tarafa +3 güç verir. Tek kullanımlıktır.",
+      "source_csv_ids": [
+        "3170e56c-c7c7-43ab-a6db-80fe321f2b2d"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_DruidFluid",
+      "art_asset_variants": [
+        "Card_DruidFluid"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": 100,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": true,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_fake_beard",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Takma Sakal",
+      "english_title": "FAKE BEARD",
+      "description_tr": "Takan oyuncunun sadece Cücelerin kullanabildiği silahları da kullanmasını sağlar; canavarlar seni Cüce olarak görür. Başka hiçbir Cüce özelliği (6 el limiti, sınırsız Büyük eşya) kazandırmaz.",
+      "source_csv_ids": [
+        "7581863c-a4ec-4d4d-988a-9940f3490dd1"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_FakeBeard",
+      "art_asset_variants": [
+        "Card_FakeBeard"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 100,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "fake_beard_dwarf_weapons_and_monsters",
+      "effects": []
+    },
+    {
+      "card_id": "db_familiar",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Dost Bıdık",
+      "english_title": "FAMILIAR",
+      "description_tr": "Kuşanılabilen bir ekipmandır.",
+      "source_csv_ids": [
+        "31a4e8f0-3d9c-45b4-b154-d51b041e995d"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Familiar",
+      "art_asset_variants": [
+        "Card_Familiar"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 400,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [
+          "wizard"
+        ],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_fold_spindle_and_mutilate",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "go_up_level",
+      "title_tr": "Katla, Sapla, Sakatla",
+      "english_title": "FOLD, SPINDLE, AND MUTILATE",
+      "description_tr": "Oynanınca bir seviye kazanırsın.",
+      "source_csv_ids": [
+        "702e5651-3981-4719-a5e3-4f39c79cb3e9"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_FoldSpindleAndMutilate",
+      "art_asset_variants": [
+        "Card_FoldSpindleAndMutilate"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_funny_looking_sword",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Şekil Şukul Kılıç",
+      "english_title": "FUNNY-LOOKING SWORD",
+      "description_tr": "El ekipmanı olarak kuşanılır. 1 el kullanır.",
+      "source_csv_ids": [
+        "43cb0752-16ba-46bb-b667-f5acc5aca956"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_FunnyLookingSword",
+      "art_asset_variants": [
+        "Card_FunnyLookingSword"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 600,
+      "slot": "hand_1",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 4,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [
+          "orc"
+        ],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_garage_sale",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "special",
+      "title_tr": "Bit Pazarı",
+      "english_title": "GARAGE SALE",
+      "description_tr": "Bu kartı alır almaz veya sıra sana geldiğinde oynarsın. Bir eşyayı atıp atıklardan o eşyadan pahalı olmayan iki eşya alırsın.",
+      "source_csv_ids": [
+        "b9c3691f-b26e-4f13-9790-e294ba69d8df"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_GarageSale",
+      "art_asset_variants": [
+        "Card_GarageSale"
+      ],
+      "timing_window": "immediate_on_draw_or_own_turn",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "garage_sale",
+      "effects": []
+    },
+    {
+      "card_id": "db_helm_of_peripheral_vision",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Dikiz Aynalı Miğfer",
+      "english_title": "HELM OF PERIPHERAL VISION",
+      "description_tr": "Hırsızın eşya çalmasına ve arkadan saldırmasına karşı korur.",
+      "source_csv_ids": [
+        "434f415f-cd2f-4824-93c7-4869b35263c3"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_HelmOfPeripheralVision",
+      "art_asset_variants": [
+        "Card_HelmOfPeripheralVision"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 600,
+      "slot": "head",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 2,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": true,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "block_thief_steal_and_backstab",
+      "effects": []
+    },
+    {
+      "card_id": "db_itching_powder",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Uyuz Eden Toz",
+      "english_title": "ITCHING POWDER",
+      "description_tr": "Savaşta bir oyuncuya seçtiğin giysiyi veya zırhı attırır. Silah ve kalkan hedeflenemez.",
+      "source_csv_ids": [
+        "1c0da150-de35-4424-9e9e-dfc73cb274ce"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_ItchingPowder",
+      "art_asset_variants": [
+        "Card_ItchingPowder"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": 200,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "discard_target_clothing_or_armor",
+      "effects": []
+    },
+    {
+      "card_id": "db_knight_light",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Şövalye Feneri",
+      "english_title": "KNIGHT LIGHT",
+      "description_tr": "Diğer miğferlerin üzerine giyilebilir. Taban miğferini kaybedersen feneri de kaybedersin.",
+      "source_csv_ids": [
+        "49be26be-c312-4d8d-8b5e-7b7d2e4373e0"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_KnightLight",
+      "art_asset_variants": [
+        "Card_KnightLight"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 400,
+      "slot": "head",
+      "overlay_slot": "over_head",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 2,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": true,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_lawn_roller",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Cin Biçme Silindiri",
+      "english_title": "LAWN ROLLER",
+      "description_tr": "El ekipmanı olarak kuşanılır. 1 el kullanır. Büyük eşya sayılır.",
+      "source_csv_ids": [
+        "e5e5f07f-e027-4ed8-a70c-efdec2beca86"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_LawnRoller",
+      "art_asset_variants": [
+        "Card_LawnRoller"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 400,
+      "slot": "hand_1",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 4,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [
+          "dwarf"
+        ],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_lemming_juice",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Sıçanata",
+      "english_title": "LEMMING JUICE",
+      "description_tr": "Savaşta seçtiğin tarafa +3 güç verir. Tek kullanımlıktır.",
+      "source_csv_ids": [
+        "d08bc004-b11e-410d-aea9-263b9dac001c"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_LemmingJuice",
+      "art_asset_variants": [
+        "Card_LemmingJuice"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": 100,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": true,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_pay_for_the_pizza",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "go_up_level",
+      "title_tr": "Oyun Ekibine Pizza Ismarla",
+      "english_title": "PAY FOR THE PIZZA",
+      "description_tr": "Oynanınca bir seviye kazanırsın.",
+      "source_csv_ids": [
+        "2b023d6d-d8b6-4543-acb9-5f925bfa75fd"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_PayForThePizza",
+      "art_asset_variants": [
+        "Card_PayForThePizza"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_potion_of_cowardice",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Korkaklık İksiri",
+      "english_title": "POTION OF COWARDICE",
+      "description_tr": "Savaşan karakterleri, kazanabilecek olsalar bile, kaçmaya zorlar.",
+      "source_csv_ids": [
+        "e5d804cc-8f9b-4a3d-851a-94df5c3d672f"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_PotionOfCowardice",
+      "art_asset_variants": [
+        "Card_PotionOfCowardice"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": 300,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": true,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "force_flee_even_if_winning",
+      "effects": []
+    },
+    {
+      "card_id": "db_potion_of_disbelief",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "İnanılmaz İksir",
+      "english_title": "POTION OF DISBELIEF",
+      "description_tr": "Bir canavarı seviye kazandırmadan kaldırır. Bu canavarın hazinesini sadece savaşta başka bir canavar daha varsa ve onu yenersen alabilirsin.",
+      "source_csv_ids": [
+        "50a5b5dc-26ae-4e86-9252-eaa6d6894a29"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_PotionOfDisbelief",
+      "art_asset_variants": [
+        "Card_PotionOfDisbelief"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": 1000,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": true,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "potion_of_disbelief_multi_monster_treasure",
+      "effects": []
+    },
+    {
+      "card_id": "db_potion_of_flight",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Havada Durduran İksir (Şahitler Var)",
+      "english_title": "POTION OF FLIGHT",
+      "description_tr": "Savaşlarda kullanılabilir. İstediğin tarafa +3 güç sağlar. Tek seferlik kullanım.",
+      "source_csv_ids": [
+        "8b64008b-1a52-4018-bf86-24ec767fc81f"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_PotionOfFlight",
+      "art_asset_variants": [
+        "Card_PotionOfFlight"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": 300,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": true,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_promise_the_gm_youll_stop_telling_him_about_your_character",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "go_up_level",
+      "title_tr": "Oyun Yöneticisine, Karakterini Anlatmayı Bırakacağına Söz Ver",
+      "english_title": "PROMISE THE GM YOU’LL STOP TELLING HIM ABOUT YOUR CHARACTER",
+      "description_tr": "Oynanınca bir seviye kazanırsın.",
+      "source_csv_ids": [
+        "f8532084-dc13-402a-81dc-69f86a6c27b1"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_PromiseTheGm",
+      "art_asset_variants": [
+        "Card_PromiseTheGm"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_raincoat",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Yağmurluk",
+      "english_title": "RAINCOAT",
+      "description_tr": "Zırh üzerine giyilebilir (Zırhını kaybedersen Yağmurluğu da kaybedersin). Dışarıdaki rakiplerin iksirle müdahalesini engeller; yardımcı pozitif/negatif iksir kullanabilir.",
+      "source_csv_ids": [
+        "921844cc-c1f2-4d96-9a64-bbece37804ee"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_Raincoat",
+      "art_asset_variants": [
+        "Card_Raincoat"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 100,
+      "slot": "armor",
+      "overlay_slot": "over_armor",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": true,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "raincoat_block_outsider_potions",
+      "effects": []
+    },
+    {
+      "card_id": "db_scary_false_teeth",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Korkunç Takma Dişler",
+      "english_title": "SCARY FALSE TEETH",
+      "description_tr": "Kuşanılabilen bir ekipmandır.",
+      "source_csv_ids": [
+        "25a2bfdb-3bdc-4505-a2fb-7780fdc9f266"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_ScaryFalseTeeth",
+      "art_asset_variants": [
+        "Card_ScaryFalseTeeth"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 200,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 1,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_siege_engine",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "İnek Atar 3000",
+      "english_title": "SIEGE ENGINE",
+      "description_tr": "Çift El, Büyük eşya (taşıma limitine sayılmaz). Savaş başında kullanmayı seçersen +4 güç ve kaçışa -1 verir.",
+      "source_csv_ids": [
+        "665597dd-fd23-449c-afc7-7cb1fe1e6ca1"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_SiegeEngine",
+      "art_asset_variants": [
+        "Card_SiegeEngine"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 700,
+      "slot": "hand_2",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": false,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 4,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "siege_engine_combat_opt_in",
+      "effects": []
+    },
+    {
+      "card_id": "db_skull_helmet",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Kalın Kafa Miğferi",
+      "english_title": "SKULL HELMET",
+      "description_tr": "Miğfer. +2 bonus (Orklara toplam +4 bonus).",
+      "source_csv_ids": [
+        "436786b2-a528-46b8-ab69-01f2cc33aaab"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_SkullHelmet",
+      "art_asset_variants": [
+        "Card_SkullHelmet"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 400,
+      "slot": "head",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 2,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "race",
+            "condition_value": "orc",
+            "delta": 2,
+            "notes": "Orklara +2 ek (toplam +4)"
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": true,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_slug_thrower",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Sülük Sapanı",
+      "english_title": "SLUG THROWER",
+      "description_tr": "El ekipmanı olarak kuşanılır. 2 el kullanır.",
+      "source_csv_ids": [
+        "d2f878ca-5ac6-4d35-b935-00a0b8752bc6"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_SlugThrower",
+      "art_asset_variants": [
+        "Card_SlugThrower"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 800,
+      "slot": "hand_2",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 5,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [
+          "orc"
+        ],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_spiked_codpiece",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Takım Taklavat Koruyucu",
+      "english_title": "SPIKED CODPIECE",
+      "description_tr": "Erkek karaktere +4, kadın karaktere +2 bonus verir.",
+      "source_csv_ids": [
+        "3951992d-03f3-453e-9c8a-177530c80e39"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_SpikedCodpiece",
+      "art_asset_variants": [
+        "Card_SpikedCodpiece"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 600,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": [
+          {
+            "condition_type": "gender",
+            "condition_value": "male",
+            "delta": 4,
+            "notes": "Erkeklere +4"
+          },
+          {
+            "condition_type": "gender",
+            "condition_value": "female",
+            "delta": 2,
+            "notes": "Kadınlara +2"
+          }
+        ]
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": true,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_switch_character_sheets",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "go_up_level",
+      "title_tr": "Karakter Kağıtlarını Değiştir",
+      "english_title": "SWITCH CHARACTER SHEETS",
+      "description_tr": "En yüksek seviyede değilsen veya liderle berabere değilsen bir seviye kazanırsın.",
+      "source_csv_ids": [
+        "0e8d25eb-7c05-4964-bff8-9e85625f9b9e"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_SwitchCharacterSheets",
+      "art_asset_variants": [
+        "Card_SwitchCharacterSheets"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "gual_only_if_not_highest_level",
+      "effects": []
+    },
+    {
+      "card_id": "db_sword_of_slaying_everything_except_squid",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Kalamar Dışında Her Şeyi Kesen Kılıç",
+      "english_title": "SWORD OF SLAYING EVERYTHING EXCEPT SQUID",
+      "description_tr": "Tek El. Kalamarzilla'ya karşı bonus vermez ve onunla karşılaşınca kaçmaya çalışmanı gerektirir.",
+      "source_csv_ids": [
+        "f622019e-50a7-42ef-b3e7-e798b10680b6"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_SwordOfSlayingEverythingExceptSquid",
+      "art_asset_variants": [
+        "Card_SwordOfSlayingEverythingExceptSquid"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 800,
+      "slot": "hand_1",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 4,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "jam_and_flee_vs_squidzilla",
+      "effects": []
+    },
+    {
+      "card_id": "db_tinfoil_hat",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Folyo Şapka",
+      "english_title": "TINFOIL HAT",
+      "description_tr": "Miğfer. Diğer oyuncuların üzerine yaptığı bütün lanetleri engeller; Kapı Tekmeleme aşamasında gelen lanetler hala etkilidir.",
+      "source_csv_ids": [
+        "9cf473f7-f486-49ff-8432-496c2a705e67"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_TinfoilHat",
+      "art_asset_variants": [
+        "Card_TinfoilHat"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 800,
+      "slot": "head",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": true,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "block_player_played_curses",
+      "effects": []
+    },
+    {
+      "card_id": "db_trojan_horse",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "special",
+      "title_tr": "Truva Atı",
+      "english_title": "TROJAN HORSE",
+      "description_tr": "Rakibin savaş sonrası hazinesini keser. İstersen elinden yeni bir canavarla tekrar savaşmasını sağlarsın.",
+      "source_csv_ids": [
+        "7935b590-2549-4358-8be1-5f90c81c506f"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_TrojanHorse",
+      "art_asset_variants": [
+        "Card_TrojanHorse"
+      ],
+      "timing_window": "post_combat_window",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": "trojan_horse",
+      "effects": []
+    },
+    {
+      "card_id": "db_tweezers_of_terror",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Dehşet Saçan Cımbız",
+      "english_title": "TWEEZERS OF TERROR",
+      "description_tr": "El ekipmanı olarak kuşanılır. 1 el kullanır.",
+      "source_csv_ids": [
+        "c4653037-10a0-45c2-8c38-8b9f7a583c20"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_TweezersofTerror",
+      "art_asset_variants": [
+        "Card_TweezersofTerror"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 400,
+      "slot": "hand_1",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [
+          "elf"
+        ],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_unnatural_axe",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Deli Balta",
+      "english_title": "UNNATURAL AXE",
+      "description_tr": "El ekipmanı olarak kuşanılır. 1 el kullanır. Büyük eşya sayılır.",
+      "source_csv_ids": [
+        "79f77e6c-a83e-4a33-ac29-a017b3cbf6e0"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_UnnaturalAxe",
+      "art_asset_variants": [
+        "Card_UnnaturalAxe"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 800,
+      "slot": "hand_1",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 5,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [
+          "warrior"
+        ],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_unnecessary_roughness",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "go_up_level",
+      "title_tr": "Gereksiz Şiddet",
+      "english_title": "UNNECESSARY ROUGHNESS",
+      "description_tr": "Oynanınca bir seviye kazanırsın.",
+      "source_csv_ids": [
+        "632750c1-710d-4176-8138-eec9bdc3609c"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_UnnecessaryRoughness",
+      "art_asset_variants": [
+        "Card_UnnecessaryRoughness"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_very_holy_book",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "equipment",
+      "title_tr": "Çok Mübarek Kitap",
+      "english_title": "VERY HOLY BOOK",
+      "description_tr": "Kuşanılabilen bir ekipmandır. Büyük eşya sayılır.",
+      "source_csv_ids": [
+        "7866f934-e682-4d2f-a88d-4ac80d800fee"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_VeryHolyBook",
+      "art_asset_variants": [
+        "Card_VeryHolyBook"
+      ],
+      "timing_window": "own_turn",
+      "gold_value": 400,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": true,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [
+          "cleric",
+          "cleric"
+        ],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_wash_the_gms_car",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "go_up_level",
+      "title_tr": "Oyun Yöneticisinin Arabasını Yıka",
+      "english_title": "WASH THE GM’S CAR",
+      "description_tr": "Oynanınca bir seviye kazanırsın.",
+      "source_csv_ids": [
+        "38d9780d-31c9-4357-926b-0a4f7c7b3e67"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_WashTheGmsCar",
+      "art_asset_variants": [
+        "Card_WashTheGmsCar"
+      ],
+      "timing_window": "anytime",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 0,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    },
+    {
+      "card_id": "db_your_shoes_untied",
+      "expansion_id": "unnatural_axe",
+      "deck_type": "treasure",
+      "category": "one_shot",
+      "title_tr": "Dükkanlar Açık!",
+      "english_title": "YOUR SHOE’S UNTIED!",
+      "description_tr": "Tek savaşta seçtiğin tarafa +3 güç verir.",
+      "source_csv_ids": [
+        "7bc99f03-5263-4fbd-b2e0-861b4932101a"
+      ],
+      "copy_count": 1,
+      "art_asset_id": "Card_YourShoesUntied",
+      "art_asset_variants": [
+        "Card_YourShoesUntied"
+      ],
+      "timing_window": "any_combat",
+      "gold_value": null,
+      "slot": "none",
+      "overlay_slot": "none",
+      "hand_slot_delta": 0,
+      "is_big": false,
+      "counts_toward_big_limit": true,
+      "usable_from_backpack": false,
+      "bonus": {
+        "base_bonus": 3,
+        "bonus_combine_mode": "sum",
+        "conditional_bonuses": []
+      },
+      "restrictions": {
+        "allowed_classes": [],
+        "forbidden_classes": [],
+        "allowed_races": [],
+        "forbidden_races": [],
+        "required_gender": null
+      },
+      "monster_data": null,
+      "enhancer_data": null,
+      "tags": {
+        "is_undead": false,
+        "is_potion": false,
+        "is_fire": false,
+        "is_clothing_or_armor": false,
+        "no_corpse_looting": false
+      },
+      "special_handler_id": null,
+      "effects": []
+    }
+  ]
+}

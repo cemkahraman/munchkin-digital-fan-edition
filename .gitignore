@@ -1,0 +1,29 @@
+# Unity generated and cache folders
+unity-game/[Ll]ibrary/
+unity-game/[Tt]emp/
+unity-game/[Oo]bj/
+unity-game/[Bb]uild/
+unity-game/[Bb]uilds/
+unity-game/[Ll]ogs/
+unity-game/[Uu]ser[Ss]ettings/
+unity-game/.vs/
+unity-game/.vscode/
+
+# Unity generated IDE files
+unity-game/*.csproj
+unity-game/*.sln
+unity-game/*.slnx
+unity-game/*.suo
+unity-game/*.tmp
+unity-game/*.user
+unity-game/*.userprefs
+unity-game/*.pidb
+unity-game/*.booproj
+
+# Large disposable QA evidence and raw external assets
+production/qa/evidence/
+Munchkin_AllAssets/
+
+# OS files
+.DS_Store
+Thumbs.db

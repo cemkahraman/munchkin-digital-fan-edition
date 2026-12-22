@@ -1,0 +1,16 @@
+{
+  "name": "Munchkin.Application.Match",
+  "rootNamespace": "Munchkin.Application.Match",
+  "references": [
+    "Munchkin.Foundation.Contracts",
+    "Munchkin.Foundation.Cards",
+    "Munchkin.Core.Turn",
+    "Munchkin.Core.Character",
+    "Munchkin.Feature.Combat"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "noEngineReferences": true,
+  "useGUIDs": false
+}

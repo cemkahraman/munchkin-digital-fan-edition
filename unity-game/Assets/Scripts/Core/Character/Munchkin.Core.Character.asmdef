@@ -1,0 +1,10 @@
+{
+  "name": "Munchkin.Core.Character",
+  "rootNamespace": "Munchkin.Core.Character",
+  "references": ["Munchkin.Foundation.Contracts", "Munchkin.Foundation.Cards", "Munchkin.Core.Turn"],
+  "overrideReferences": true,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "noEngineReferences": true,
+  "useGUIDs": false
+}

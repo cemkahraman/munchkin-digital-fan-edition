@@ -1,0 +1,45 @@
+﻿Deste sırası;Türkçe kart adı;İngilizce kart adı;Kart türü;Temel savaş bonusu;Koşullu veya tek kullanımlık bonus;Altın değeri;Canavar seviyesi;Hazine ödülü;Seviye ödülü;Kullanım şartı;Etki özeti;Kart kimliği
+1;HILELI ZAR;LOADED DIE;Eşya;;;300;;;;;Kendi zar atışının sonucunu istediğin zar yüzüyle değiştirir. Tek kullanımlıktır.;c749c809-e7ec-4e86-9d2f-d71c4a7cb5a0
+2;HILELI ZAR;LOADED DIE;Eşya;;;300;;;;;Kendi zar atışının sonucunu istediğin zar yüzüyle değiştirir. Tek kullanımlıktır.;3ec595be-d2f7-40b2-92fb-2b6c0db43422
+3;DILEK YÜZÜĞÜ;WISHING RING;Eşya;;;500;;;;;Bir laneti istediğin zamanda kaldırır. Tek kullanımlıktır.;19507843-7edd-487a-b950-d01da9a55040
+4;KIYAMETİN!..;. . . OF DOOM!;Eşya Geliştirici;+2;;;;;;;Savaş bonusu veren bir eşyaya kalıcı +2 ekler.;8c1c4136-b842-40a8-ba9c-e3488cf0fc95
+5;BEBE YAĞI;BABY OIL;Eşya;;;300;;;;;Bir veya iki karaktere otomatik kaçış verir. Normalde kaçılması mümkün olmayan canavarlara karşı da kullanılabilir.;e1ce1e65-ed2d-4566-b51f-19db3d150303
+6;ÇUVAL DOLUSU DİKEN;BAG OF CALTROPS;Eşya;;Kaçış +1;200;;;;;Kaçış zarına +1 verir.;795d04bc-a416-4411-ae8c-3f745b35dc42
+7;FONDÜ MIZRAĞI;BARBECUE FORK;Eşya;+3;;400;;;;Yalnızca Buçukluk kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;7860dddd-011f-4c93-95c1-cba3a470b9d9
+8;AZİZİN TOKMAĞI;BLESSED MALLET OF ST. EEEEEEUUUUUUUUW;Eşya;+4;Hortlağa karşı atılan kart başına +3, en çok +9;1200;;;;;Hortlakla dövüşürken en fazla üç kart atabilir ve her biri için +3 kazanabilirsin.;5ec9fc79-a625-4821-93ed-09744208c695
+9;BUMERANÇER;BOOMDAGGER;Eşya;+1;;100;;;;Yalnızca Hırsız kullanabilir.;Çalındığında, lanetle kaybedildiğinde veya seviye için satıldığında sonraki tur başında sahibine geri döner.;5147254b-85fc-4396-9990-420b1a5b12d3
+10;KOLLUK KUVVETLERİ;COAT OF ARMS;Eşya;;;500;;;;;İki el kapasitesi daha kazandırır.;0e26eba7-1a19-4c55-84f1-ed7879d888ea
+11;GÖBÜŞ DELİĞİNE ODAKLAN;CONTEMPLATE YOUR NAVEL;Özel;;;;;;;;Bir seviye kazanırsın. En az üç kartlık elinin tamamını atarsan iki seviye kazanırsın.;f7a2703b-a96b-48ef-9ec1-ca6563aa0b05
+12;SEVİMLİ MUHABBET EJDERHASI;CUTE SHOULDER DRAGON;Eşya;;Kadın karaktere +2;600;;;;;Kadın karaktere +2 güç verir.;94c608b5-3be4-46d7-bab0-6a80d77fdbd6
+13;KOCAKARI İLACI;DRUID FLUID;Eşya;;Seçilen tarafa +3;100;;;;;Savaşta seçtiğin tarafa +3 güç verir. Tek kullanımlıktır.;3170e56c-c7c7-43ab-a6db-80fe321f2b2d
+14;TAKMA SAKAL;FAKE BEARD;Eşya;;;100;;;;;Cüce eşyalarını kullanmanı sağlar ve canavarlar sana Cüce gibi tepki verir.;7581863c-a4ec-4d4d-988a-9940f3490dd1
+15;DOST BIDIK;FAMILIAR;Eşya;+3;;400;;;;Yalnızca Büyücü kullanabilir.;Kuşanılabilen bir ekipmandır.;31a4e8f0-3d9c-45b4-b154-d51b041e995d
+16;KATLA, SAPLA, SAKATLA;FOLD, SPINDLE, AND MUTILATE;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;702e5651-3981-4719-a5e3-4f39c79cb3e9
+17;ŞEKİL ŞUKUL KILIÇ;FUNNY-LOOKING SWORD;Eşya;+4;;600;;;;Yalnızca Ork kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;43cb0752-16ba-46bb-b667-f5acc5aca956
+18;BİT PAZARI;GARAGE SALE;Özel;;;;;;;;Bir eşyayı atıp atıklardan, tek tek o eşyadan pahalı olmayan iki eşya alırsın.;b9c3691f-b26e-4f13-9790-e294ba69d8df
+19;DİKİZ AYNALI MİĞFER;HELM OF PERIPHERAL VISION;Eşya;+2;;600;;;;;Hırsızın eşya çalmasına ve arkadan saldırmasına karşı korur.;434f415f-cd2f-4824-93c7-4869b35263c3
+20;UYUZ EDEN TOZ;ITCHING POWDER;Eşya;;;200;;;;;Savaşta bir oyuncuya seçtiğin giysiyi veya zırhı attırır. Silah ve kalkan hedeflenemez.;1c0da150-de35-4424-9e9e-dfc73cb274ce
+21;ŞÖVALYE FENERİ;KNIGHT LIGHT;Eşya;+2;;400;;;;;Başka bir başlıkla birlikte giyilebilir. Başlık kaybı bu eşyayı da götürür.;49be26be-c312-4d8d-8b5e-7b7d2e4373e0
+22;CİN BİÇME SİLİNDİRİ;LAWN ROLLER;Eşya;+4;;400;;;;Yalnızca Cüce kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır. Büyük eşya sayılır.;e5e5f07f-e027-4ed8-a70c-efdec2beca86
+23;SIÇANATA;LEMMING JUICE;Eşya;;Seçilen tarafa +3;100;;;;;Savaşta seçtiğin tarafa +3 güç verir. Tek kullanımlıktır.;d08bc004-b11e-410d-aea9-263b9dac001c
+24;OKUN EKİBİNE PİZZA ISMARLA;PAY FOR THE PIZZA;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;2b023d6d-d8b6-4543-acb9-5f925bfa75fd
+25;KORKAKLIK İKSİRİ;POTION OF COWARDICE;Eşya;;;300;;;;;Savaşan karakterleri, kazanabilecek olsalar bile, kaçmaya zorlar.;e5d804cc-8f9b-4a3d-851a-94df5c3d672f
+26;İNANILMAZ İKSİR;POTION OF DISBELIEF;Eşya;;;1000;;;;;Bir canavarı seviye kazandırmadan kaldırır. Hazinesi için kalan canavarların yenilmesi gerekir.;50a5b5dc-26ae-4e86-9252-eaa6d6894a29
+27;HAVADA DURDURAN İKSİR;POTION OF FLIGHT;Eşya;;Seçilen tarafa +5;300;;;;;Savaşta seçtiğin tarafa +5 güç verir. Tek kullanımlıktır.;8b64008b-1a52-4018-bf86-24ec767fc81f
+28;OYUN YÖNETİCİSİNE, KARAKTERİNİ ANLATMAYI BIRAKACAĞINA SÖZ VER;PROMISE THE GM YOU’LL STOP TELLING HIM ABOUT YOUR CHARACTER;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;f8532084-dc13-402a-81dc-69f86a6c27b1
+29;YAĞMURLUK;RAINCOAT;Eşya;;;100;;;;;Dışarıdaki rakiplerin iksirle müdahalesini engeller. Zırh üzerine giyilebilir.;921844cc-c1f2-4d96-9a64-bbece37804ee
+30;KORKUNÇ TAKMA DİŞLER;SCARY FALSE TEETH;Eşya;+1;;200;;;;;Kuşanılabilen bir ekipmandır.;25a2bfdb-3bdc-4505-a2fb-7780fdc9f266
+31;İNEK ATAR 3000;SIEGE ENGINE;Eşya;+4;Kullanımdayken kaçış −1;700;;;;;Savaş başında kullanmayı seçebilirsin. Büyük eşya sınırına sayılmaz ve kullanımdayken kaçışa −1 verir.;665597dd-fd23-449c-afc7-7cb1fe1e6ca1
+32;KALIN KAFA MİĞFERİ;SKULL HELMET;Eşya;;Orka +2;400;;;;;Orklara +2 savaş gücü verir.;436786b2-a528-46b8-ab69-01f2cc33aaab
+33;SÜLÜK SAPANI;SLUG THROWER;Eşya;+5;;800;;;;Yalnızca Ork kullanabilir.;El ekipmanı olarak kuşanılır. 2 el kullanır.;d2f878ca-5ac6-4d35-b935-00a0b8752bc6
+34;TAKIM TAKLAVAT KORUYUCU;SPIKED CODPIECE;Eşya;;Erkek karaktere +2;600;;;;;Erkek karaktere +2 güç verir.;3951992d-03f3-453e-9c8a-177530c80e39
+35;KARAKTER KAĞITLARINI DEĞİŞTİR;SWITCH CHARACTER SHEETS;Özel;;;;;;;;En yüksek seviyede değilsen veya liderle berabere değilsen bir seviye kazanırsın.;0e8d25eb-7c05-4964-bff8-9e85625f9b9e
+36;KALAMAR DIŞINDA HER ŞEYİ KESEN KILIÇ;SWORD OF SLAYING EVERYTHING EXCEPT SQUID;Eşya;+4;Squidzilla’ya karşı bonus uygulanmaz;800;;;;;Squidzilla’ya karşı bonus vermez ve onunla karşılaşınca kaçmanı gerektirir.;f622019e-50a7-42ef-b3e7-e798b10680b6
+37;FOLYO ŞAPKA;TINFOIL HAT;Eşya;;;800;;;;;Başka oyuncuların oynadığı lanetlerden korur.;9cf473f7-f486-49ff-8432-496c2a705e67
+38;TRUVA ATI;TROJAN HORSE;Özel;;;;;;;;Rakibin savaş sonrası hazinesini keser. İstersen elinden yeni bir canavarla tekrar savaşmasını sağlarsın.;7935b590-2549-4358-8be1-5f90c81c506f
+39;DEHŞET SAÇAN CIMBIZ;TWEEZERS OF TERROR;Eşya;+3;;400;;;;Yalnızca Elf kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır.;c4653037-10a0-45c2-8c38-8b9f7a583c20
+40;DELİ BALTA;UNNATURAL AXE;Eşya;+5;;800;;;;Yalnızca Savaşçı kullanabilir.;El ekipmanı olarak kuşanılır. 1 el kullanır. Büyük eşya sayılır.;79f77e6c-a83e-4a33-ac29-a017b3cbf6e0
+41;GEREKSİZ ŞİDDET;UNNECESSARY ROUGHNESS;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;632750c1-710d-4176-8138-eec9bdc3609c
+42;ÇOK MÜBAREK KİTAP;VERY HOLY BOOK;Eşya;+3;;400;;;;Yalnızca Keşiş kullanabilir.;Kuşanılabilen bir ekipmandır. Büyük eşya sayılır.;7866f934-e682-4d2f-a88d-4ac80d800fee
+43;OYUN YÖNETİCİSİNİN ARABASINI YIKA;WASH THE GM’S CAR;Özel;;;;;;;;Oynanınca bir seviye kazanırsın.;38d9780d-31c9-4357-926b-0a4f7c7b3e67
+44;DÜKKANLAR AÇIK!;YOUR SHOE’S UNTIED!;Özel;;Seçilen tarafa +3;;;;;;Tek savaşta seçtiğin tarafa +3 güç verir.;7bc99f03-5263-4fbd-b2e0-861b4932101a

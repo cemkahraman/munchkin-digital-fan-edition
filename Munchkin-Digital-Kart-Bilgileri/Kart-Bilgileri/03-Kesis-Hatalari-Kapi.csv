@@ -1,0 +1,68 @@
+﻿Deste sırası;Türkçe kart adı;İngilizce kart adı;Kart türü;Temel savaş bonusu;Koşullu veya tek kullanımlık bonus;Altın değeri;Canavar seviyesi;Hazine ödülü;Seviye ödülü;Kullanım şartı;Etki özeti;Kart kimliği
+1;HİLE!;CHEAT!;Özel;;;;;;;;Bağlandığı eşyayı normal kullanım koşulları dışında kuşanmana izin verir. Eşyayla birlikte gider.;b0d8e314-bcce-410b-9607-e631ef9ebebf
+2;LANET! KAYIT HATASI;CLERICAL ERROR;Lanet;;;;;;;;Atıktaki en yakın canavar hortlak olarak saldırır. Savaş sürüyorsa mevcut canavarlara katılır.;91082689-f88a-44b4-af4d-dd5e8d47d7e6
+3;LANET! CÜCE BİRASI;DWARVEN ALE;Lanet;;Savaş −4 / Cüceye +4;;;;;;İlgili savaşta −4 güç uygular. Cüceysen bunun yerine +4 alırsın.;41a48c9f-e45a-46bd-bcf8-6370005947bc
+4;LANET! ÖLÜM LANETİ;DYING CURSE;Lanet;;;;;;;;Atıktaki en yakın canavarın yakalanma cezasını doğrudan uygular.;4b9581ad-098c-40d6-9f94-4cfaec5c7601
+5;LANET! PATLAYAN DİZLER;EXPLODING KNEECAPS;Lanet;;;;;;;;Bir seviye kaybedersin. Diz ekipmanı giyiyorsan onu ve toplam iki seviye kaybedersin.;2f7d1ee9-72b0-4c48-b68f-afc0911949e4
+6;LANET! AÇ SIRT ÇANTASI;HUNGRY BACKPACK;Lanet;;;;;;;;Tur sonunda zar atarsın ve sonuç kadar rastgele el kartı kaybedersin. Altı gelirse kart kaybetmeden lanet sona erer.;3313a1e6-ee4d-4786-b41c-aea5c58510f6
+7;LANET! GEÇİCİ HAFIZA KAYBI;TEMPORARY AMNESIA;Lanet;;;;;;;;Bir canavarı yenene veya yenilmesine yardım edene kadar sınıfsız insan sayılırsın.;67fbd689-3dc7-430e-b120-4cd4cd402364
+8;LANET! TURİST TUZAĞI;TOURIST TRAP;Lanet;;;;;;;;Bir oyuncunun savaş kazanmasına yardım edene kadar bela arayamazsın.;27463d1c-d0c0-4646-9918-526574060673
+9;LANET! KENDİ SANDIĞINA TAKILIP DÜŞ;TRIP OVER YOUR OWN CHEST;Lanet;;;;;;;;Senin dışındaki oyuncular sağındaki oyuncudan başlayarak birer hazine çekebilir.;302cc7e8-9af9-4414-ba89-d8fe0e228d4b
+10;AŞIRI ZENGİN;FILTHY RICH;Özel;;;;;;;;İşaretli canavarın hazine ödülünü alanlar, gördükleri her ödül kartını bir kez yenisiyle değiştirebilir.;5c8eb0b3-306d-45c7-bd54-29ab08829f73
+11;MELEZ;HALF-BREED;Özel;;;;;;;;İki ırk kullanmana veya tek ırkın avantajlarını dezavantajları olmadan almana izin verir.;d81c1ff7-555b-4a5c-a895-85ee0dece9d1
+12;CANAVARLAR MEŞGUL;MONSTERS ARE BUSY;Özel;;;;;;;;Canavarlar savaşmaz. Kaybetmekte olan canavar, verilen her seviye kartına karşılık iki hazine sağlar.;c2782d8b-4e3c-42e0-bfac-83ace43205fc
+13;SÜPER MUNCHKIN;SUPER MUNCHKIN;Özel;;;;;;;;İki sınıf kullanmana veya tek sınıfın avantajlarını dezavantajları olmadan almana izin verir.;50897944-144e-4ddb-8954-23f94efab510
+14;DİZGİ HATASI;TYPOGRAPHICAL ERROR;Özel;;;;;;;;Bir canavarı seviye 1 saydırır. Yetenekleri ve hazine ödülü korunur.;4e29b2ee-2698-4a8f-83b9-7dd23a4192f1
+15;AVARE CANAVAR;WANDERING MONSTER;Özel;;;;;;;;Devam eden savaşa elinden bir canavar eklersin. Kaçışlar her canavar için ayrı çözülür.;1d9bb29b-80a1-415e-9b7d-99d5235e5f8b
+16;AVARE CANAVAR;WANDERING MONSTER;Özel;;;;;;;;Devam eden savaşa elinden bir canavar eklersin. Kaçışlar her canavar için ayrı çözülür.;cfbf5ba6-75a7-4712-9123-e0a6eff4bbbe
+17;DEVASA KARAKTER PATAKLAMA KILICI;BIG HONKING SWORD OF CHARACTER WHOOPING;Canavar Geliştirici;+10;;;;;;;Canavarı güçlendirir. Yenilirse iki ek hazine verir.;faf54c76-58fa-42c3-a5ee-106fc349bc27
+18;CEHENNEMDEN GELEN;. . . FROM HELL;Canavar Geliştirici;+5;Keşişe karşı +5 ek güç;;;;;;Canavarı güçlendirir ve Keşişe karşı +5 daha ekler. Zaferde bir ek hazine verir.;38bd0451-071e-447a-b2a0-8a3311a97cb4
+19;HORTLAK;UNDEAD;Canavar Geliştirici;+5;;;;;;;Canavarı hortlağa dönüştürüp güçlendirir. Zaferde iki ek hazine verir.;3e45ed16-a806-4a87-8409-a13a8e600de7
+20;HORTLAK;UNDEAD;Canavar Geliştirici;+5;;;;;;;Canavarı hortlağa dönüştürüp güçlendirir. Zaferde iki ek hazine verir.;71002a71-3910-49cc-b3e9-1be09ffa2cda
+21;SERBEST KIYAFET;UNDERDRESSED;Canavar Geliştirici;+5;;;;;;;Canavarı güçlendirir. Yenilirse bir ek hazine gelir.;e242555c-0ad8-4f99-a5f1-2462ed4f6623
+22;AĞIR DEPRESYONDA;VERY DEPRESSED;Canavar Geliştirici;−5;;;;;;;Canavarı zayıflatır ve ödülü bir hazine azaltır. Öfkeli güçlendiricisiyle aynı savaşta kullanılamaz.;50f6a9d4-d521-4da1-bc8a-b50c78c2e810
+23;OZAN;BARD;Sınıf;;;;;;;;Zarla rakibi yenip ödülsüz yardıma zorlayabilir. Kendi turunda savaşı kazanırsa fazladan bir hazine çekip ödüllerden birini atar.;6e83fed8-343c-41ff-a90c-8b8ade2d44c4
+24;OZAN;BARD;Sınıf;;;;;;;;Zarla rakibi yenip ödülsüz yardıma zorlayabilir. Kendi turunda savaşı kazanırsa fazladan bir hazine çekip ödüllerden birini atar.;00dfa819-cbce-423f-bbec-19136ff3674e
+25;OZAN;BARD;Sınıf;;;;;;;;Zarla rakibi yenip ödülsüz yardıma zorlayabilir. Kendi turunda savaşı kazanırsa fazladan bir hazine çekip ödüllerden birini atar.;fd865be9-740a-457e-bff4-b52a51486d7e
+26;OZAN;BARD;Sınıf;;;;;;;;Zarla rakibi yenip ödülsüz yardıma zorlayabilir. Kendi turunda savaşı kazanırsa fazladan bir hazine çekip ödüllerden birini atar.;0cb31a43-ef24-4ddb-aa25-2f8538f75167
+27;OZAN;BARD;Sınıf;;;;;;;;Zarla rakibi yenip ödülsüz yardıma zorlayabilir. Kendi turunda savaşı kazanırsa fazladan bir hazine çekip ödüllerden birini atar.;e44ff527-a44d-4090-a149-85b78d1453cb
+28;KEŞIŞ;CLERIC;Sınıf;;Hortlağa karşı atılan kart başına +3, en çok +9;;;;;;Açık çekilecek kartları elinden kart harcayarak atık destesinden alabilir. Hortlağa karşı en çok üç kart atıp her biriyle +3 güç kazanabilir.;70dc0a31-7157-4e98-bc86-6a86635ef4ad
+29;HIRSIZ;THIEF;Sınıf;;Arkadan saldırıda hedefe −2;;;;;;Kart harcayıp bir oyuncunun savaş gücünü −2 düşürebilir. Savaş dışındayken kart harcayıp küçük bir eşyayı çalmayı deneyebilir.;db053002-4348-4434-892a-3918c8c1ce3c
+30;SAVAŞÇI;WARRIOR;Sınıf;;Atılan kart başına +1, en çok +3;;;;;;Savaşta en çok üç kart atıp her karttan +1 güç alır. Beraberlikleri kazanır.;c1a8fb40-3b07-45f6-8a52-101271bb4e15
+31;BÜYÜCÜ;WIZARD;Sınıf;;Kaçışta atılan kart başına +1, en çok +3;;;;;;Kaçış zarına kart atarak en çok +3 ekler. En az üç kartlık elini atarak bir canavardan seviye almadan hazinesini alabilir.;25dedfb0-d17c-42e7-b697-fc6bdddd259c
+32;ELF;ELF;Irk;;Kaçış +1;;;;;;Kaçışa +1 alır ve öldürülmesine yardım ettiği her canavar için bir seviye kazanır.;f230a2b1-3b96-40ae-b366-cb39149c0671
+33;BUÇUKLUK;HALFLING;Irk;;;;;;;;Her tur bir eşyayı iki katına satabilir. Başarısız kaçış zarını bir kart atarak bir kez tekrarlayabilir.;f3d496af-bbff-4a7d-886c-4ec11fa943a2
+34;CÜCE;DWARF;Irk;;;;;;;;Büyük eşya taşıma ve kuşanma sınırı kalkar, el sınırı altı karta çıkar.;ab4a6724-79a1-4940-af9c-963b6f2b4f21
+35;ORK;ORC;Irk;;;;;;;;Bir lanet yerine, seviye 1 üzerinde olduğu sürece seviye kaybını seçebilir. Tek başına 10’dan büyük farkla kazanırsa bir ek seviye alır.;63942123-061a-4370-88aa-23eb716d7d7d
+36;GNOME;GNOME;Irk;;;;;;;;Yalnız savaşta elindeki bir canavarı geçici güç olarak ekleyebilir. G veya N ile başlayan kalıcı eşyalarla bonus alır. Burun adlı canavarlar onu takip etmez.;efa230c9-f974-47a2-b104-61587afc3eff
+37;GNOME;GNOME;Irk;;;;;;;;Yalnız savaşta elindeki bir canavarı geçici güç olarak ekleyebilir. G veya N ile başlayan kalıcı eşyalarla bonus alır. Burun adlı canavarlar onu takip etmez.;20c71632-3688-49dc-a421-fae865fbb7c1
+38;GNOME;GNOME;Irk;;;;;;;;Yalnız savaşta elindeki bir canavarı geçici güç olarak ekleyebilir. G veya N ile başlayan kalıcı eşyalarla bonus alır. Burun adlı canavarlar onu takip etmez.;ad4ed1e7-e1c7-4d3a-8d16-e974db5c4931
+39;GNOME;GNOME;Irk;;;;;;;;Yalnız savaşta elindeki bir canavarı geçici güç olarak ekleyebilir. G veya N ile başlayan kalıcı eşyalarla bonus alır. Burun adlı canavarlar onu takip etmez.;6ffe82ff-8dcf-4ee7-b772-dd49e801ba46
+40;GNOME;GNOME;Irk;;;;;;;;Yalnız savaşta elindeki bir canavarı geçici güç olarak ekleyebilir. G veya N ile başlayan kalıcı eşyalarla bonus alır. Burun adlı canavarlar onu takip etmez.;f6719a57-3d9a-4ec0-a4af-529de30b29ad
+41;JAPON BALIĞI;GOLDFISH;Canavar;;;;1;1;1;;Takip etmediği için otomatik kaçarsın.;95ca4289-7e5c-4cf3-a612-64ac0a7f909d
+42;ÇÖP ADAM;STICK FIGURE;Canavar;;Buçukluğa karşı canavara +4;;1;1;1;;Buçukluğa karşı +4 alır. Yakalanırsan başka birinin cinsiyeti değişene dek cinsiyetsiz sayılırsın.;5542a775-eb68-4b71-8cf3-2a5610f813ba
+43;TEKİLA ALAYCI KUŞU;TEQUILA MOCKINGBIRD;Canavar;;Ozana karşı canavara +5;;1;1;1;;Ozana karşı +5 alır. Yakalanınca seçtiğin iki el kartını atarsın.;d75aebc2-27e4-4055-a419-1cae692b883c
+44;SALLANAN KAFA;BOBBLE HEAD;Canavar;;;;2;1;1;;Elfler savaşamaz ve yardım edemez. Yakalanırsan her Ork elinden bir kart çeker.;1afbb5c3-c910-4e6b-bdd5-a6e960426094
+45;TAMAMEN NORMAL BİR TAVŞAN;PERFECTLY ORDINARY BUNNY RABBIT;Canavar;;;;2;1;1;;Zar 6 gelirse savaşta seviye 15’e çıkar. Yakalanma her durumda ölümdür.;a659bfb4-0ef1-4230-8a3e-6f6815dfda25
+46;ÖLÜMCÜL KURTÇUK;RESIDENT WEEVIL;Canavar;;Sınıfsıza karşı canavara +3;;2;1;1;;Sınıfsız karakterlere karşı +3 alır. Yakalanırsan seçtiğin bir kartı kaybedersin.;e7995b05-f9aa-46eb-92d2-29140bb3dd93
+47;KALİ;KALI;Canavar;;Keşişe karşı +5 / iki silah yoksa +5 daha;;20;5;2;;Keşişe karşı +5, iki silahla savunmuyorsan +5 daha alır. Yakalanınca ölür ve sonraki turunu kaçırırsın.;c92e9412-881e-4814-9e5f-f67b3ffc5f5a
+48;İSTİFÇİ;PACK RAT;Canavar;;;;3;1;1;;Masan boşsa iki açık hazineden birini almayı seçebilirsin. Yakalanırsan en değerli eşyanı açık bir hazineyle değiştirirsin.;92817800-5cbc-4aa5-91c3-2995778d8956
+49;SİVRİ BUDALA;RAPIER TWIT;Canavar;;;;3;1;1;;Canavar güçlendiricilerini iki kat etkili yapar. Yakalanınca zırhını kaybedersin.;50306a51-eff8-4c9c-b357-41f1b0d8a4b8
+50;GOT-YANKİ;GOTHYANKI;Canavar;;Süper Munchkin ve Melez için ayrı ayrı +5;;4;2;1;;Süper Munchkin ve Melez için ayrı ayrı +5 alır. Yakalanınca senden düşük seviyedekiler birer seviye alır ve toplamını sen kaybedersin.;e96ddad6-842e-4d30-ac77-a6df081a8c34
+51;JELİBON GOLEM;GUMMI GOLEM;Canavar;;;;4;2;1;;Yalnızca seviyenle savaşabilirsin. Yakalanınca bir savaş kaybedene kadar ödülsüz yardım teklif etmen gerekir.;5eb82b5b-3ef1-4b81-bb6d-b9bbcdcc3fe5
+52;SERSERİ;BAD ASS;Canavar;;Orka karşı canavara +5;;5;2;1;;Orklara karşı +5 alır. Yakalandığında elini gösterip canavar ve canavar güçlendiricilerini atarsın.;9cc40ce2-2156-4f96-927a-a60e70683057
+53;LORT YAHOO;LORD YAHOO;Canavar;;Elf, Ozan veya Buçukluğa karşı canavara +5;;5;2;1;;Elf, Ozan ve Buçukluğa karşı güçlenir. Yakalanırsan başlığın gider.;ea1c9394-bde4-496b-ad66-1ded5e3aeacb
+54;MAYMUN VARİLİ;BARREL OF MONKEYS;Canavar;;Buçukluğa karşı canavara +2;;6;2;1;;Buçukluğa karşı +2 alır. Yakalandığında bir seviye ve küçük eşya kaybedersin.;a4bf9cda-04f7-4708-b208-fea68f8b349f
+55;KAMİKAZE YERALTI CİNLERİ;KAMIKAZE KOBOLDS;Canavar;;Büyücüye karşı canavara +3;;7;2;1;;Büyücüye karşı +3 alır. Yakalanırsan iki eşya kaybedersin, diğerleri birer eşya atar.;50a344e4-c03c-432f-a76a-f03aae98ef2e
+56;ERİL DOMUZ;MALE CHAUVINIST PIG;Canavar;;Kadın karaktere karşı canavara +5;;8;2;1;;Kadınlara karşı +5 alır ama zaferde katkı veren her kadın için ek hazine gelir. Yakalanan kadın zırhını, erkek bir seviyesini kaybeder.;458a86de-ec6c-4abb-ab28-47d1588f79e0
+57;ORMAN PERİSİ;DRYAD;Canavar;;;;9;3;1;;Büyücünün sınıfını hemen kaldırır. Yakalanırsan +2’den fazla bonus veren tüm eşyaları atarsın.;f68d4eb9-c76c-40c8-872c-db3b868faf58
+58;İKİZ GANGSTERLER;DOPPLEGANGSTERS;Canavar;;Ozana karşı canavara +3;;10;3;1;;Ozana karşı +3 alır. Yakalanırsan iki küçük eşya seçip atarsın.;61c47818-9afd-4752-880a-0746ad6f4bd7
+59;PİS GOTLAR;FILTHY GEATS;Canavar;;Ozana karşı canavara −3;;11;3;1;;Ozana karşı −3 alır. Yakalanınca ayak ekipmanın gider.;2328cb85-9550-4610-80c4-a3f15bcc96a0
+60;ÖLÜ DENİZ TROLLERİ;THE DEAD SEA TROLLS;Canavar;;Elfe karşı canavara +5 / herkese kaçış +1;;12;3;1;;Elfe karşı +5 alır, herkes kaçışta +1 kazanır. Yakalanan zar kadar seviye kaybeder.;26ed2a26-49bb-4924-a635-4eaff9eb30a1
+61;TAŞRALI AĞAÇ;REDNECK TREE;Canavar;;Ork ve Savaşçıya karşı ayrı ayrı +5;;13;3;1;;Ork ve Savaşçıya karşı ayrı ayrı +5 alır. Yakalanırsan zırhın ve iki seviyen gider, bitkilere karşı da ceza alırsın.;1ee61311-93e1-4400-8feb-79846c5f9d94
+62;OTURAN AYI;OVER BEAR;Canavar;;Buçukluk veya Cüceye karşı canavara +5;;14;4;1;;Buçukluk ve Cüceye karşı +5 alır. Yakalanan zırhsızsa bir seviye kaybeder.;483288fe-0b9e-4fbd-8ed7-b44a139953d6
+63;ZEHİRLİ SARMAŞIK KUDZU SİNEKKAPAN;POISON IVY KUDZU FLYTRAP;Canavar;;Elfe karşı canavara −4;;15;4;2;;Elfe karşı −4 alır. Yakalandığında zırh ve başlık gider.;7a01392d-85b6-4c07-b6da-408fac971d88
+64;TAVUK İFRİT;FOWL FIEND;Canavar;;Keşişe karşı +5 / Büyücüye karşı +3;;16;4;2;;Keşişe +5, Büyücüye +3 alır. Başındaki tavuğu alıp iki hazine bırakabilir. Yakalanınca başlığın, başlığın yoksa iki seviyen gider.;1609c53b-9d82-4ed0-a64f-38ca004389d4
+65;YEDİ YILLIK CESET;SEVEN YEAR LICH;Canavar;;Savaşçıya karşı canavara +5;;17;4;2;;Savaşçıya karşı +5 alır ve seviye 2 ve altını izlemez. Yakalandığında ölür ve bir seviye kaybedersin.;8276b3da-c415-4da4-869b-6fe093c5a02b
+66;PALADİN TEYZE;AUNTIE PALADIN;Canavar;;Keşiş ve erkek karakter için ayrı ayrı +5;;18;4;2;;Keşiş ve erkek karaktere karşı ayrı ayrı +5 alır. Yakalanınca zırhını ve üç seviyeni kaybedersin.;c18a18fe-4e32-490c-8c6c-42c5502b04f5
+67;MEDUSA;MEDUSA;Canavar;;Elfe karşı canavara +4;;19;5;2;;Elfe karşı +4 alır. Yakalanırsan ölür ve eşyaların ganimete kalmaz.;690a7a45-94d5-4828-83ad-9ef49165d0dc

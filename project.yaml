@@ -1,0 +1,36 @@
+project:
+  name: "Munchkin PC"
+  code_root: "unity-game/Assets"
+  stage: "Production"
+  players:
+    min: 3
+    max: 6
+
+engine:
+  name: "unity"
+  version: "6000.6.11f1"
+  language: "csharp"
+  render_pipeline: "urp"
+
+platform:
+  target: "pc"
+  visual_style: "2.5d_tabletop"
+  multiplayer: "online_and_bots"
+
+tooling:
+  vfx: "org.effekseer.effekseerforunity@1.80.8"
+  assets_3d: "sculta-3d@0.4.6"
+
+modes:
+  workflow: "standard"
+  team_size: "solo_assisted"
+
+naming:
+  variables: "camelCase"
+  data_keys: "snake_case"
+
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.67
+  draw_call_limit: 50
+  memory_ceiling_mb: 512

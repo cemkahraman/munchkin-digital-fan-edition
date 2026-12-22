@@ -1,0 +1,22 @@
+{
+  "name": "Munchkin.Tests.PlayMode.Networking",
+  "rootNamespace": "Munchkin.Tests.PlayMode.Networking",
+  "references": [
+    "UnityEngine.TestRunner",
+    "Munchkin.Infrastructure.Networking",
+    "Munchkin.Presentation.Tabletop",
+    "Munchkin.Foundation.Contracts",
+    "Unity.Netcode.Runtime",
+    "Unity.Networking.Transport",
+    "Munchkin.Foundation.Data",
+    "Munchkin.Presentation.Artwork"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "autoReferenced": false
+}
