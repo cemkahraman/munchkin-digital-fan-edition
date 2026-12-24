@@ -478,3 +478,9 @@ Aşağıdaki eski tasarım/sprint durumu, 8 saniyelik müdahale ve serbest ele g
 - **Human Race Restriction Fix (`base_swiss_army_polearm` / Büyük İsviçre Çakısı):** `CardBonusCalculator.RestrictionsMet` and `ConditionMet` now recognize Human (no race card, or Half-Breed with 1 race) for `allowed_races` / `forbidden_races` / conditional `"human"` rules.
 - **GoUpLevel in `CharacterPreparation`:** Added `MatchCommandKind.PlayGoUpLevel` to `AllowsPreparationCommand`, allowed `TurnPhase.CharacterPreparation` in `TryPlayGoUpLevel` (clearing preparation readiness on play), and exposed `AddGoUpLevelButton` inside `TabletopView.AddPreparationCardActions`.
 - **Verification:** EditMode **498/498 PASS**, PlayMode **34/34 PASS**, Windows x64 Release build **PASS** (`56.46 MB`, SHA-256 `1988E791B594FCA951B1605A1C18B835788C80AB54540FB11ABDA75BDE04017C`).
+
+
+## Session Extract — v1.1.3 Two-Handed Slot Label & Icon Fix (2026-12-24)
+
+- **`CardSlot.Hand2` UI Fix (Aziz'in Tokmağı & all 2-handed weapons):** `SlotLabelTr` now maps `CardSlot.Hand2` to `"Çift El"` (instead of `"Tek El"`) and `SlotIconName` maps `CardSlot.Hand2` to `"Icon_TwoHandedItem"` (instead of `"icon_Hand"`). Covered in `Paket2CharacterUiTests.InventoryModalStacksAttachedEnhancerCheatAndHirelingWithHost`.
+- **Verification:** EditMode **498/498 PASS**, PlayMode **34/34 PASS**, Windows x64 Release build **PASS** (`56.46 MB`, SHA-256 `526D253E5E68EF6CCF6E323E7A25F8F07E0DEED44B9A0214CA47427D1D244234`).

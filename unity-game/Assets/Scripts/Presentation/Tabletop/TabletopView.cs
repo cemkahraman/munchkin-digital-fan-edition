@@ -1509,18 +1509,15 @@ namespace Munchkin.Presentation.Tabletop
             parent.Add(chip);
         }
 
-        private static string SlotIconName(CardSlot slot, int handSlotDelta)
+        private static string SlotIconName(CardSlot slot, int handSlotDelta) => slot switch
         {
-            if (handSlotDelta >= 2) return "Icon_TwoHandedItem";
-            return slot switch
-            {
-                CardSlot.Head => "Icon_Helmet",
-                CardSlot.Armor => "Icon_Armor",
-                CardSlot.Footwear => "Icon_Foot",
-                CardSlot.Hand0 or CardSlot.Hand1 or CardSlot.Hand2 => "icon_Hand",
-                _ => null
-            };
-        }
+            CardSlot.Head => "Icon_Helmet",
+            CardSlot.Armor => "Icon_Armor",
+            CardSlot.Footwear => "Icon_Foot",
+            CardSlot.Hand1 => "icon_Hand",
+            CardSlot.Hand2 => "Icon_TwoHandedItem",
+            _ => null
+        };
 
         private static float FitTitleFont(int len) => len <= 12 ? 12f : len <= 22 ? 10.5f : 9f;
         private static float FitDescFont(int len) => len <= 42 ? 10f : len <= 85 ? 8.5f : len <= 140 ? 7.5f : 6.8f;
@@ -1699,12 +1696,13 @@ namespace Munchkin.Presentation.Tabletop
 
         private static string SlotLabelTr(CardSlot slot, int handSlotDelta, bool isBig)
         {
-            string baseSlot = handSlotDelta >= 2 ? "2 El" : slot switch
+            string baseSlot = slot switch
             {
                 CardSlot.Head => "Miğfer",
                 CardSlot.Armor => "Zırh",
                 CardSlot.Footwear => "Ayakkabı",
-                CardSlot.Hand0 or CardSlot.Hand1 or CardSlot.Hand2 => "Tek El",
+                CardSlot.Hand1 => "Tek El",
+                CardSlot.Hand2 => "Çift El",
                 _ => ""
             };
             if (!isBig) return baseSlot;

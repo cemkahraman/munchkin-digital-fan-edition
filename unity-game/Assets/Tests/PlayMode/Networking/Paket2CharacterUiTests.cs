@@ -196,6 +196,9 @@ namespace Munchkin.Tests.PlayMode.Networking
                 Assert.That(stack.Q<Label>(className: "attached-stack-header").text, Does.Contain("Hile!"));
                 Assert.That(stack.Q<Label>(className: "attached-stack-header").text, Does.Contain("Hamal"));
                 Assert.That(stack.Q("card-101"), Is.Not.Null);
+                string hostSlotText = stack.Q("card-101").Q<Label>(className: "card-footer-left").text;
+                Assert.That(hostSlotText, Does.Contain("Çift El"));
+                Assert.That(hostSlotText, Does.Not.Contain("Tek El"));
                 Assert.That(stack.Q("card-102").ClassListContains("attached-child-card"), Is.True);
                 Assert.That(stack.Q("card-103").ClassListContains("attached-child-card"), Is.True);
                 Assert.That(stack.Q("card-104").ClassListContains("attached-child-card"), Is.True);
