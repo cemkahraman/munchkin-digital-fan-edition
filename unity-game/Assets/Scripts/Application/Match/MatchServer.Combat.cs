@@ -325,6 +325,14 @@ namespace Munchkin.Application.Match
                     return false;
                 notice = $"{actorName} Avare Canavar ile {addedMonster.Definition.TitleTr} (Sv. {addedMonster.Definition.MonsterData.MonsterLevel}) canavarını savaşa soktu!";
             }
+            else if (def.Category == CardCategory.Monster && def.MonsterData != null && def.Tags.IsUndead)
+            {
+                if (!HasUndeadCombatMonster())
+                    return false;
+                if (!_deck.TryMove(cardId, CardZone.InCombat, null))
+                    return false;
+                notice = $"{actorName} Avare Canavar olmadan Yaşayan Ölü canavarını ({def.TitleTr}, Sv. {def.MonsterData.MonsterLevel}) savaşa ekledi!";
+            }
             else if (def.Category == CardCategory.Enhancer && def.SpecialHandlerId == "friendly_loot_or_2d6_fight")
             {
                 if (targetSide == 0)
@@ -1317,6 +1325,7 @@ namespace Munchkin.Application.Match
         }
 
         private bool HasUndeadCombatMonster() =>
+            _combatEnhancerIds.Contains("db_undead") ||
             _deck.Cards.Any(c => c.Zone == CardZone.InCombat && c.Definition.Category == CardCategory.Monster &&
                 c.Definition.Tags.IsUndead);
 

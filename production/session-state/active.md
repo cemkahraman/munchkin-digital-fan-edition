@@ -484,3 +484,11 @@ Aşağıdaki eski tasarım/sprint durumu, 8 saniyelik müdahale ve serbest ele g
 
 - **`CardSlot.Hand2` UI Fix (Aziz'in Tokmağı & all 2-handed weapons):** `SlotLabelTr` now maps `CardSlot.Hand2` to `"Çift El"` (instead of `"Tek El"`) and `SlotIconName` maps `CardSlot.Hand2` to `"Icon_TwoHandedItem"` (instead of `"icon_Hand"`). Covered in `Paket2CharacterUiTests.InventoryModalStacksAttachedEnhancerCheatAndHirelingWithHost`.
 - **Verification:** EditMode **498/498 PASS**, PlayMode **34/34 PASS**, Windows x64 Release build **PASS** (`56.46 MB`, SHA-256 `526D253E5E68EF6CCF6E323E7A25F8F07E0DEED44B9A0214CA47427D1D244234`).
+
+
+## Session Extract — v1.1.4 Undead Free-Add Rule, Cursed Sheet Fix & Hand Centering (2026-12-24)
+
+- **Undead Free-Add Rule:** Confirmed from `munchkin_kural_kitabı.pdf` p. 3 (*Yaşayan Ölü Canavarlar*). Updated `HasUndeadCombatMonster()` to also recognize `db_undead` enhancer; added Undead monster direct-join branch in `MatchServer.Combat.cs` (`TryPlayCombatCard`) and `"Yaşayan Ölü Ekle"` actions in `TabletopView.cs` (both combat hand fan and intervention modal). Covered by `P5EscapeSessionTests.UndeadMonsterJoinsUndeadCombatWithoutWanderingMonster`.
+- **Character Sheet & Curse Strip Layout:** Positioned `.seat-curses-strip` absolutely above the seat pod (`top: -22px`) so curses never push Kimlik/Kuşanılmış/Çanta downward. Expanded `.viewer-seat .tile-title` to 2 wrapped lines (`height: 28px`, `tile-art-box: 38px`) so item names are readable without hover.
+- **Hand Fan Centering:** Centered the hand fan around `54%` of screen width clamped cleanly inside `[handLeft, handRight]` so normal hands sit closer to center while 20-card hands never overlap the viewer seat sheet.
+- **Verification:** EditMode **499/499 PASS**, PlayMode **34/34 PASS**, Windows x64 Release build **PASS** (`56.46 MB`, SHA-256 `28EDDC16BE05515F25BBC71CAD58A29BE3F4287BAB516E6D437BC1F3A19972B0`).

@@ -241,6 +241,10 @@ namespace Munchkin.Presentation.Tabletop
             float handLeft = Math.Max(tableWidth * 0.30f, tableWidth * 0.27f + rotationInset + 24f);
             float handRight = tableWidth - rotationInset - 24f;
             float handWidth = Math.Max(164f, handRight - handLeft);
+            float spacing = Math.Min(122f, Math.Max(0f, handWidth - 164f) / Math.Max(1, ownHand.Length - 1));
+            float actualSpan = Math.Max(0, ownHand.Length - 1) * spacing + 164f;
+            float desiredCenter = tableWidth * 0.54f;
+            float fanCenter = Math.Max(handLeft + actualSpan * 0.5f, Math.Min(handRight - actualSpan * 0.5f, desiredCenter));
             for (int index = 0; index < ownHand.Length; index++)
             {
                 VisibleCard card = ownHand[index];
@@ -248,9 +252,8 @@ namespace Munchkin.Presentation.Tabletop
                 row.AddToClassList("fan-card");
                 row.userData = index;
                 float centered = index - (ownHand.Length - 1) / 2f;
-                float spacing = Math.Min(122f, Math.Max(0f, handWidth - 164f) / Math.Max(1, ownHand.Length - 1));
                 float angle = centered * angleStep;
-                row.style.left = new Length(handLeft + handWidth * 0.5f, LengthUnit.Pixel);
+                row.style.left = new Length(fanCenter, LengthUnit.Pixel);
                 row.style.marginLeft = centered * spacing - 82;
                 row.style.top = 6 + Math.Abs(centered) * 2.5f;
                 row.style.rotate = new Rotate(Angle.Degrees(angle));
@@ -414,6 +417,19 @@ namespace Munchkin.Presentation.Tabletop
                                 text = _text.Get("combat_wandering_monster")
                             });
                         }
+                    }
+                    else if (def != null && def.Category == CardCategory.Monster && def.Tags.IsUndead &&
+                        HasUndeadCombatMonster(state))
+                    {
+                        actions.Add(new Button(() =>
+                        {
+                            GameAudio.Play(SoundEffect.CombatStart);
+                            _commands.TrySend(new MatchCommand(MatchCommandKind.PlayCombatCard, card.Id, value: 1));
+                        })
+                        {
+                            name = "combat-add-undead",
+                            text = "Yaşayan Ölü Ekle"
+                        });
                     }
                     else if (def != null && def.Category == CardCategory.OneShot && def.TimingWindow == CardTimingWindow.AnyCombat)
                     {
@@ -1709,6 +1725,11 @@ namespace Munchkin.Presentation.Tabletop
             return baseSlot.Length > 0 ? baseSlot + " · Büyük" : "Büyük";
         }
 
+        private bool HasUndeadCombatMonster(ClientMatchState state) =>
+            state?.View?.Cards != null && state.View.Cards.Any(c => c.Zone == CardZone.InCombat &&
+                (_definition(c) is CardDefinition d && (d.CardId == "db_undead" ||
+                 (d.Category == CardCategory.Monster && d.Tags.IsUndead))));
+
         private static bool IsIdentity(CardDefinition definition) => definition != null &&
             (definition.Category is CardCategory.Class or CardCategory.Race ||
              definition.SpecialHandlerId is "half_breed" or "super_munchkin");
@@ -2424,6 +2445,21 @@ namespace Munchkin.Presentation.Tabletop
                             });
                             added++;
                         }
+                    }
+                    else if (def.Category == CardCategory.Monster && def.Tags.IsUndead &&
+                        HasUndeadCombatMonster(state))
+                    {
+                        page.Add(new Button(() =>
+                        {
+                            CloseDetail();
+                            GameAudio.Play(SoundEffect.CombatStart);
+                            _commands.TrySend(new MatchCommand(MatchCommandKind.PlayCombatCard, cid, value: 1));
+                        })
+                        {
+                            name = "intervene-card-" + cid.Value,
+                            text = "Yaşayan Ölü Ekle: " + def.TitleTr
+                        });
+                        added++;
                     }
                     else if (def.Category == CardCategory.OneShot && def.TimingWindow == CardTimingWindow.AnyCombat &&
                              ((def.Bonus != null && def.Bonus.BaseBonus > 0 &&

@@ -647,10 +647,14 @@
 .moving-card { position: absolute; width: 68px; height: 110px; transition-property: translate; transition-duration: 0.4s; background-color: rgba(0,0,0,0); -unity-background-scale-mode: scale-to-fit; }
 
 .seat-curses-strip {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: -22px;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    margin: 1px 0 2px 0;
+    margin: 0;
     padding: 0 2px;
 }
 .seat-curse-chip {
@@ -686,8 +690,8 @@
 .seat-head .gender-badge, .viewer-seat .seat-head .gender-badge { font-size: 10px; color: rgb(255, 219, 149); flex-shrink: 0; margin-left: 4px; }
 .viewer-seat .square-tile { width: 72px; height: 82px; }
 .viewer-seat .square-tile > .tile-face { width: 72px; height: 82px; }
-.viewer-seat .tile-art-box { width: 48px; height: 45px; }
-.viewer-seat .tile-title { font-size: 9px; height: 22px; }
+.viewer-seat .tile-art-box { width: 48px; height: 38px; }
+.viewer-seat .tile-title { font-size: 9.5px; height: 28px; margin-top: 2px; white-space: normal; -unity-text-align: upper-center; }
 .card-restrictions { white-space: normal; -unity-text-align: middle-center; -unity-font-style: bold; color: rgb(100, 33, 15); width: 100%; margin-top: 2px; margin-bottom: 2px; }
 .restricted-equipment > .tile-face { border-bottom-width: 3px; border-bottom-color: rgb(232, 185, 76); }
 .item-target-modal { min-width: 520px; max-width: 90%; }

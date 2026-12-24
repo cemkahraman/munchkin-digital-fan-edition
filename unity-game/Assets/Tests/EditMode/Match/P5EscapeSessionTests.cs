@@ -322,5 +322,38 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(sawDeath, Is.True, "Expected at least one seed to roll 1-2 (death).");
             Assert.That(sawLevelLoss, Is.True, "Expected at least one seed to roll 3-6 (level loss).");
         }
+
+        [Test]
+        public void UndeadMonsterJoinsUndeadCombatWithoutWanderingMonster()
+        {
+            using var s = Start();
+            PlayerId owner = s.ActiveTurnPlayer.Value;
+            PlayerId outsider = s.Lobby.Seats.First(p => p.Id != owner).Id;
+            Fight(s, "base_undead_horse");
+            int initialPower = State(s).MonsterPower;
+            CardInstance kingTut = Give(s, "base_king_tut", CardZone.InHand, outsider);
+            CardInstance plant = Give(s, "base_potted_plant", CardZone.InHand, outsider);
+
+            Assert.That(s.TryPlayCombatCard(outsider, plant.Id, 1), Is.False,
+                "Non-undead monster must require Wandering Monster.");
+            Assert.That(plant.Zone, Is.EqualTo(CardZone.InHand));
+            Assert.That(s.TryPlayCombatCard(outsider, kingTut.Id, 1), Is.True,
+                "Undead monster must join an undead combat without Wandering Monster.");
+            Assert.That(kingTut.Zone, Is.EqualTo(CardZone.InCombat));
+            Assert.That(State(s).MonsterPower, Is.GreaterThan(initialPower));
+
+            using var s2 = Start();
+            PlayerId owner2 = s2.ActiveTurnPlayer.Value;
+            PlayerId outsider2 = s2.Lobby.Seats.First(p => p.Id != owner2).Id;
+            Fight(s2, "base_potted_plant");
+            CardInstance tut2 = Give(s2, "base_king_tut", CardZone.InHand, outsider2);
+            CardInstance undeadEnhancer = Give(s2, "db_undead", CardZone.InHand, outsider2);
+            Assert.That(s2.TryPlayCombatCard(outsider2, tut2.Id, 1), Is.False,
+                "Undead monster cannot join a non-undead combat without Wandering Monster.");
+            Assert.That(s2.TryPlayCombatCard(outsider2, undeadEnhancer.Id, 1), Is.True);
+            Assert.That(s2.TryPlayCombatCard(outsider2, tut2.Id, 1), Is.True,
+                "Undead enhancer must unlock free Undead monster reinforcement.");
+            Assert.That(tut2.Zone, Is.EqualTo(CardZone.InCombat));
+        }
     }
 }
