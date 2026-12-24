@@ -62,21 +62,28 @@ namespace Munchkin.Foundation.Cards
         public static bool RestrictionsMet(CardDefinition definition, in CardBonusIdentity identity)
         {
             CardRestrictions restrictions = definition.Restrictions;
+            bool isHuman = identity.Races == null || identity.Races.Count == 0 || identity.IgnoresForbiddenRaces;
             bool beardAllowsDwarfWeapon = identity.HasFakeBeard && IsWeapon(definition) &&
                 restrictions.AllowedRaces.Contains("dwarf");
             return (restrictions.RequiredGender == null || Equal(restrictions.RequiredGender, identity.Gender)) &&
                 (restrictions.AllowedClasses.Count == 0 || Overlaps(restrictions.AllowedClasses, identity.Classes)) &&
                 (identity.IgnoresForbiddenClasses || !Overlaps(restrictions.ForbiddenClasses, identity.Classes)) &&
                 (restrictions.AllowedRaces.Count == 0 || beardAllowsDwarfWeapon ||
+                    (isHuman && restrictions.AllowedRaces.Contains("human")) ||
                     Overlaps(restrictions.AllowedRaces, identity.Races)) &&
-                (identity.IgnoresForbiddenRaces || !Overlaps(restrictions.ForbiddenRaces, identity.Races));
+                (identity.IgnoresForbiddenRaces ||
+                    (!(isHuman && restrictions.ForbiddenRaces.Contains("human")) &&
+                     !Overlaps(restrictions.ForbiddenRaces, identity.Races)));
         }
 
         private static bool ConditionMet(CardConditionalBonus condition, in CardBonusIdentity identity, DayOfWeek? serverDay)
         {
             switch (condition.ConditionType)
             {
-                case "race": return identity.Races?.Contains(condition.ConditionValue) == true;
+                case "race":
+                    return (Equal(condition.ConditionValue, "human") &&
+                            (identity.Races == null || identity.Races.Count == 0 || identity.IgnoresForbiddenRaces)) ||
+                        identity.Races?.Contains(condition.ConditionValue) == true;
                 case "class": return identity.Classes?.Contains(condition.ConditionValue) == true;
                 case "gender": return Equal(condition.ConditionValue, identity.Gender);
                 case "server_day_of_week": return serverDay.HasValue && Equal(condition.ConditionValue, DayKey(serverDay.Value));

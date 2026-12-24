@@ -18,6 +18,7 @@ namespace Munchkin.Application.Match
             MatchCommandKind.SelectHandItems or MatchCommandKind.PlayHireling or
             MatchCommandKind.AssignHirelingItem or MatchCommandKind.ReleaseHireling or
             MatchCommandKind.AttachCheat or MatchCommandKind.AttachEnhancer or
+            MatchCommandKind.PlayGoUpLevel or
             MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote => true,
             MatchCommandKind.PlaySpecialCard => _deck.TryGetCard(command.Card, out var card) &&
                 card.Definition.CardId == "base_really_impressive_title",

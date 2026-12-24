@@ -792,6 +792,8 @@ namespace Munchkin.Presentation.Tabletop
                 AddButton(actions, "table_attach_enhancer", () => OpenItemTargetModal(card, MatchCommandKind.AttachEnhancer, includeBackpack: false));
             if (def?.CardId == "base_really_impressive_title")
                 AddButton(actions, "p21_title_equip", () => Send(MatchCommandKind.PlaySpecialCard, card.Id));
+            if (def?.Category == CardCategory.GoUpLevel)
+                AddGoUpLevelButton(actions, card, def, state);
         }
 
         private void AddPreparationControls(ClientMatchState state)

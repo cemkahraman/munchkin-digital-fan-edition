@@ -137,6 +137,60 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(server.CreateClientState(guest).Seats.Single(s => s.Id == guest).Ready, Is.True);
         }
 
+        [Test]
+        public void HumanCanEquipSwissArmyPolearmAndPlayGoUpLevelDuringPreparation()
+        {
+            using var server = Start(3);
+            var host = new PlayerId(1);
+            var deck = (Munchkin.Foundation.Cards.CardDeckEngine)typeof(MatchServer)
+                .GetField("_deck", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .GetValue(server);
+            Munchkin.Foundation.Cards.CardInstance Give(string cardId)
+            {
+                var card = deck.Cards.First(c => c.Definition.CardId == cardId);
+                var pile = typeof(Munchkin.Foundation.Cards.CardDeckEngine)
+                    .GetField(card.DeckType == CardDeckType.Door ? "_door" : "_treasure",
+                        System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .GetValue(deck);
+                ((System.Collections.Generic.List<Munchkin.Foundation.Cards.CardInstance>)pile.GetType()
+                    .GetField("_deck", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .GetValue(pile)).Remove(card);
+                ((System.Collections.Generic.List<Munchkin.Foundation.Cards.CardInstance>)pile.GetType()
+                    .GetField("_discard", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .GetValue(pile)).Remove(card);
+                typeof(Munchkin.Foundation.Cards.CardInstance)
+                    .GetMethod("Move", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(card, new object[] { CardZone.InHand, (PlayerId?)host, card.Definition });
+                return card;
+            }
+
+            var polearm = Give("base_swiss_army_polearm");
+            Assert.That(server.TryApplyCommand(host, new MatchCommand(MatchCommandKind.Equip, polearm.Id)), Is.True);
+            Assert.That(server.CreateClientState(host).Seats.Single(s => s.Id == host).GearBonus, Is.GreaterThanOrEqualTo(4));
+
+            var elf = Give("base_elf");
+            var elfChar = ((System.Collections.Generic.Dictionary<PlayerId, Munchkin.Core.Character.CharacterState>)typeof(MatchServer)
+                .GetField("_characters", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .GetValue(server))[host];
+            Assert.That(Munchkin.Foundation.Cards.CardBonusCalculator.RestrictionsMet(polearm.Definition, elfChar.BonusIdentity), Is.True);
+            Assert.That(server.TryApplyCommand(host, new MatchCommand(MatchCommandKind.PlayIdentity, elf.Id)), Is.True);
+            Assert.That(Munchkin.Foundation.Cards.CardBonusCalculator.RestrictionsMet(polearm.Definition, elfChar.BonusIdentity), Is.False);
+
+            var halfBreed = Give("base_half_breed");
+            Assert.That(server.TryApplyCommand(host, new MatchCommand(MatchCommandKind.PlayIdentity, halfBreed.Id)), Is.True);
+            Assert.That(Munchkin.Foundation.Cards.CardBonusCalculator.RestrictionsMet(polearm.Definition, elfChar.BonusIdentity), Is.True);
+
+            var gual = deck.Cards.First(c => c.Definition.Category == CardCategory.GoUpLevel &&
+                string.IsNullOrEmpty(c.Definition.SpecialHandlerId));
+            var gualCard = Give(gual.Definition.CardId);
+            Assert.That(server.TrySetPreparationReady(host, true), Is.True);
+            Assert.That(server.TryApplyCommand(host, new MatchCommand(MatchCommandKind.PlayGoUpLevel, gualCard.Id)), Is.True);
+            var seatState = server.CreateClientState(host).Seats.Single(s => s.Id == host);
+            Assert.That(seatState.Level, Is.EqualTo(2));
+            Assert.That(seatState.Ready, Is.False);
+            Assert.That(server.CurrentTurnPhase, Is.EqualTo(TurnPhase.CharacterPreparation));
+        }
+
         private static LoadedCardCatalog _catalog;
         private static CardDefinition Definition(VisibleCard card) =>
             (_catalog ??= new CardCatalogLoader(new CatalogFileProvider(UnityEngine.Application.streamingAssetsPath))

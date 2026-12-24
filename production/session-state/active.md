@@ -471,3 +471,10 @@ Aşağıdaki eski tasarım/sprint durumu, 8 saniyelik müdahale ve serbest ele g
 - **Release Build & Watermark:** Set `bundleVersion: 1.1.1` in `ProjectSettings.asset`, switched `NetworkLobbyBuilder.Build()` to `BuildOptions.None` (added `BuildDevelopment()` helper), and added non-blocking bottom-right `v1.1.1 · EbenCem Edition` watermark label on `NetworkLobbyBootstrap`.
 - **Verification:** EditMode **497/497 PASS** (`0` failed, `0` skipped), PlayMode **34/34 PASS** (`0` failed, `0` skipped), Windows x64 Release build **PASS** (`ExitCode: 0`, `boot.config` has no `player-connection-mode`).
 - **Release `v1.1.1`:** Packaged `Munchkin-Digital-Fan-Edition-Windows.zip` (`56.46 MB`, SHA-256 `60EFAD5F98C08125B8F747A8B9B809B346CEE6247952ECD34ADE1DEF5EA07B8A`).
+
+
+## Session Extract — v1.1.2 Human Race Fix & GoUpLevel in Preparation (2026-12-24)
+
+- **Human Race Restriction Fix (`base_swiss_army_polearm` / Büyük İsviçre Çakısı):** `CardBonusCalculator.RestrictionsMet` and `ConditionMet` now recognize Human (no race card, or Half-Breed with 1 race) for `allowed_races` / `forbidden_races` / conditional `"human"` rules.
+- **GoUpLevel in `CharacterPreparation`:** Added `MatchCommandKind.PlayGoUpLevel` to `AllowsPreparationCommand`, allowed `TurnPhase.CharacterPreparation` in `TryPlayGoUpLevel` (clearing preparation readiness on play), and exposed `AddGoUpLevelButton` inside `TabletopView.AddPreparationCardActions`.
+- **Verification:** EditMode **498/498 PASS**, PlayMode **34/34 PASS**, Windows x64 Release build **PASS** (`56.46 MB`, SHA-256 `1988E791B594FCA951B1605A1C18B835788C80AB54540FB11ABDA75BDE04017C`).

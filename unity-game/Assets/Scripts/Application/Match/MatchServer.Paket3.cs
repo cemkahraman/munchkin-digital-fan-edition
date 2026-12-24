@@ -556,8 +556,8 @@ namespace Munchkin.Application.Match
         {
             if (_turn == null || _characters == null || !CanControlSeat(requester) || IsAwaitingRespawn(requester) ||
                 _settlingCombat ||
-                _turn.Phase is not (TurnPhase.StartOfTurnPrep or TurnPhase.LookForTroubleOrLootTheRoom or
-                    TurnPhase.CombatSubflow or TurnPhase.PostActionAndTradeGate) ||
+                _turn.Phase is not (TurnPhase.CharacterPreparation or TurnPhase.StartOfTurnPrep or
+                    TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.CombatSubflow or TurnPhase.PostActionAndTradeGate) ||
                 !_deck.TryGetCard(cardId, out CardInstance card) ||
                 card.OwnerId != requester || card.Zone != CardZone.InHand ||
                 card.Definition.Category != CardCategory.GoUpLevel)
@@ -623,6 +623,8 @@ namespace Munchkin.Application.Match
             else
             {
                 ActionNotice = notice;
+                if (_turn.Phase == TurnPhase.CharacterPreparation)
+                    _preparationReady.Remove(requester);
             }
             return RecordAcceptedAction(requester, true);
         }
