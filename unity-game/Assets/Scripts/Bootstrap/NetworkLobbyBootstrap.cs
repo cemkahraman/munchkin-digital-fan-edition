@@ -107,6 +107,28 @@ namespace Munchkin.Bootstrap
                 root.style.right = 0;
                 root.style.top = 0;
                 root.style.bottom = 0;
+                var versionWatermark = new Label($"v{UnityEngine.Application.version} · EbenCem Edition")
+                {
+                    name = "version-watermark",
+                    pickingMode = PickingMode.Ignore,
+                    enableRichText = false
+                };
+                versionWatermark.style.position = Position.Absolute;
+                versionWatermark.style.right = 12;
+                versionWatermark.style.bottom = 6;
+                versionWatermark.style.fontSize = 12;
+                versionWatermark.style.unityFontStyleAndWeight = FontStyle.Bold;
+                versionWatermark.style.color = new Color(0.96f, 0.87f, 0.68f, 0.78f);
+                versionWatermark.style.backgroundColor = new Color(0.08f, 0.05f, 0.03f, 0.50f);
+                versionWatermark.style.paddingLeft = 8;
+                versionWatermark.style.paddingRight = 8;
+                versionWatermark.style.paddingTop = 2;
+                versionWatermark.style.paddingBottom = 2;
+                versionWatermark.style.borderTopLeftRadius = 4;
+                versionWatermark.style.borderTopRightRadius = 4;
+                versionWatermark.style.borderBottomLeftRadius = 4;
+                versionWatermark.style.borderBottomRightRadius = 4;
+                root.Add(versionWatermark);
             }
             catch (OperationCanceledException) { }
         }

@@ -463,3 +463,11 @@ Aşağıdaki eski tasarım/sprint durumu, 8 saniyelik müdahale ve serbest ele g
 - **Verification:** EditMode **496/496 PASS** (`0` failed, `0` skipped; `TradeWireBudgetTests`: `28,770 / 32,768` bytes), PlayMode **34/34 PASS** (`0` failed, `0` skipped), Windows x64 Mono Development build **PASS** (`ExitCode: 0`, protected scene/prefab/build settings unchanged).
 - **Release `v1.1.0`:** Packaged `Munchkin-Digital-Fan-Edition-Windows.zip` (`87.24 MB`, SHA-256 `D2368EB3CCA5E541E3C44E6C92463AAC33287EF7EE2AD90DE9D35CB27D3343D7`), updated `README.md` direct download link.
 - **Open Manual / Out-of-Scope Items:** Physical human mouse-keyboard full-match acceptance (`U-01`–`U-27` in `production/qa/physical-acceptance-next-session-tr.md`) remains `DENENMEDİ`; earlier out-of-scope findings `A-01–A-05`, `A-09`, and `A-13` remain open.
+
+
+## Session Extract — A-13 (3872 Ork) Fix & v1.1.1 Release Build (2026-12-24)
+
+- **A-13 (`base_3_872_orcs`) Fixed:** `ApplyCatalogBadStuff` in `MatchServer.Combat.cs` now rolls a deterministic d6 via `_badStuffRollNonce` (`1–2` = death / `QueueOrResolveEscapeDeath`, `3–6` = lose `die` levels floored at `1`). Covered by `P5EscapeSessionTests.Orcs3872BadStuffRollsDieForDeathOnLowOrLevelLossOnHigh`.
+- **Release Build & Watermark:** Set `bundleVersion: 1.1.1` in `ProjectSettings.asset`, switched `NetworkLobbyBuilder.Build()` to `BuildOptions.None` (added `BuildDevelopment()` helper), and added non-blocking bottom-right `v1.1.1 · EbenCem Edition` watermark label on `NetworkLobbyBootstrap`.
+- **Verification:** EditMode **497/497 PASS** (`0` failed, `0` skipped), PlayMode **34/34 PASS** (`0` failed, `0` skipped), Windows x64 Release build **PASS** (`ExitCode: 0`, `boot.config` has no `player-connection-mode`).
+- **Release `v1.1.1`:** Packaged `Munchkin-Digital-Fan-Edition-Windows.zip` (`56.46 MB`, SHA-256 `60EFAD5F98C08125B8F747A8B9B809B346CEE6247952ECD34ADE1DEF5EA07B8A`).

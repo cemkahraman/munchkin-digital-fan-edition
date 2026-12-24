@@ -58,7 +58,11 @@ namespace Munchkin.Bootstrap.Editor
             AssetDatabase.SaveAssets();
         }
 
-        public static void Build()
+        public static void Build() => BuildWithOptions(BuildOptions.None);
+
+        public static void BuildDevelopment() => BuildWithOptions(BuildOptions.Development);
+
+        private static void BuildWithOptions(BuildOptions options)
         {
             if (!File.Exists(ScenePath) || !File.Exists(PrefabPath) ||
                 AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath) == null)
@@ -73,7 +77,7 @@ namespace Munchkin.Bootstrap.Editor
                     scenes = new[] { ScenePath },
                     locationPathName = "Builds/NetworkLobby/MunchkinPC.exe",
                     target = BuildTarget.StandaloneWindows64,
-                    options = BuildOptions.Development
+                    options = options
                 });
                 if (report.summary.result != BuildResult.Succeeded)
                     throw new InvalidOperationException("Network lobby build failed: " + report.summary.result);

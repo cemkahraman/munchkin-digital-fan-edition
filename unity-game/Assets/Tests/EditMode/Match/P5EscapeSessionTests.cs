@@ -23,7 +23,7 @@ namespace Munchkin.Tests.EditMode.Match
             public DateTime UtcNow => new DateTime(2026, 12, 24);
             public double ElapsedMillisecondsSince(long since) => CurrentTicks - since;
         }
-        private static MatchServer Start(Clock clock = null)
+        private static MatchServer Start(Clock clock = null, ulong seed = 23)
         {
             clock ??= new Clock();
             var server = new MatchServer(Host, new CardCatalogLoader(new CatalogFileProvider(UnityEngine.Application.streamingAssetsPath)), clock, clock, new DomainEventBus());
@@ -31,7 +31,7 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(server.Lobby.TryJoin(new PlayerId(3)), Is.True);
             Assert.That(server.Lobby.TrySetRules(Host, new[] { "base_game", "unnatural_axe" }, false), Is.True);
             LobbySessionStateTests.Ready(server.Lobby, Host, new PlayerId(2), new PlayerId(3));
-            Assert.That(server.TryStartPrepared(Host, 23), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
         private static CardDeckEngine Deck(MatchServer s) => (CardDeckEngine)typeof(MatchServer).GetField("_deck", Private).GetValue(s);
@@ -288,6 +288,39 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(decoded.Combat.EscapeIndex, Is.EqualTo(1));
             Assert.That(decoded.Combat.EscapeRolls.Single().Player, Is.EqualTo(owner));
             Assert.That(decoded.Combat.EscapeRolls.Single().Die, Is.EqualTo(6));
+        }
+
+        [Test]
+        public void Orcs3872BadStuffRollsDieForDeathOnLowOrLevelLossOnHigh()
+        {
+            bool sawDeath = false;
+            bool sawLevelLoss = false;
+            for (ulong seed = 1; seed <= 60 && (!sawDeath || !sawLevelLoss); seed++)
+            {
+                var clock = new Clock();
+                using var s = Start(clock, seed);
+                PlayerId owner = s.ActiveTurnPlayer.Value;
+                Character(s, owner).SetResolvedLevel(8);
+                Fight(s, "base_3_872_orcs");
+                BeginEscape(s);
+                Die(s, 1);
+                Settle(s);
+                int expectedDie = new SeededRng(seed ^ (1UL * 0x517CC1B727220A95UL) ^ (ulong)owner.Value).NextInt(6) + 1;
+                if (expectedDie <= 2)
+                {
+                    Assert.That(s.IsAwaitingRespawn(owner), Is.True, $"Seed {seed} rolled {expectedDie} and must kill.");
+                    sawDeath = true;
+                }
+                else
+                {
+                    Assert.That(s.IsAwaitingRespawn(owner), Is.False, $"Seed {seed} rolled {expectedDie} and must not kill.");
+                    Assert.That(Character(s, owner).Level, Is.EqualTo(Math.Max(1, 8 - expectedDie)),
+                        $"Seed {seed} rolled {expectedDie} and must lose {expectedDie} levels.");
+                    sawLevelLoss = true;
+                }
+            }
+            Assert.That(sawDeath, Is.True, "Expected at least one seed to roll 1-2 (death).");
+            Assert.That(sawLevelLoss, Is.True, "Expected at least one seed to roll 3-6 (level loss).");
         }
     }
 }

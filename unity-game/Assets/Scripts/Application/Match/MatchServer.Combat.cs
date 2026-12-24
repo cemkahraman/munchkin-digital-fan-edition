@@ -39,6 +39,7 @@ namespace Munchkin.Application.Match
         private readonly HashSet<(PlayerId Actor, PlayerId Target)> _backstabbedTargets = new HashSet<(PlayerId, PlayerId)>();
         private readonly HashSet<PlayerId> _victoryPassed = new HashSet<PlayerId>();
         private int _escapeRollNonce;
+        private int _badStuffRollNonce;
         private bool _helpRequested;
         private readonly Dictionary<PlayerId, int> _helpOffers = new Dictionary<PlayerId, int>();
         private bool _combatDoublePlayer;
@@ -1599,6 +1600,29 @@ namespace Munchkin.Application.Match
 
         private string ApplyCatalogBadStuff(CharacterState owner, CardDefinition monster)
         {
+            if (monster.CardId == "base_3_872_orcs")
+            {
+                _badStuffRollNonce++;
+                var rng = new SeededRng(_matchSeed ^ ((ulong)_badStuffRollNonce * 0x517CC1B727220A95UL) ^ (ulong)owner.Id.Value);
+                int die = rng.NextInt(6) + 1;
+                if (die <= 2)
+                {
+                    bool noLoot = monster.Tags.NoCorpseLooting;
+                    if (QueueOrResolveEscapeDeath(owner.Id, noLoot))
+                        return noLoot
+                            ? $"Kötü sonuç (3872 Ork) — Zar {die}: ÖLDÜN! (Ceset yağması yok)"
+                            : $"Kötü sonuç (3872 Ork) — Zar {die}: ÖLDÜN! Rakipler cesedini yağmalıyor!";
+                    int fallbackPrev = owner.Level;
+                    owner.SetResolvedLevel(Math.Max(1, owner.Level - 2));
+                    return $"Kötü sonuç (3872 Ork) — Zar {die}: Ağır darbe! Seviye {fallbackPrev} → {owner.Level}.";
+                }
+                int prevLevel = owner.Level;
+                owner.SetResolvedLevel(Math.Max(1, owner.Level - die));
+                int lost = prevLevel - owner.Level;
+                return lost == 0
+                    ? $"Kötü sonuç (3872 Ork) — Zar {die}: seviye 1 altına düşemez."
+                    : $"Kötü sonuç (3872 Ork) — Zar {die}: {lost} seviye kaybedildi ({prevLevel} → {owner.Level}).";
+            }
             string bad = (monster.MonsterData?.BadStuffTr ?? string.Empty).ToLowerInvariant();
             var context = new CharacterActionContext(owner.Id, TurnPhase.CombatSubflow);
             if (bad.Contains("ölüm") || bad.Contains("ölür"))
