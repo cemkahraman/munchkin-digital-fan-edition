@@ -73,6 +73,20 @@ namespace Munchkin.Core.Character
             return true;
         }
 
+        /// <summary>Releases overlays attached to an equipped base before an external transfer.</summary>
+        public bool DiscardTransferredBaseOverlays(CharacterState previousOwner, CardDefinition formerBase,
+            CardZoneChangeReason reason)
+        {
+            previousOwner.Bind(_deck);
+            if (formerBase == null || formerBase.OverlaySlot != CardOverlaySlot.None)
+                return true;
+            // The overlay is lost by its own base-loss rule, not stolen by the recipient.
+            var discardReason = reason == CardZoneChangeReason.Stolen ? CardZoneChangeReason.BadStuff : reason;
+            var overlays = Active(previousOwner).Where(card => IsParent(formerBase, card.Definition))
+                .Select(card => new CardZoneMove(card.Id, CardZone.InDiscard, null, discardReason)).ToArray();
+            return _deck.TryMoveBatch(overlays);
+        }
+
         /// <summary>Moves invalid ordinary gear to the backpack and discards unattached overlays.</summary>
         public void Reconcile(CharacterState state)
         {
@@ -83,6 +97,8 @@ namespace Munchkin.Core.Character
                 !CardBonusCalculator.RestrictionsMet(card.Definition, in identity)).ToArray();
             var removed = new HashSet<CardInstanceId>(folds.Select(card => card.Id));
             var discard = active.Where(card => card.Definition.OverlaySlot != CardOverlaySlot.None &&
+                (!EquipmentSlotValidator.CanStandAloneOverlay(card.Definition) ||
+                 active.Any(parent => IsParent(parent.Definition, card.Definition))) &&
                 !active.Any(parent => !removed.Contains(parent.Id) && IsParent(parent.Definition, card.Definition))).ToArray();
             foreach (var card in discard)
                 removed.Add(card.Id);

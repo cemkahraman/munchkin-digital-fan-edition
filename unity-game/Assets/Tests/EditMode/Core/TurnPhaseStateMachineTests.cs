@@ -130,7 +130,7 @@ namespace Munchkin.Tests.EditMode.Core
                 Assert.That(server.Lobby.TrySetReady(player, true), Is.True);
             }
 
-            Assert.That(server.TryStart(Seats[0], Seed), Is.True);
+            Assert.That(server.TryStartPrepared(Seats[0], Seed), Is.True);
             Assert.That(Seats.Select(server.GetPlayerLevel), Is.All.EqualTo(1));
             PlayerId active = server.ActiveTurnPlayer.Value;
             Assert.That(server.GetClientUpdate(active).View.HandCounts[active], Is.EqualTo(8));
@@ -141,7 +141,7 @@ namespace Munchkin.Tests.EditMode.Core
             Assert.That(server.CurrentTurnPhase, Is.EqualTo(TurnPhase.LookForTroubleOrLootTheRoom));
             Assert.That(phases, Is.EqualTo(new[]
             {
-                TurnPhase.StartOfTurnPrep, TurnPhase.KickOpenTheDoor, TurnPhase.LookForTroubleOrLootTheRoom
+                TurnPhase.CharacterPreparation, TurnPhase.StartOfTurnPrep, TurnPhase.KickOpenTheDoor, TurnPhase.LookForTroubleOrLootTheRoom
             }));
         }
 

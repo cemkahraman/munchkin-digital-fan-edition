@@ -51,7 +51,7 @@ namespace Munchkin.Application.Match
             var turn = new TurnStateMachine(deck, _events);
             var characters = Lobby.Seats.ToDictionary(seat => seat.Id, seat =>
                 new CharacterState(seat.Id, seat.Gender == LobbyGender.Female ? "female" : "male", deck));
-            turn.Initialize(matchSeed, Lobby.Seats.Select(seat => seat.Id).ToArray());
+            turn.Initialize(matchSeed, Lobby.Seats.Select(seat => seat.Id).ToArray(), waitForPreparation: true);
             _characters = characters;
             _deck = deck;
             _turn = turn;
@@ -69,13 +69,13 @@ namespace Munchkin.Application.Match
             CardBonusCalculator.Calculate(definition, in identity, ignoreRestrictions, hasCursedThingy,
                 attachedEnhancerBonus, _calendar.UtcNow.DayOfWeek);
 
-        /// <summary>Opens the private preview for an already resolving map card.</summary>
+        /// <summary>Commits an owned map from hand and opens its private preview.</summary>
         public bool TryOpenMapPreview(PlayerId requester, CardInstanceId map) =>
-            _peek != null && IsHuman(requester) && _peek.TryOpen(requester, map);
+            TryPlayMap(requester, map);
 
         /// <summary>Applies the active map player's confirmed top-first order.</summary>
         public bool TryApplyMapOrder(PlayerId requester, IReadOnlyList<CardInstanceId> order) =>
-            _peek != null && IsHuman(requester) && _peek.TryApply(requester, order);
+            TryConfirmMapOrder(requester, order);
 
         /// <summary>Creates a trade preview from a card currently held by the requesting human.</summary>
         public PrivateTradePreviewDto CreateTradePreview(PlayerId requester, PlayerId counterparty, CardInstanceId card)
@@ -111,7 +111,8 @@ namespace Munchkin.Application.Match
                     .Where(card => card.Zone != CardZone.InDiscard)
                     .Select(card => new VisibleCard(card.Id, card.CardId,
                         card.OwnerId, card.Zone, card.DeckType, HasCursedThingy(card.Id),
-                        _cheats?.IsCheated(card.Id) == true, _hirelings?.IsCarried(card.Id) == true))
+                        _cheats?.IsCheated(card.Id) == true, _hirelings?.IsCarried(card.Id) == true,
+                        GetAttachedHostId(card.Id)))
                     .Concat(_deck.ReadDiscard(CardDeckType.Door)
                         .Select(c => new VisibleCard(c.Id, c.Definition.CardId, null, CardZone.InDiscard, CardDeckType.Door)))
                     .Concat(_deck.ReadDiscard(CardDeckType.Treasure)
@@ -125,27 +126,55 @@ namespace Munchkin.Application.Match
             var seats = order.Select(id =>
             {
                 LobbySeat seat = Lobby.Seats.First(item => item.Id == id);
-                return new ClientSeatState(id, seat.Name, seat.IsBot, (int)seat.Gender, seat.IsReady,
+                return new ClientSeatState(id, seat.Name, seat.IsBot,
+                    _characters != null && _characters.TryGetValue(id, out var character)
+                        ? (character.Gender == "female" ? (int)LobbyGender.Female : (int)LobbyGender.Male)
+                        : (int)seat.Gender, _turn?.UnpausedPhase == TurnPhase.CharacterPreparation ? _preparationReady.Contains(id) : seat.IsReady,
                     GetPlayerLevel(id) ?? 1, GetTotalGearBonus(id), IsAwaitingRespawn(id),
                     _handoff == null ? (int)(seat.IsBot ? SeatControl.PermanentBot : SeatControl.ConnectedHuman) : (int)_handoff.GetControl(id),
-                    seat.Avatar, GetActiveCurses(id));
+                    seat.Avatar, GetActiveCurses(id), CanUseHalflingSale(id), HasReconnectVote(id));
             });
-            return new ClientMatchState(view, seats, CurrentTurnPhase ?? TurnPhase.MatchInit, ActiveTurnPlayer,
+            return new ClientMatchState(view, seats, CurrentTurnPhase ?? TurnPhase.MatchInit,
+                _turn?.UnpausedPhase == TurnPhase.CharacterPreparation ? null : ActiveTurnPlayer,
                 CurrentTurnNumber, ReactionRemainingMilliseconds, EscapeRemainingMilliseconds,
                 CurrentTurnPhase == TurnPhase.Charity && ActiveTurnPlayer == recipient
                     ? CharityPhaseResolver.CountExcess(_deck.Cards, recipient, _characters[recipient].IsDwarf) : 0,
-                _combat, CreatePublicPiles(), ActionNotice, _deck == null ? null : CreateMovements(view), _pendingTrade);
+                _combat, CreatePublicPiles(), ActionNotice, _deck == null ? null : CreateMovements(view),
+                _pendingTrade != null && (recipient == _pendingTrade.From || recipient == _pendingTrade.To) ? _pendingTrade : null,
+                CreateTradeSessionState(recipient), CreateTradeDeliveries(recipient),
+                CreatePendingTreasureDrawState(), CreatePendingOrcCurseState(recipient));
+        }
+
+        private CardInstanceId? GetAttachedHostId(CardInstanceId cardId)
+        {
+            if (_enhancers != null && _enhancers.TryGetHost(cardId, out CardInstanceId enhHost))
+                return enhHost;
+            if (_cheats != null && _cheats.TryGetTargetItem(cardId, out CardInstanceId cheatHost))
+                return cheatHost;
+            if (_hirelings != null && _hirelings.TryGetCarriedItemByHireling(cardId, out CardInstanceId carriedItem))
+                return carriedItem;
+            return null;
         }
 
         public bool TryApplyCommand(PlayerId sender, MatchCommand command)
         {
             if (command == null || !Lobby.Seats.Any(seat => seat.Id == sender && !seat.IsBot))
                 return false;
+            if (_handoff != null && _handoff.GetControl(sender) != SeatControl.ConnectedHuman)
+                return false;
             return ApplySeatCommand(sender, command);
         }
 
         private bool ApplySeatCommand(PlayerId sender, MatchCommand command)
         {
+            if (_turn?.UnpausedPhase == TurnPhase.CharacterPreparation && !AllowsPreparationCommand(command))
+                return false;
+            if (IsTreasureDrawPending && command.Kind is not (MatchCommandKind.ResolveTreasureDraw or
+                MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
+            if (IsOrcCursePending && command.Kind is not (MatchCommandKind.ResolveOrcCurse or
+                MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
+            if (IsMapDecisionPending && command.Kind is not (MatchCommandKind.ApplyMapOrder or
+                MatchCommandKind.CancelMapOrder or MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
             switch (command.Kind)
             {
                 case MatchCommandKind.SetProfile:
@@ -153,7 +182,9 @@ namespace Munchkin.Application.Match
                         Lobby.TrySetProfile(sender, command.Text, (LobbyGender)command.Value);
                 case MatchCommandKind.SetAvatar: return Lobby.TrySetAvatar(sender, command.Value);
                 case MatchCommandKind.SetReady:
-                    return command.Value is 0 or 1 && Lobby.TrySetReady(sender, command.Value == 1);
+                    return command.Value is 0 or 1 && (_turn?.UnpausedPhase == TurnPhase.CharacterPreparation
+                        ? TrySetPreparationReady(sender, command.Value == 1)
+                        : Lobby.TrySetReady(sender, command.Value == 1));
                 case MatchCommandKind.SetRules:
                     return command.Value >= 0 && command.Value <= 3 && Lobby.TrySetRules(sender,
                         (command.Value & 1) == 0 ? new[] { "base_game" } : new[] { "base_game", "unnatural_axe" },
@@ -181,11 +212,26 @@ namespace Munchkin.Application.Match
                 case MatchCommandKind.PlayGarageSale:
                     return TryPlayGarageSale(sender, command.Card, command.OtherCard, command.Cards.Select(c => c.Card).ToArray());
                 case MatchCommandKind.ClericResurrect: return TryClericResurrect(sender, command.Card);
-                case MatchCommandKind.SellItems: return TrySellItems(sender, command.Cards.Select(c => c.Card).ToArray());
-                case MatchCommandKind.PlayCurse: return command.Target.HasValue && TryPlayCurse(sender, command.Card, command.Target.Value);
+                case MatchCommandKind.SellItems: return TrySellItems(sender, command.Cards.Select(c => c.Card).ToArray(), command.OtherCard);
+                case MatchCommandKind.PlayCurse: return command.Target.HasValue && TryPlayCurse(sender, command.Card, command.Target.Value, command.OtherCard);
                 case MatchCommandKind.UseClassAbility:
                     return Enum.IsDefined(typeof(ClassAbilityKind), (byte)command.Value) &&
                         TryUseClassAbility(sender, (ClassAbilityKind)command.Value, command.Card, command.Target, command.OtherCard);
+                case MatchCommandKind.OpenMapPreview: return TryPlayMap(sender, command.Card);
+                case MatchCommandKind.ApplyMapOrder: return TryConfirmMapOrder(sender, command.Cards.Select(c => c.Card).ToArray());
+                case MatchCommandKind.CancelMapOrder: return TryCancelMapOrder(sender);
+                case MatchCommandKind.ResolveTreasureDraw:
+                    return TryResolveTreasureDraw(sender, command.Card, command.Value);
+                case MatchCommandKind.ResolveOrcCurse:
+                    return command.Value is 0 or 1 && command.Seed <= int.MaxValue &&
+                        TryResolveOrcCurse(sender, command.Value == 1, (int)command.Seed);
+                case MatchCommandKind.BeginTrade:
+                    return command.Target.HasValue && TryBeginTrade(sender, command.Target.Value);
+                case MatchCommandKind.UpdateTradeOffer:
+                    return TryUpdateTradeOffer(sender, command.Value, command.Cards.Select(c => c.Card).ToArray());
+                case MatchCommandKind.ConfirmTrade: return TryConfirmTrade(sender, command.Value);
+                case MatchCommandKind.RejectTrade: return TryRejectTrade(sender, command.Value);
+                case MatchCommandKind.CancelTrade: return TryCancelTrade(sender);
                 case MatchCommandKind.ProposeTrade:
                     return command.Target.HasValue && TryProposeTrade(sender, command.Target.Value, command.Card, command.OtherCard);
                 case MatchCommandKind.RespondTrade:
@@ -224,88 +270,5 @@ namespace Munchkin.Application.Match
 
         private bool IsHuman(PlayerId id) => Lobby.Seats.Any(seat => seat.Id == id && !seat.IsBot);
 
-        private bool IsTradeableTableItem(CardInstanceId id, PlayerId expectedOwner)
-        {
-            if (id.Value == 0 || !_deck.TryGetCard(id, out CardInstance card))
-                return false;
-            return card.OwnerId == expectedOwner &&
-                card.Zone is (CardZone.Equipped or CardZone.InBackpack) &&
-                card.Definition.Category == CardCategory.Equipment &&
-                !HasCursedThingy(id) &&
-                !_hirelings.IsCarried(id) &&
-                !_cheats.IsCheated(id) &&
-                _tradeObligations?.IsCardSoftLocked(id) != true;
-        }
-
-        private bool TryProposeTrade(PlayerId from, PlayerId to, CardInstanceId offeredCard, CardInstanceId requestedCard)
-        {
-            if (_turn == null || _characters == null || _deck == null ||
-                _turn.Phase is (TurnPhase.CombatSubflow or TurnPhase.DeathLooting) ||
-                from == to || !CanControlSeat(from) || IsAwaitingRespawn(from) ||
-                !_characters.ContainsKey(to) || IsAwaitingRespawn(to) ||
-                _pendingTrade != null)
-                return false;
-            if (offeredCard.Value == 0 && requestedCard.Value == 0)
-                return false;
-            if (offeredCard.Value != 0 && !IsTradeableTableItem(offeredCard, from))
-                return false;
-            if (requestedCard.Value != 0 && !IsTradeableTableItem(requestedCard, to))
-                return false;
-
-            _pendingTrade = new PendingTradeOffer(from, to, offeredCard, requestedCard);
-            ActionNotice = $"{SeatDisplayName(from)} → {SeatDisplayName(to)} eşya takası teklif etti.";
-            return RecordAcceptedAction(from, true);
-        }
-
-        private bool TryRespondTrade(PlayerId responder, bool accept)
-        {
-            if (_pendingTrade == null || _turn == null || _deck == null ||
-                _turn.Phase is (TurnPhase.CombatSubflow or TurnPhase.DeathLooting))
-                return false;
-
-            PendingTradeOffer offer = _pendingTrade;
-            if (!accept)
-            {
-                if (responder != offer.To && responder != offer.From)
-                    return false;
-                _pendingTrade = null;
-                ActionNotice = responder == offer.From
-                    ? $"{SeatDisplayName(offer.From)} takas teklifini iptal etti."
-                    : $"{SeatDisplayName(offer.To)} takas teklifini reddetti.";
-                return RecordAcceptedAction(responder, true);
-            }
-
-            if (responder != offer.To || !CanControlSeat(offer.To) || IsAwaitingRespawn(offer.To) ||
-                IsAwaitingRespawn(offer.From))
-                return false;
-            if (offer.OfferedCard.Value != 0 && !IsTradeableTableItem(offer.OfferedCard, offer.From))
-            {
-                _pendingTrade = null;
-                return false;
-            }
-            if (offer.RequestedCard.Value != 0 && !IsTradeableTableItem(offer.RequestedCard, offer.To))
-            {
-                _pendingTrade = null;
-                return false;
-            }
-
-            if (offer.OfferedCard.Value != 0)
-                TransferTableItemToBackpack(offer.OfferedCard, offer.From, offer.To, CardZoneChangeReason.TradeDelivery);
-            if (offer.RequestedCard.Value != 0)
-                TransferTableItemToBackpack(offer.RequestedCard, offer.To, offer.From, CardZoneChangeReason.TradeDelivery);
-
-            _pendingTrade = null;
-            ActionNotice = $"{SeatDisplayName(offer.From)} ve {SeatDisplayName(offer.To)} eşya takasını tamamladı!";
-            return RecordAcceptedAction(responder, true);
-        }
-
-        private bool TransferTableItemToBackpack(CardInstanceId cardId, PlayerId fromOwner, PlayerId toOwner, CardZoneChangeReason reason)
-        {
-            if (!_deck.TryGetCard(cardId, out CardInstance card))
-                return false;
-            if (card.Zone == CardZone.Equipped)
-                _deck.TryMove(cardId, CardZone.InBackpack, fromOwner, reason);
-            return _deck.TryMove(cardId, CardZone.InBackpack, toOwner, reason);
-        }
     }
 }

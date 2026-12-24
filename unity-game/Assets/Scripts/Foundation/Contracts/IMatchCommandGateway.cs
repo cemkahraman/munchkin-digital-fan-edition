@@ -13,7 +13,8 @@ namespace Munchkin.Foundation.Contracts
         VoteForBot, Chat, Emote, SetAvatar, ClaimCombatVictory, RunAway, PlayCombatCard,
         OfferCombatHelp, RespondCombatHelp, SellItems, PlayCurse, UseClassAbility,
         RespondCombatVictory, PlayGoUpLevel, ModifyEscapeDie, PlayGarageSale, ClericResurrect, PlaySpecialCard,
-        ProposeTrade, RespondTrade
+        ProposeTrade, RespondTrade, BeginTrade, UpdateTradeOffer, ConfirmTrade, RejectTrade, CancelTrade, ResolveTreasureDraw, ResolveOrcCurse,
+        OpenMapPreview, ApplyMapOrder, CancelMapOrder
     }
 
     public enum ClassAbilityKind : byte
@@ -111,7 +112,7 @@ namespace Munchkin.Foundation.Contracts
     {
         public ClientSeatState(PlayerId id, string name, bool isBot, int gender, bool ready, int level,
             int gearBonus, bool dead, int control, int avatar = 0,
-            ActiveCurseFlags activeCurses = ActiveCurseFlags.None)
+            ActiveCurseFlags activeCurses = ActiveCurseFlags.None, bool halflingSaleAvailable = false, bool hasTakeoverVote = false)
         {
             Id = id;
             Name = name;
@@ -124,6 +125,8 @@ namespace Munchkin.Foundation.Contracts
             Control = control;
             Avatar = avatar;
             ActiveCurses = activeCurses;
+            HalflingSaleAvailable = halflingSaleAvailable;
+            HasTakeoverVote = hasTakeoverVote;
         }
         public PlayerId Id { get; }
         public string Name { get; }
@@ -136,6 +139,8 @@ namespace Munchkin.Foundation.Contracts
         public int Control { get; }
         public int Avatar { get; }
         public ActiveCurseFlags ActiveCurses { get; }
+        public bool HalflingSaleAvailable { get; }
+        public bool HasTakeoverVote { get; }
         public const int AvatarCount = 6;
     }
 
@@ -144,7 +149,9 @@ namespace Munchkin.Foundation.Contracts
         public ClientMatchState(ClientViewState view, IEnumerable<ClientSeatState> seats, TurnPhase phase,
             PlayerId? activePlayer, int turnNumber, long reactionRemaining, long escapeRemaining, int charityExcess = 0,
             CombatState combat = null, IEnumerable<PublicPileState> piles = null, string notice = "",
-            IEnumerable<CardMovementState> movements = null, PendingTradeOffer pendingTrade = null)
+            IEnumerable<CardMovementState> movements = null, PendingTradeOffer pendingTrade = null,
+            TradeSessionState tradeSession = null, IEnumerable<TradeDeliveryState> tradeDeliveries = null,
+            PendingTreasureDrawState pendingTreasureDraw = null, PendingOrcCurseState pendingOrcCurse = null)
         {
             View = view ?? throw new ArgumentNullException(nameof(view));
             Seats = Array.AsReadOnly(seats.ToArray());
@@ -159,6 +166,10 @@ namespace Munchkin.Foundation.Contracts
             Notice = notice ?? string.Empty;
             Movements = Array.AsReadOnly((movements ?? Array.Empty<CardMovementState>()).ToArray());
             PendingTrade = pendingTrade;
+            PendingTreasureDraw = pendingTreasureDraw;
+            PendingOrcCurse = pendingOrcCurse;
+            TradeSession = tradeSession;
+            TradeDeliveries = Array.AsReadOnly((tradeDeliveries ?? Array.Empty<TradeDeliveryState>()).ToArray());
         }
         public ClientViewState View { get; }
         public IReadOnlyList<ClientSeatState> Seats { get; }
@@ -173,6 +184,16 @@ namespace Munchkin.Foundation.Contracts
         public string Notice { get; }
         public IReadOnlyList<CardMovementState> Movements { get; }
         public PendingTradeOffer PendingTrade { get; }
+        /// <summary>Rounds wire countdowns without discarding recipient-scoped match features.</summary>
+        public ClientMatchState WithClocks(long reactionRemaining, long escapeRemaining) =>
+            new ClientMatchState(View, Seats, Phase, ActivePlayer, TurnNumber, reactionRemaining, escapeRemaining,
+                CharityExcess, Combat, Piles, Notice, Movements, PendingTrade, TradeSession, TradeDeliveries,
+                PendingTreasureDraw, PendingOrcCurse);
+
+        public PendingTreasureDrawState PendingTreasureDraw { get; }
+        public PendingOrcCurseState PendingOrcCurse { get; }
+        public TradeSessionState TradeSession { get; }
+        public IReadOnlyList<TradeDeliveryState> TradeDeliveries { get; }
     }
 
     public readonly struct ClientMatchStateChangedEvent

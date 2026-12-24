@@ -34,7 +34,7 @@ namespace Munchkin.Tests.EditMode.Match
             server.Lobby.TryJoin(Guest);
             server.Lobby.TryJoin(Other);
             LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -172,7 +172,7 @@ namespace Munchkin.Tests.EditMode.Match
 
             clock.CurrentTicks += 5000;
             long before = server.ReactionRemainingMilliseconds;
-            Assert.That(before, Is.LessThan(4000));
+            Assert.That(before, Is.EqualTo(15000));
 
             Assert.That(server.TryApplyCommand(opponent, new MatchCommand(MatchCommandKind.RespondCombatVictory, value: 1)), Is.True);
             Assert.That(server.ReactionRemainingMilliseconds, Is.GreaterThan(before));

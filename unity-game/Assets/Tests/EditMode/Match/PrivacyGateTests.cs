@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Munchkin.Application.Match;
 using Munchkin.Foundation.Contracts;
 using NUnit.Framework;
 
@@ -17,7 +18,7 @@ namespace Munchkin.Tests.EditMode.Match
                 Assert.That(server.Lobby.TryJoin(seat), Is.True);
 
             LobbySessionStateTests.Ready(server.Lobby, seats);
-            Assert.That(server.TryStart(seats[0], 118), Is.True);
+            Assert.That(server.TryStartPrepared(seats[0], 118), Is.True);
             var owner = new PlayerId(ownerId);
             var target = seats[2];
             var selected = server.GetClientUpdate(owner).View.Cards.First(card => card.Zone == CardZone.InHand);
@@ -44,7 +45,7 @@ namespace Munchkin.Tests.EditMode.Match
             foreach (PlayerId seat in seats.Skip(1))
                 Assert.That(otherMatch.Lobby.TryJoin(seat), Is.True);
             LobbySessionStateTests.Ready(otherMatch.Lobby, seats);
-            Assert.That(otherMatch.TryStart(seats[0], 118), Is.True);
+            Assert.That(otherMatch.TryStartPrepared(seats[0], 118), Is.True);
             Assert.That(otherMatch.GetClientUpdate(target, preview).TradePreview, Is.Null);
         }
     }

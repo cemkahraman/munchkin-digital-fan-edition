@@ -71,7 +71,7 @@ namespace Munchkin.Core.Turn
         public int TurnNumber { get; private set; }
 
         /// <summary>Deals both decks once and starts the first turn from the independent turn seed.</summary>
-        public void Initialize(ulong matchSeed, IReadOnlyList<PlayerId> seats)
+        public void Initialize(ulong matchSeed, IReadOnlyList<PlayerId> seats, bool waitForPreparation = false)
         {
             if (_initializing || _seats.Length != 0)
                 throw new InvalidOperationException("The turn engine has already been initialized.");
@@ -90,13 +90,16 @@ namespace Munchkin.Core.Turn
                 _seats = seatsCopy;
                 ActiveSeatIndex = firstSeat;
                 TurnNumber = 1;
-                Transition(TurnPhase.StartOfTurnPrep);
+                Transition(waitForPreparation ? TurnPhase.CharacterPreparation : TurnPhase.StartOfTurnPrep);
             }
             finally
             {
                 _initializing = false;
             }
         }
+
+        public bool TryFinishCharacterPreparation() =>
+            Phase == TurnPhase.CharacterPreparation && Transition(TurnPhase.StartOfTurnPrep);
 
         /// <summary>Reveals one Door card. A revealed monster enters combat immediately.</summary>
         public bool TryKickOpenTheDoor(PlayerId requester, out CardInstance revealed)

@@ -36,7 +36,7 @@ namespace Munchkin.Tests.EditMode.Match
             server.Lobby.TryJoin(Guest);
             server.Lobby.TryJoin(Other);
             LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -309,7 +309,7 @@ namespace Munchkin.Tests.EditMode.Match
             CardInstance rats = StartCombatWith(server2, deck2, "db_plague_rats");
             int lvBefore = server2.GetPlayerLevel(actor2).Value;
             Assert.That(server2.TryApplyCommand(actor2, new MatchCommand(MatchCommandKind.UseClassAbility,
-                value: (int)ClassAbilityKind.MonsterSpecialAction)), Is.True);
+                value: (int)ClassAbilityKind.MonsterSpecialAction)), Is.False, "Rats depart automatically and cannot grant rewards twice.");
             Assert.That(rats.Zone, Is.EqualTo(CardZone.InDiscard));
             Assert.That(server2.GetPlayerLevel(actor2), Is.EqualTo(lvBefore));
             Assert.That(server2.CurrentTurnPhase, Is.EqualTo(TurnPhase.PostActionAndTradeGate));

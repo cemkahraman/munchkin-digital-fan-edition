@@ -35,7 +35,7 @@ namespace Munchkin.Tests.EditMode.Match
             server.Lobby.TryJoin(Guest);
             server.Lobby.TryJoin(Other);
             LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -329,6 +329,8 @@ namespace Munchkin.Tests.EditMode.Match
             EquipCard(deck, actor, d => d.SpecialHandlerId == "class_wizard");
             StartCombatWithMonster(server, deck, actor, d => d.CardId == "base_lame_goblin", out _);
 
+            var encounter = server.CreateClientState(actor).Combat;
+            Assert.That(server.TryChooseCombatEscape(actor, encounter.EncounterId), Is.True);
             int escapeBefore = server.CreateClientState(actor).Combat.EscapeModifier;
             CardInstance discard = deck.Cards.First(c => c.Zone == CardZone.InDeck);
             ForceZone(deck, discard, CardZone.InHand, actor);

@@ -35,7 +35,7 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(server.Lobby.TrySetRules(Host,
                 new[] { LobbySessionStateMachine.BaseExpansion, LobbySessionStateMachine.DeliBaltaExpansion }, false), Is.True);
             LobbySessionStateTests.Ready(server.Lobby, Host, Guest, Other);
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -102,7 +102,7 @@ namespace Munchkin.Tests.EditMode.Match
             CardInstance bigFeet = deck.Cards.First(c => c.Definition.CardId == "db_big_feet");
             CardInstance tinyHands = deck.Cards.First(c => c.Definition.CardId == "db_tiny_hands");
             CardInstance boots = deck.Cards.First(c => c.Definition.Category == CardCategory.Equipment && c.Definition.Slot == CardSlot.Footwear);
-            CardInstance twoHand = deck.Cards.First(c => c.Definition.Category == CardCategory.Equipment && c.Definition.HandSlotDelta >= 2);
+            CardInstance twoHand = deck.Cards.First(c => c.Definition.Category == CardCategory.Equipment && c.Definition.Slot == CardSlot.Hand2);
             ForceZone(deck, bigFeet, CardZone.InHand, other);
             ForceZone(deck, tinyHands, CardZone.InHand, other);
             ForceZone(deck, boots, CardZone.InHand, actor);

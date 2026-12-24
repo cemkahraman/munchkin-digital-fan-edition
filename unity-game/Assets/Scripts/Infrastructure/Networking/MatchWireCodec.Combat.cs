@@ -38,6 +38,19 @@ namespace Munchkin.Infrastructure.Networking
                     WriteSeat(writer, offer.Bidder, seats);
                     writer.Write(offer.RequestedTreasures);
                 }
+                WriteSeat(writer, combat.EscapingPlayer, seats);
+                WriteCardId(writer, combat.EscapeMonster.Value);
+                writer.Write(combat.EscapeIndex); writer.Write(combat.EscapeCount);
+                WriteText(writer, combat.EscapeMonsterTitle);
+                writer.Write(combat.EscapeRollSucceeded);
+                if (combat.EscapeRolls.Count > 12) throw new InvalidDataException("Too many escape rolls.");
+                writer.Write((ushort)combat.EscapeRolls.Count);
+                foreach (CombatEscapeRoll roll in combat.EscapeRolls)
+                {
+                    WriteSeat(writer, roll.Player, seats); WriteCardId(writer, roll.Monster.Value);
+                    WriteText(writer, roll.Title); writer.Write((byte)roll.Die);
+                    writer.Write(roll.Modifier); writer.Write(roll.Escaped);
+                }
             }
             writer.Write((byte)state.Piles.Count);
             foreach (PublicPileState pile in state.Piles)
@@ -125,13 +138,36 @@ namespace Munchkin.Infrastructure.Networking
                         throw new InvalidDataException("Invalid help offer.");
                     offers[i] = new CombatHelpOffer(bidder.Value, req);
                 }
+                PlayerId? escapingPlayer = ReadSeat(reader, seats);
+                var escapeMonster = new CardInstanceId(reader.ReadUInt16());
+                int escapeIndex = reader.ReadInt32(); int escapeCount = reader.ReadInt32();
+                string escapeTitle = ReadText(reader, 256);
+                bool escapeRollSucceeded = reader.ReadBoolean();
+                int rollCount = reader.ReadUInt16();
+                if (escapeCount < 0 || escapeCount > 552 || escapeIndex < 0 || escapeIndex > escapeCount ||
+                    rollCount > escapeCount || rollCount > 12 ||
+                    (escapingPlayer.HasValue && (escapingPlayer != owner && escapingPlayer != helper)) ||
+                    (escapingPlayer.HasValue && (escapeMonster.Value == 0 || escapeIndex >= escapeCount)))
+                    throw new InvalidDataException("Invalid escape session.");
+                var escapeRolls = new CombatEscapeRoll[rollCount];
+                for (int i = 0; i < rollCount; i++)
+                {
+                    PlayerId? player = ReadSeat(reader, seats);
+                    var source = new CardInstanceId(reader.ReadUInt16());
+                    string title = ReadText(reader, 256); int face = reader.ReadByte();
+                    int rollModifier = reader.ReadInt32(); bool escaped = reader.ReadBoolean();
+                    if (!player.HasValue || (player != owner && player != helper) || source.Value == 0 || face < 1 || face > 6)
+                        throw new InvalidDataException("Invalid escape roll.");
+                    escapeRolls[i] = new CombatEscapeRoll(player.Value, source, title, face, rollModifier, escaped);
+                }
                 if (encounter < 1 || !owner.HasValue || monster == 0 || !Enum.IsDefined(typeof(CombatStage), stage) ||
                     monsterPower < 1 || die > 6 || levels < 0 || treasures < 0 || levels > 100 || treasures > 276 ||
                     helperShare < 0 || helperShare > 276 || pendingOffer < 0 || pendingOffer > 276)
                     throw new InvalidDataException("Invalid public combat.");
                 combat = new CombatState(encounter, owner.Value, new CardInstanceId(monster), stage,
                     playerPower, monsterPower, ties, modifier, die, levels, treasures, message,
-                    helper, helperShare, pendingHelper, pendingOffer, victoryPassedMask, helpRequested, offers);
+                    helper, helperShare, pendingHelper, pendingOffer, victoryPassedMask, helpRequested, offers,
+                    escapingPlayer, escapeMonster, escapeIndex, escapeCount, escapeTitle, escapeRolls, escapeRollSucceeded);
             }
             int count = reader.ReadByte();
             if (count != 0 && count != 2)

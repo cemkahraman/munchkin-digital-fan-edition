@@ -38,6 +38,33 @@ namespace Munchkin.Bootstrap
         private async void Start()
         {
             string[] args = Environment.GetCommandLineArgs();
+            if (UnityEngine.Debug.isDebugBuild && !string.IsNullOrEmpty(Argument(args, "--mpc-p567-network")))
+            {
+                await RunPackage567Network(args);
+                return;
+            }
+            if (UnityEngine.Debug.isDebugBuild && !string.IsNullOrEmpty(Argument(args, "--mpc-p7-takeover")))
+            {
+                await RunPackage7Takeover(args);
+                return;
+            }
+
+            if (UnityEngine.Debug.isDebugBuild && !string.IsNullOrEmpty(Argument(args, "--mpc-p234-network")))
+            {
+                await RunPackage234Network(args);
+                return;
+            }
+
+            if (UnityEngine.Debug.isDebugBuild && !string.IsNullOrEmpty(Argument(args, "--mpc-p234-gallery")))
+            {
+                await RunPackage234Gallery(args);
+                return;
+            }
+            if (UnityEngine.Debug.isDebugBuild && !string.IsNullOrEmpty(Argument(args, "--mpc-preparation")))
+            {
+                await RunPreparationAcceptance(args);
+                return;
+            }
             if (UnityEngine.Debug.isDebugBuild && !string.IsNullOrEmpty(Argument(args, "--mpc-acceptance-gallery")))
             {
                 await RunTabletopGallery(args);
@@ -105,6 +132,7 @@ namespace Munchkin.Bootstrap
                 if (role == "host")
                     Require(_root.TrySend(new MatchCommand(MatchCommandKind.StartMatch, seed: (playTurn || visual) ? ulong.Parse(Argument(args, "--mpc-seed")) : 12345UL)), "Match start send");
                 await Until(() => _root.State.TurnNumber > 0, "Match start replication");
+                await CompleteInitialPreparation(GetComponent<UIDocument>().rootVisualElement);
                 ClientViewState view = _root.State.View;
                 Require(view.HandCounts.Count == players && view.HandCounts.All(pair => pair.Value == 8), "Opening hands");
                 Require(view.Cards.Count(card => card.Zone == CardZone.InHand) == 8, "Own eight-card hand");
@@ -175,6 +203,7 @@ namespace Munchkin.Bootstrap
             string sync = Argument(args, "--mpc-sync");
             string capture = Argument(args, "--mpc-table-render");
             await Until(() => _root.State?.Phase == TurnPhase.StartOfTurnPrep, "Resume before first action");
+            int openingTurn = _root.State.TurnNumber;
             int first = _root.State.ActivePlayer.Value.Value;
             Require(root.Q("table-mount").resolvedStyle.display != DisplayStyle.None, "Table is visible");
             if (!string.IsNullOrEmpty(capture))
@@ -199,7 +228,7 @@ namespace Munchkin.Bootstrap
                     field.index = 1;
                 Submit(root, "submit_charity");
             }
-            await Until(() => _root.State.TurnNumber == 2 && _root.State.Phase == TurnPhase.StartOfTurnPrep, "Turn two");
+            await Until(() => _root.State.TurnNumber == openingTurn + 1 && _root.State.Phase == TurnPhase.StartOfTurnPrep, "Turn two");
             var state = _root.State;
             int next = state.ActivePlayer.Value.Value;
             Require(next != first && !state.View.Cards.Any(c => c.Zone == CardZone.InDeck ||
@@ -208,7 +237,7 @@ namespace Munchkin.Bootstrap
                 Require(_root.ReceivedClientHeartbeats > 0, "Server received heartbeat RPC");
             File.WriteAllText(Path.Combine(sync, role + ".done"), next.ToString());
             await Until(() => Directory.GetFiles(sync, "*.done").Length == 3, "Three independent turn observations");
-            return $"turn=2\nfirst_seat={first}\nactive_seat={next}\nprofile_fields=verified\n" +
+            return $"turn={openingTurn + 1}\nfirst_seat={first}\nactive_seat={next}\nprofile_fields=verified\n" +
                 $"received_heartbeat_rpcs={_root.ReceivedClientHeartbeats}\n";
         }
 
@@ -237,7 +266,7 @@ namespace Munchkin.Bootstrap
             }
         }
 
-        private async Awaitable CaptureUi(string path, bool quit = true)
+        private async Awaitable CaptureUi(string path, bool quit = true, int width = 1280, int height = 720)
         {
             RenderTexture target = null;
             Texture2D image = null;
@@ -245,7 +274,7 @@ namespace Munchkin.Bootstrap
             try
             {
                 var document = GetComponent<UIDocument>();
-                target = new RenderTexture(1280, 720, 24);
+                target = new RenderTexture(width, height, 24);
                 target.Create();
                 document.panelSettings.targetTexture = target;
                 for (int frame = 0; frame < 10; frame++)
@@ -292,6 +321,15 @@ namespace Munchkin.Bootstrap
                 _messageOrder.Add(message.Sender.Value);
             if (message.Text == "probe-reconnected")
                 _reconnected = true;
+        }
+
+        private async Awaitable CompleteInitialPreparation(VisualElement root)
+        {
+            await Until(() => _root.State?.Phase == TurnPhase.CharacterPreparation, "Shared character preparation");
+            Require(_root.State.ActivePlayer == null, "No active turn during preparation");
+            await Until(() => root.Q<Button>("preparation-ready") != null, "Preparation ready action");
+            Submit(root, "preparation-ready");
+            await Until(() => _root.State.Phase != TurnPhase.CharacterPreparation, "Everyone prepared");
         }
 
         private async Awaitable Until(Func<bool> condition, string operation)

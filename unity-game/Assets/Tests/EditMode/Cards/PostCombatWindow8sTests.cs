@@ -11,7 +11,7 @@ namespace Munchkin.Tests.EditMode.Cards
         private static readonly PlayerId Third = new PlayerId(3);
 
         [TestCase(2050, 2090)]
-        [TestCase(7950, 8000)]
+        [TestCase(19950, 20000)]
         public void RttCompensation_SelectsTheEarlierReactionAndLeavesTheOtherCardInHand(int hostMs, int remoteMs)
         {
             var fixture = Create();
@@ -33,11 +33,11 @@ namespace Munchkin.Tests.EditMode.Cards
             var host = fixture.Give("host", Host);
             var remote = fixture.Give("remote", Remote);
             var arbiter = Arbiter(fixture);
-            Assert.That(arbiter.TrySubmit(host.Id, Play(Host), 8000, 0), Is.EqualTo(PostCombatSubmission.TooLate));
-            Assert.That(arbiter.GetRemainingMs(8000), Is.Zero);
-            Assert.That(arbiter.TrySubmit(remote.Id, Play(Remote), 8040, 120), Is.EqualTo(PostCombatSubmission.Contending));
-            Assert.That(arbiter.Advance(8149), Is.EqualTo(PostCombatWindowState.Open));
-            Assert.That(arbiter.Advance(8150), Is.EqualTo(PostCombatWindowState.PostCombatLockedSingle));
+            Assert.That(arbiter.TrySubmit(host.Id, Play(Host), 20000, 0), Is.EqualTo(PostCombatSubmission.TooLate));
+            Assert.That(arbiter.GetRemainingMs(20000), Is.Zero);
+            Assert.That(arbiter.TrySubmit(remote.Id, Play(Remote), 20040, 120), Is.EqualTo(PostCombatSubmission.Contending));
+            Assert.That(arbiter.Advance(20149), Is.EqualTo(PostCombatWindowState.Open));
+            Assert.That(arbiter.Advance(20150), Is.EqualTo(PostCombatWindowState.PostCombatLockedSingle));
             Assert.That(arbiter.AcceptedCardId, Is.EqualTo(remote.Id));
         }
 
@@ -45,8 +45,8 @@ namespace Munchkin.Tests.EditMode.Cards
         public void EmptyWindow_OnlyResolvesVictoryAtTheEndOfTheBuffer()
         {
             var arbiter = Arbiter(Create());
-            Assert.That(arbiter.Advance(8149), Is.EqualTo(PostCombatWindowState.Open));
-            Assert.That(arbiter.Advance(8150), Is.EqualTo(PostCombatWindowState.VictoryResolution));
+            Assert.That(arbiter.Advance(20149), Is.EqualTo(PostCombatWindowState.Open));
+            Assert.That(arbiter.Advance(20150), Is.EqualTo(PostCombatWindowState.VictoryResolution));
             Assert.That(arbiter.AcceptedCardCount, Is.Zero);
         }
 

@@ -44,10 +44,10 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(lobby.TrySetRules(Host, packs, true), Is.True);
             Assert.That(lobby.Seats[0].IsReady || lobby.Seats[1].IsReady || lobby.Seats[2].IsReady, Is.False);
             Assert.That(lobby.Seats[3].IsReady, Is.True);
-            Assert.That(server.TryStart(Host, 29), Is.False);
+            Assert.That(server.TryStartPrepared(Host, 29), Is.False);
             Ready(lobby, Host, Guest, Other);
             Assert.That(lobby.TrySetRules(Host, new[] { "unnatural_axe", "base_game" }, true), Is.True);
-            Assert.That(server.TryStart(Host, 29), Is.True);
+            Assert.That(server.TryStartPrepared(Host, 29), Is.True);
             Assert.That(lobby.State, Is.EqualTo(LobbySessionState.InMatch));
             Assert.That(lobby.EnabledExpansions, Is.EqualTo(packs));
             Assert.That(lobby.AllowHelperBailoutEscape, Is.True);
@@ -63,14 +63,14 @@ namespace Munchkin.Tests.EditMode.Match
             var lobby = server.Lobby;
             lobby.TryJoin(Guest);
             Ready(lobby, Host, Guest);
-            Assert.That(server.TryStart(Host, 44), Is.False);
+            Assert.That(server.TryStartPrepared(Host, 44), Is.False);
             lobby.TryJoin(Other);
             Assert.That(lobby.TrySetReady(Other, true), Is.False);
             lobby.TrySetProfile(Other, "Other", LobbyGender.Female);
-            Assert.That(server.TryStart(Host, 44), Is.False);
+            Assert.That(server.TryStartPrepared(Host, 44), Is.False);
             lobby.TrySetReady(Other, true);
-            Assert.That(server.TryStart(Guest, 44), Is.False);
-            Assert.That(server.TryStart(Host, 44), Is.True);
+            Assert.That(server.TryStartPrepared(Guest, 44), Is.False);
+            Assert.That(server.TryStartPrepared(Host, 44), Is.True);
         }
 
         [Test]
@@ -81,7 +81,7 @@ namespace Munchkin.Tests.EditMode.Match
             server.Lobby.TryJoin(Guest);
             server.Lobby.TryJoin(Other);
             Ready(server.Lobby, Host, Guest, Other);
-            Assert.That(server.TryStart(Host, 2), Is.True);
+            Assert.That(server.TryStartPrepared(Host, 2), Is.True);
             PlayerId actor = server.ActiveTurnPlayer.Value;
             PlayerId other = actor == Host ? Guest : Host;
             Assert.That(server.TryKickOpenTheDoor(other), Is.False);
@@ -115,7 +115,7 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(server.Lobby.TryAddBot(Host, Guest, "Fox", LobbyGender.Female, 3), Is.True);
             Assert.That(server.Lobby.TryAddBot(Host, Other, "Lynx", LobbyGender.Male, 4), Is.True);
             Assert.That(server.Lobby.TrySetAvatar(Host, 9), Is.False);
-            Assert.That(server.TryStart(Host, 11), Is.True);
+            Assert.That(server.TryStartPrepared(Host, 11), Is.True);
             Assert.That(server.ActiveTurnPlayer, Is.Not.EqualTo(Host));
             for (int step = 0; step < 24 && server.TryStepLocalBot(); step++) { }
             Assert.That(server.CurrentTurnPhase, Is.Not.EqualTo(TurnPhase.CombatSubflow));

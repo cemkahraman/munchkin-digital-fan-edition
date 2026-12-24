@@ -54,14 +54,21 @@ namespace Munchkin.Application.Match
         {
             bool changed = _reconnect?.NotifyDisconnected(seat) == true;
             if (changed)
+            {
+                CancelTradeOnDisconnect(seat);
                 ApplyReconnectPause();
+            }
             return changed;
         }
 
         private bool RecordAcceptedAction(PlayerId seat, bool accepted)
         {
             if (accepted)
+            {
+                if (_turn?.UnpausedPhase == TurnPhase.CharacterPreparation)
+                    _preparationReady.Remove(seat);
                 _reconnect?.RecordAction(seat);
+            }
             return accepted;
         }
         public bool HasReconnectVote(PlayerId seat) => _reconnect?.HasVote(seat) == true;
@@ -99,7 +106,7 @@ namespace Munchkin.Application.Match
         }
 
         public long EscapeRemainingMilliseconds => !_escapeActive ? 0 :
-            _reconnectClockPaused || _combatClockPaused ? _escapeRemaining :
+            _reconnectClockPaused || _combatClockPaused || IsOrcCursePending ? _escapeRemaining :
             Math.Max(0, _escapeRemaining - (long)ElapsedTimerMilliseconds(_escapeStarted));
 
         public bool TryFinishEscapeResponseWindow()
@@ -127,16 +134,14 @@ namespace Munchkin.Application.Match
                 if (combat && !_combatClockPaused)
                     _combatElapsedBeforePause += ElapsedTimerMilliseconds(_combatClockStart);
                 _escapeRemaining = EscapeRemainingMilliseconds;
-                _reactions?.Pause();
+                _reactions?.Pause(cancelPendingContention: true);
             }
             else
             {
                 if (combat && !_combatClockPaused)
                     _combatClockStart = TimerTicks;
                 _escapeStarted = TimerTicks;
-                if (_escapeActive)
-                    _escapeRemaining = 10000;
-                _reactions?.Resume();
+                if (!IsOrcCursePending && !IsTreasureDrawPending && !IsMapDecisionPending) _reactions?.Resume(restartWindow: false);
                 if (_combatClockPaused) _reactions?.Pause();
             }
             _reconnectClockPaused = pause;

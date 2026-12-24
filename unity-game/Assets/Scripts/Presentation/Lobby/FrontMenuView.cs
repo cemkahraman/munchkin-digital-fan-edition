@@ -13,7 +13,7 @@ namespace Munchkin.Presentation.Lobby
         private readonly VisualElement _root;
         private readonly ILocalizationService _text;
         private readonly Action _online;
-        private readonly Func<string, int, int[], bool, BotDifficulty, bool> _start;
+        private readonly Func<string, int, int[], bool, BotDifficulty, int[], bool> _start;
         private readonly int[] _avatars = { 0, 1, 2, 3, 4, 5 };
         private readonly int[] _seatGenders = { 0, 1, 0, 1, 0, 1 };
         private int _count = 4;
@@ -57,7 +57,7 @@ namespace Munchkin.Presentation.Lobby
             )
         };
 
-        public FrontMenuView(VisualElement root, ILocalizationService text, Action online, Func<string, int, int[], bool, BotDifficulty, bool> start)
+        public FrontMenuView(VisualElement root, ILocalizationService text, Action online, Func<string, int, int[], bool, BotDifficulty, int[], bool> start)
         {
             _root = root;
             _text = text;
@@ -525,7 +525,7 @@ namespace Munchkin.Presentation.Lobby
 
             var createBtn = HandDrawnButton("start_local", () =>
             {
-                if (!_start(_name.Trim(), _gender + 1, _avatars.Take(_count).ToArray(), _includeDeliBalta, _botDifficulty))
+                if (!_start(_name.Trim(), _gender + 1, _avatars.Take(_count).ToArray(), _includeDeliBalta, _botDifficulty, _seatGenders.Take(_count).Select((g, i) => i == 0 ? _gender + 1 : g + 1).ToArray()))
                     error.text = _text.Get("local_profile_error");
             }, "btn_Default_Green_Large", darkText: true);
             createBtn.text = _text.Get("setup_create_game");

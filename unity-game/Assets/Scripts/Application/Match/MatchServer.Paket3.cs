@@ -38,7 +38,15 @@ namespace Munchkin.Application.Match
         public static bool IsSupportedCurse(CardDefinition definition) =>
             definition != null && definition.Category == CardCategory.Curse;
 
-        public bool TrySellItems(PlayerId requester, IReadOnlyList<CardInstanceId> cardIds)
+        private readonly Dictionary<PlayerId, int> _halflingSaleTurn = new Dictionary<PlayerId, int>();
+
+        public bool CanUseHalflingSale(PlayerId requester) => _turn != null && _characters != null &&
+            _turn.ActivePlayer == requester && _characters.TryGetValue(requester, out var character) &&
+            character.Races.Contains("halfling") && _halflingSaleTurn.GetValueOrDefault(requester) != _turn.TurnNumber &&
+            _turn.Phase is TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor or
+                TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate;
+
+        public bool TrySellItems(PlayerId requester, IReadOnlyList<CardInstanceId> cardIds, CardInstanceId doubledItem = default)
         {
             if (_turn == null || _characters == null || !CanControlSeat(requester) || IsAwaitingRespawn(requester) ||
                 _turn.ActivePlayer != requester ||
@@ -66,6 +74,13 @@ namespace Munchkin.Application.Match
             }
 
             CharacterState state = _characters[requester];
+            if (doubledItem.Value != 0)
+            {
+                if (!state.Races.Contains("halfling") || _halflingSaleTurn.GetValueOrDefault(requester) == _turn.TurnNumber ||
+                    !unique.Contains(doubledItem))
+                    return false;
+                totalGold += cards.Single(card => card.Id == doubledItem).Definition.GoldValue.Value;
+            }
             if (!LevelResolver.TryResolveSale(state.Level, totalGold, out int newLevel))
                 return false;
 
@@ -79,6 +94,7 @@ namespace Munchkin.Application.Match
                     return false;
             }
 
+            if (doubledItem.Value != 0) _halflingSaleTurn[requester] = _turn.TurnNumber;
             int gained = newLevel - state.Level;
             state.SetResolvedLevel(newLevel);
             string actorName = SeatDisplayName(requester);
@@ -86,10 +102,47 @@ namespace Munchkin.Application.Match
             return RecordAcceptedAction(requester, true);
         }
 
-        public bool TryPlayCurse(PlayerId requester, CardInstanceId cardId, PlayerId target)
+        private IReadOnlyList<CardDefinition> ActiveProtectionCards(PlayerId target)
+        {
+            var identity = _characters[target].BonusIdentity;
+            return _deck.Cards.Where(card => card.OwnerId == target && card.Zone == CardZone.Equipped &&
+                    card.Definition.Category == CardCategory.Equipment && !HasCursedThingy(card.Id) &&
+                    (_cheats.IsCheated(card.Id) || _hirelings.IsCarried(card.Id) ||
+                     CardBonusCalculator.RestrictionsMet(card.Definition, in identity)))
+                .Select(card => card.Definition).ToArray();
+        }
+
+        private bool HasActiveProtection(PlayerId target, string handler) =>
+            ActiveProtectionCards(target).Any(card => card.SpecialHandlerId == handler);
+
+        private bool ValidateChosenCurseTarget(CardDefinition curse, PlayerId target, ref CardInstanceId selected)
+        {
+            if (!CurseTargetRules.RequiresCardTarget(curse)) return selected.Value == 0;
+            var candidates = _deck.Cards.Where(card => card.OwnerId == target &&
+                CurseTargetRules.Matches(curse, card.Definition, card.Zone, HasCursedThingy(card.Id))).ToArray();
+            if (curse.CardId == "base_truly_obnoxious_curse" && candidates.Length > 0)
+            {
+                var identity = _characters[target].BonusIdentity;
+                int Power(CardInstance card) => CalculateCardBonus(card.Definition, in identity,
+                    hasCursedThingy: HasCursedThingy(card.Id), attachedEnhancerBonus: _enhancers.GetAttachedBonus(card.Id));
+                int highest = candidates.Max(Power);
+                candidates = candidates.Where(card => Power(card) == highest).ToArray();
+            }
+            // A sole legal target is unambiguous for existing callers. The UI always offers a choice.
+            if (selected.Value == 0)
+            {
+                if (candidates.Length > 1) return false;
+                if (candidates.Length == 1) selected = candidates[0].Id;
+                return true;
+            }
+            var wanted = selected;
+            return candidates.Any(card => card.Id == wanted);
+        }
+
+        public bool TryPlayCurse(PlayerId requester, CardInstanceId cardId, PlayerId target, CardInstanceId chosenTarget = default)
         {
             if (_turn == null || _characters == null || !CanControlSeat(requester) || IsAwaitingRespawn(requester) ||
-                _settlingCombat ||
+                _settlingCombat || IsOrcCursePending || IsTreasureDrawPending ||
                 _turn.Phase is not (TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor or
                     TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.CombatSubflow or
                     TurnPhase.PostActionAndTradeGate or TurnPhase.Charity) ||
@@ -99,7 +152,13 @@ namespace Munchkin.Application.Match
                 card.Definition.Category != CardCategory.Curse)
                 return false;
 
-            if (!TryApplyCurseEffect(card, requester, target, out string notice))
+            if (!ValidateChosenCurseTarget(card.Definition, target, ref chosenTarget))
+                return false;
+            bool protectedTarget = requester != target &&
+                CurseOriginFilter.IsBlocked(CurseOrigin.PlayerPlayed, ActiveProtectionCards(target));
+            if (!protectedTarget && _characters[target].Races.Contains("orc") && _characters[target].Level > 1)
+                return BeginOrcCurse(requester, target, cardId, chosenTarget);
+            if (!TryApplyCurseEffect(card, requester, target, out string notice, chosenTarget, CurseOrigin.PlayerPlayed))
             {
                 ActionNotice = card.Definition.TitleTr + " etkisi bu pakette desteklenmiyor.";
                 return false;
@@ -108,6 +167,11 @@ namespace Munchkin.Application.Match
             if (!_deck.TryMove(cardId, CardZone.InDiscard, null))
                 return false;
 
+            return CompletePlayerCurseResolution(requester, notice);
+        }
+
+        private bool CompletePlayerCurseResolution(PlayerId requester, string notice)
+        {
             if (_turn.Phase == TurnPhase.CombatSubflow && _combat != null)
             {
                 BeginSingleCombat(refresh: true);
@@ -131,7 +195,8 @@ namespace Munchkin.Application.Match
             return RecordAcceptedAction(requester, true);
         }
 
-        private bool TryApplyCurseEffect(CardInstance curse, PlayerId source, PlayerId target, out string notice)
+        private bool TryApplyCurseEffect(CardInstance curse, PlayerId source, PlayerId target, out string notice,
+            CardInstanceId chosenTarget = default, CurseOrigin origin = CurseOrigin.KickOpenDoor)
         {
             notice = string.Empty;
             CardDefinition def = curse.Definition;
@@ -141,6 +206,12 @@ namespace Munchkin.Application.Match
             string targetName = SeatDisplayName(target);
             string title = def.TitleTr;
             var context = new CharacterActionContext(_turn.ActivePlayer, _turn.Phase);
+            if ((origin != CurseOrigin.PlayerPlayed || source != target) &&
+                CurseOriginFilter.IsBlocked(origin, ActiveProtectionCards(target)))
+            {
+                notice = $"{targetName} üzerindeki koruyucu eşya {title} lanetini engelledi.";
+                return true;
+            }
 
             if (def.CardId == "base_lose_a_level")
             {
@@ -166,25 +237,25 @@ namespace Munchkin.Application.Match
             if (def.CardId == "base_lose_headgear")
             {
                 _chickenOnHead.Remove(target);
-                return ApplySlotCurse(targetState, CardSlot.Head, context, title, targetName, "miğfer", out notice);
+                return ApplySlotCurse(targetState, CardSlot.Head, context, title, targetName, "miğfer", out notice, chosenTarget);
             }
             if (def.CardId == "base_lose_armor")
-                return ApplySlotCurse(targetState, CardSlot.Armor, context, title, targetName, "zırh", out notice);
+                return ApplySlotCurse(targetState, CardSlot.Armor, context, title, targetName, "zırh", out notice, chosenTarget);
             if (def.CardId == "base_lose_footgear")
-                return ApplySlotCurse(targetState, CardSlot.Footwear, context, title, targetName, "ayakkabı", out notice);
+                return ApplySlotCurse(targetState, CardSlot.Footwear, context, title, targetName, "ayakkabı", out notice, chosenTarget);
             if (def.CardId is "base_lose_a_big_item" or "db_lose_a_big_item")
                 return ApplyEquipmentFilterCurse(targetState, c => c.Definition.Category == CardCategory.Equipment && c.Definition.IsBig,
-                    includeBackpack: true, context, title, targetName, "büyük eşya", out notice);
+                    includeBackpack: true, context, title, targetName, "büyük eşya", out notice, chosenTarget);
             if (def.CardId is "base_lose_a_small_item" or "db_lose_a_small_item")
                 return ApplyEquipmentFilterCurse(targetState, c => c.Definition.Category == CardCategory.Equipment && !c.Definition.IsBig,
-                    includeBackpack: true, context, title, targetName, "küçük eşya", out notice);
+                    includeBackpack: true, context, title, targetName, "küçük eşya", out notice, chosenTarget);
             if (def.CardId == "base_truly_obnoxious_curse")
                 return ApplyEquipmentFilterCurse(targetState, c => c.Definition.Category == CardCategory.Equipment,
-                    includeBackpack: false, context, title, targetName, "en güçlü eşya", out notice);
+                    includeBackpack: false, context, title, targetName, "en güçlü eşya", out notice, chosenTarget);
             if (def.CardId == "base_lose_your_class")
-                return ApplyIdentityCurse(target, CardCategory.Class, title, targetName, "sınıf", out notice);
+                return ApplyIdentityCurse(target, CardCategory.Class, title, targetName, "sınıf", out notice, chosenTarget);
             if (def.CardId == "base_lose_your_race")
-                return ApplyIdentityCurse(target, CardCategory.Race, title, targetName, "ırk", out notice);
+                return ApplyIdentityCurse(target, CardCategory.Race, title, targetName, "ırk", out notice, chosenTarget);
             if (def.CardId == "base_lose_two_cards")
             {
                 var order = _seatOrder ?? Lobby.Seats.Select(s => s.Id).ToArray();
@@ -230,10 +301,11 @@ namespace Munchkin.Application.Match
             {
                 CardInstance item = _deck.Cards.Where(c => c.OwnerId == target && c.Zone == CardZone.Equipped &&
                         c.Definition.Category == CardCategory.Equipment && !HasCursedThingy(c.Id))
-                    .OrderBy(c => c.Id.Value).FirstOrDefault();
+                    .OrderBy(c => c.Id.Value).FirstOrDefault(c => chosenTarget.Value == 0 || c.Id == chosenTarget);
                 if (item != null)
                 {
-                    TryApplyCursedThingy(item.Id);
+                    if (!TryApplyCursedThingy(item.Id)) return false;
+                    InvalidateTradeDelivery(item.Id, "Lanet nedeniyle teslim edilemedi.");
                     notice = $"{targetName} üzerinde {title}: {item.Definition.TitleTr} lanetlendi (bonus 0).";
                 }
                 else
@@ -243,9 +315,9 @@ namespace Munchkin.Application.Match
                 return true;
             }
             if (def.CardId == "base_change_race")
-                return ApplyChangeIdentityCurse(target, CardCategory.Race, title, targetName, "ırk", out notice);
+                return ApplyChangeIdentityCurse(target, CardCategory.Race, title, targetName, "ırk", out notice, chosenTarget);
             if (def.CardId == "base_change_class")
-                return ApplyChangeIdentityCurse(target, CardCategory.Class, title, targetName, "sınıf", out notice);
+                return ApplyChangeIdentityCurse(target, CardCategory.Class, title, targetName, "sınıf", out notice, chosenTarget);
             if (def.CardId == "base_chicken_on_your_head" || def.SpecialHandlerId == "curse_chicken_on_head_minus_1_dice")
             {
                 _chickenOnHead.Add(target);
@@ -314,7 +386,7 @@ namespace Munchkin.Application.Match
             if (def.CardId == "db_big_feet" || def.SpecialHandlerId == "curse_disable_footwear_slot")
             {
                 _noFootwearCurse.Add(target);
-                return ApplySlotCurse(targetState, CardSlot.Footwear, context, title, targetName, "ayakkabı", out notice);
+                return ApplySlotCurse(targetState, CardSlot.Footwear, context, title, targetName, "ayakkabı", out notice, chosenTarget);
             }
             if (def.CardId == "db_fools_gold")
             {
@@ -376,7 +448,7 @@ namespace Munchkin.Application.Match
                 _tinyHandsCurse.Add(target);
                 var twoHanded = _deck.Cards.Where(c => c.OwnerId == target &&
                         c.Zone is CardZone.Equipped or CardZone.InBackpack &&
-                        c.Definition.HandSlotDelta >= 2).ToArray();
+                        c.Definition.Slot == CardSlot.Hand2).ToArray();
                 foreach (CardInstance th in twoHanded)
                 {
                     if (th.Zone == CardZone.Equipped)
@@ -392,17 +464,18 @@ namespace Munchkin.Application.Match
         }
 
         private bool ApplyChangeIdentityCurse(PlayerId target, CardCategory category, string title, string targetName,
-            string label, out string notice)
+            string label, out string notice, CardInstanceId chosenTarget = default)
         {
+            notice = string.Empty;
             CardInstance current = _deck.Cards.Where(c => c.OwnerId == target && c.Zone == CardZone.Equipped &&
                     c.Definition.Category == category)
-                .OrderBy(c => c.Id.Value).FirstOrDefault();
+                .OrderBy(c => c.Id.Value).FirstOrDefault(c => chosenTarget.Value == 0 || c.Id == chosenTarget);
             if (current == null)
             {
                 notice = $"{targetName} üzerinde {title}: Değiştirilecek {label} yoktu.";
                 return true;
             }
-            TryApplyForcedIdentityLoss(target, current.Id);
+            if (!TryApplyForcedIdentityLoss(target, current.Id)) return false;
             CardInstance replacement = _deck.ReadDiscard(CardDeckType.Door)
                 .FirstOrDefault(c => c.Id != current.Id && c.Definition.Category == category);
             if (replacement != null && _deck.TryMove(replacement.Id, CardZone.Equipped, target))
@@ -414,57 +487,67 @@ namespace Munchkin.Application.Match
             return true;
         }
 
-        private bool ApplySlotCurse(CharacterState targetState, CardSlot slot, CharacterActionContext context,
-            string title, string targetName, string slotLabel, out string notice)
+        private bool DiscardCurseTarget(CharacterState owner, CardInstance item, in CharacterActionContext context)
         {
+            if (item.Zone == CardZone.Equipped &&
+                _equipment.TryRemoveEquipped(owner, item.Id, in context, forced: true, forcedReason: CardZoneChangeReason.Curse))
+                return true;
+            if (!_deck.TryMove(item.Id, CardZone.InDiscard, null, CardZoneChangeReason.Curse)) return false;
+            _equipment.Reconcile(owner);
+            return true;
+        }
+
+        private bool ApplySlotCurse(CharacterState targetState, CardSlot slot, CharacterActionContext context,
+            string title, string targetName, string slotLabel, out string notice, CardInstanceId chosenTarget = default)
+        {
+            notice = string.Empty;
             CardInstance item = _deck.Cards.Where(c => c.OwnerId == targetState.Id && c.Zone == CardZone.Equipped &&
                     c.Definition.Category == CardCategory.Equipment && c.Definition.Slot == slot)
-                .OrderBy(c => c.Id.Value).FirstOrDefault();
+                .OrderBy(c => c.Id.Value).FirstOrDefault(c => chosenTarget.Value == 0 || c.Id == chosenTarget);
             if (item == null)
             {
                 notice = $"{targetName} üzerinde {title}: Kaybedilecek {slotLabel} yoktu.";
                 return true;
             }
-            _equipment.TryRemoveEquipped(targetState, item.Id, in context, forced: true, forcedReason: CardZoneChangeReason.Curse);
+            if (!DiscardCurseTarget(targetState, item, in context)) return false;
             notice = $"{targetName} üzerinde {title}: {item.Definition.TitleTr} kaybedildi.";
             return true;
         }
 
         private bool ApplyEquipmentFilterCurse(CharacterState targetState, Func<CardInstance, bool> predicate,
             bool includeBackpack, CharacterActionContext context, string title, string targetName,
-            string label, out string notice)
+            string label, out string notice, CardInstanceId chosenTarget = default)
         {
+            notice = string.Empty;
             CardInstance item = _deck.Cards.Where(c => c.OwnerId == targetState.Id &&
                     (c.Zone == CardZone.Equipped || (includeBackpack && c.Zone == CardZone.InBackpack)) &&
                     predicate(c))
                 .OrderByDescending(c => c.Definition.Bonus?.BaseBonus ?? 0)
                 .ThenBy(c => c.Id.Value)
-                .FirstOrDefault();
+                .FirstOrDefault(c => chosenTarget.Value == 0 || c.Id == chosenTarget);
             if (item == null)
             {
                 notice = $"{targetName} üzerinde {title}: Kaybedilecek {label} yoktu.";
                 return true;
             }
-            if (item.Zone == CardZone.Equipped)
-                _equipment.TryRemoveEquipped(targetState, item.Id, in context, forced: true, forcedReason: CardZoneChangeReason.Curse);
-            else
-                _deck.TryMove(item.Id, CardZone.InDiscard, null);
+            if (!DiscardCurseTarget(targetState, item, in context)) return false;
             notice = $"{targetName} üzerinde {title}: {item.Definition.TitleTr} kaybedildi.";
             return true;
         }
 
         private bool ApplyIdentityCurse(PlayerId target, CardCategory category, string title, string targetName,
-            string label, out string notice)
+            string label, out string notice, CardInstanceId chosenTarget = default)
         {
+            notice = string.Empty;
             CardInstance identity = _deck.Cards.Where(c => c.OwnerId == target && c.Zone == CardZone.Equipped &&
                     c.Definition.Category == category)
-                .OrderBy(c => c.Id.Value).FirstOrDefault();
+                .OrderBy(c => c.Id.Value).FirstOrDefault(c => chosenTarget.Value == 0 || c.Id == chosenTarget);
             if (identity == null)
             {
                 notice = $"{targetName} üzerinde {title}: Kaybedilecek {label} yoktu.";
                 return true;
             }
-            TryApplyForcedIdentityLoss(target, identity.Id);
+            if (!TryApplyForcedIdentityLoss(target, identity.Id)) return false;
             notice = $"{targetName} üzerinde {title}: {identity.Definition.TitleTr} kaybedildi.";
             return true;
         }
@@ -575,22 +658,16 @@ namespace Munchkin.Application.Match
                 if (!_characters.TryGetValue(curseTarget, out CharacterState targetState))
                     return false;
 
-                bool cleared = false;
-                if (otherCard.Value != 0 && HasCursedThingy(otherCard))
+                bool cleared;
+                if (otherCard.Value != 0)
                 {
+                    if (!_deck.TryGetCard(otherCard, out var cursedItem) || cursedItem.OwnerId != curseTarget ||
+                        !HasCursedThingy(otherCard)) return false;
                     cleared = _curses.TryCleanse(otherCard);
                 }
-                if (_chickenOnHead.Remove(curseTarget)) cleared = true;
-                if (_malignMirror.Remove(curseTarget)) cleared = true;
-                if (_noHelperCurse.Remove(curseTarget)) cleared = true;
-                if (_noFootwearCurse.Remove(curseTarget)) cleared = true;
-                if (_noTreasureCurse.Remove(curseTarget)) cleared = true;
-                if (_necrophobiaCurse.Remove(curseTarget)) cleared = true;
-                if (_tinyHandsCurse.Remove(curseTarget)) cleared = true;
-                if (targetState.ActiveCombatPenalty != 0)
+                else
                 {
-                    targetState.CleanupCombat();
-                    cleared = true;
+                    cleared = ClearSingleCurse(curseTarget, targetState, (ActiveCurseFlags)value);
                 }
                 if (!cleared) return false;
 
@@ -637,8 +714,8 @@ namespace Munchkin.Application.Match
 
             if (def.CardId == "base_really_impressive_title")
             {
-                if (_turn.ActivePlayer != requester ||
-                    _turn.Phase is not (TurnPhase.StartOfTurnPrep or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate))
+                if (_turn.Phase != TurnPhase.CharacterPreparation && (_turn.ActivePlayer != requester ||
+                    _turn.Phase is not (TurnPhase.StartOfTurnPrep or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate)))
                     return false;
                 if (!_deck.TryMove(cardId, CardZone.Equipped, requester))
                     return false;
@@ -675,6 +752,27 @@ namespace Munchkin.Application.Match
                 return RecordAcceptedAction(requester, true);
             }
 
+            return false;
+        }
+
+        private bool ClearSingleCurse(PlayerId target, CharacterState state, ActiveCurseFlags selected)
+        {
+            bool Remove(ActiveCurseFlags flag) => flag switch
+            {
+                ActiveCurseFlags.ChickenOnHead => _chickenOnHead.Remove(target),
+                ActiveCurseFlags.MalignMirror => _malignMirror.Remove(target),
+                ActiveCurseFlags.NoHelper => _noHelperCurse.Remove(target),
+                ActiveCurseFlags.NoFootwear => _noFootwearCurse.Remove(target),
+                ActiveCurseFlags.NoTreasure => _noTreasureCurse.Remove(target),
+                ActiveCurseFlags.Necrophobia => _necrophobiaCurse.Remove(target),
+                ActiveCurseFlags.TinyHands => _tinyHandsCurse.Remove(target),
+                ActiveCurseFlags.GenderPenalty => state.TryClearGenderPenalty(),
+                ActiveCurseFlags.NoHandItemsNextCombat => _noHandItemsNextCombat.Remove(target),
+                _ => false
+            };
+            if (selected != ActiveCurseFlags.None) return Remove(selected);
+            foreach (ActiveCurseFlags flag in Enum.GetValues(typeof(ActiveCurseFlags)))
+                if (flag != ActiveCurseFlags.None && Remove(flag)) return true;
             return false;
         }
 

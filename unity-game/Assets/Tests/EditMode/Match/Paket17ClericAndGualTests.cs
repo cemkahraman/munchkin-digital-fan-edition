@@ -36,7 +36,7 @@ namespace Munchkin.Tests.EditMode.Match
             server.Lobby.TryJoin(Guest);
             server.Lobby.TryJoin(Other);
             LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -101,7 +101,7 @@ namespace Munchkin.Tests.EditMode.Match
         }
 
         [Test]
-        public void ClericResurrect_InLootRoom_DiscardsHandCardAndTakesTopDoorDiscard()
+        public void ClericResurrect_RejectsFaceDownLootRoomDraw()
         {
             var clock = new Clock();
             using var server = Start(42, clock);
@@ -128,11 +128,11 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(deck.TryMove(topDoor.Id, CardZone.InDiscard, null), Is.True);
             CardInstance handCard = Place(deck, d => d.DeckType == CardDeckType.Treasure, CardZone.InHand, actor, used);
 
-            Assert.That(server.TryApplyCommand(actor, new MatchCommand(MatchCommandKind.ClericResurrect, handCard.Id)), Is.True);
-            Assert.That(handCard.Zone, Is.EqualTo(CardZone.InDiscard));
-            Assert.That(topDoor.Zone, Is.EqualTo(CardZone.InHand));
-            Assert.That(topDoor.OwnerId, Is.EqualTo(actor));
-            Assert.That(server.CurrentTurnPhase, Is.EqualTo(TurnPhase.PostActionAndTradeGate));
+            Assert.That(server.TryApplyCommand(actor, new MatchCommand(MatchCommandKind.ClericResurrect, handCard.Id)), Is.False);
+            Assert.That(handCard.Zone, Is.EqualTo(CardZone.InHand));
+            Assert.That(topDoor.Zone, Is.EqualTo(CardZone.InDiscard));
+            Assert.That(topDoor.OwnerId, Is.Null);
+            Assert.That(server.CurrentTurnPhase, Is.EqualTo(TurnPhase.LookForTroubleOrLootTheRoom));
         }
 
         [Test]

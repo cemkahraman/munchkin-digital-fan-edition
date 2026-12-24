@@ -24,7 +24,7 @@ namespace Munchkin.Foundation.Cards
     /// <summary>Applies the one-card lock using authoritative arrival times and measured RTT.</summary>
     public sealed class PostCombatWindowArbiter
     {
-        public const int DefaultWindowMs = 8000;
+        public const int DefaultWindowMs = 20000;
         public const int DefaultContentionMs = 150;
 
         private readonly CardDeckEngine _deck;
@@ -60,6 +60,15 @@ namespace Munchkin.Foundation.Cards
         public PostCombatWindowState State { get; private set; }
         public CardInstanceId? AcceptedCardId { get; private set; }
         public int AcceptedCardCount => AcceptedCardId.HasValue ? 1 : 0;
+
+        /// <summary>Discards uncommitted contention without extending the original window.</summary>
+        public void CancelPendingContention()
+        {
+            if (State != PostCombatWindowState.Open) return;
+            _candidates.Clear();
+            _best.Clear();
+            _contentionDeadlineMs = _flightDeadlineMs;
+        }
 
         /// <summary>The display window stops at zero even while the server awaits in-flight packets.</summary>
         public long GetRemainingMs(long nowMs)

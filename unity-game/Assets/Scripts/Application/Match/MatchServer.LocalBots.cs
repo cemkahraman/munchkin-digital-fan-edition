@@ -9,23 +9,27 @@ namespace Munchkin.Application.Match
     {
         public BotDifficulty LocalBotDifficulty { get; set; } = BotDifficulty.Medium;
 
-        // Only the offline authority invokes this driver. No remote command can choose the acting bot.
+        // Runs only on the authority, for permanent bots and voted temporary takeovers.
         public bool TryStepLocalBot()
         {
-            if (IsReconnectPaused)
+            if (_characters == null || IsReconnectPaused)
                 return false;
-            if (_pendingTrade != null && GetSeatControl(_pendingTrade.To) == SeatControl.PermanentBot &&
+            if (TryStepDeckChoiceBot() || TryStepEscapeBot() || TryStepMandatoryBotChoice()) return true;
+            if (CurrentTurnPhase == TurnPhase.CharacterPreparation)
+                return TryPrepareNextBot();
+            if (TryStepTradeBot()) return true;
+            if (_pendingTrade != null && IsBotControlled(_pendingTrade.To) &&
                 CurrentTurnPhase is not (TurnPhase.CombatSubflow or TurnPhase.DeathLooting))
             {
                 int offeredScore = BotItemScore(_pendingTrade.OfferedCard);
                 int requestedScore = BotItemScore(_pendingTrade.RequestedCard);
                 bool accept = offeredScore >= requestedScore;
-                if (ApplySeatCommand(_pendingTrade.To, new MatchCommand(MatchCommandKind.RespondTrade, value: accept ? 1 : 0)))
+                if (TryApplyBotCommand(_pendingTrade.To, new MatchCommand(MatchCommandKind.RespondTrade, value: accept ? 1 : 0)))
                     return true;
             }
             if (CurrentTurnPhase == TurnPhase.DeathLooting &&
                 _deathLooting?.CurrentPicker is PlayerId picker &&
-                GetSeatControl(picker) == SeatControl.PermanentBot &&
+                IsBotControlled(picker) &&
                 _deathLooting.LootPool.Count > 0)
             {
                 var best = _deathLooting.LootPool
@@ -33,7 +37,7 @@ namespace Munchkin.Application.Match
                     .Where(c => c != null)
                     .OrderByDescending(c => c.Definition.GoldValue ?? 0)
                     .FirstOrDefault();
-                if (best != null && _deathLooting.TryTake(picker, best.Id))
+                if (best != null && TryApplyBotCommand(picker, new MatchCommand(MatchCommandKind.TakeDeathLoot, best.Id)))
                     return true;
             }
             if (CurrentTurnPhase == TurnPhase.CombatSubflow &&
@@ -41,7 +45,7 @@ namespace Munchkin.Application.Match
             {
                 foreach (var seat in Lobby.Seats)
                 {
-                    if (!seat.IsBot || seat.Id == _combat.Owner || seat.Id == _combatHelper ||
+                    if (!IsBotControlled(seat.Id) || seat.Id == _combat.Owner || seat.Id == _combatHelper ||
                         IsAwaitingRespawn(seat.Id) || _victoryPassed.Contains(seat.Id))
                         continue;
                     if (_combat.Stage == CombatStage.EscapeWindow && LocalBotDifficulty == BotDifficulty.Hard &&
@@ -49,7 +53,7 @@ namespace Munchkin.Application.Match
                     {
                         var glue = _deck.Cards.FirstOrDefault(c => c.OwnerId == seat.Id && c.Zone == CardZone.InHand &&
                             c.Definition.SpecialHandlerId == "flask_of_glue_reroll");
-                        if (glue != null && ApplySeatCommand(seat.Id, new MatchCommand(MatchCommandKind.ModifyEscapeDie, glue.Id, value: 0)))
+                        if (glue != null && TryApplyBotCommand(seat.Id, new MatchCommand(MatchCommandKind.ModifyEscapeDie, glue.Id, value: 0)))
                             return true;
                     }
                     if (_combat.Stage == CombatStage.VictoryWindow && LocalBotDifficulty == BotDifficulty.Hard)
@@ -62,7 +66,7 @@ namespace Munchkin.Application.Match
                                 c.Definition.Category == CardCategory.Monster &&
                                 c.Definition.MonsterData != null &&
                                 (_combat.MonsterPower + c.Definition.MonsterData.MonsterLevel) >= _combat.PlayerPower);
-                            if (handMonster != null && ApplySeatCommand(seat.Id,
+                            if (handMonster != null && TryApplyBotCommand(seat.Id,
                                 new MatchCommand(MatchCommandKind.PlayCombatCard, wm.Id, handMonster.Id, value: 1)))
                                 return true;
                         }
@@ -70,7 +74,7 @@ namespace Munchkin.Application.Match
                             (_combat.PlayerPower - 2) <= _combat.MonsterPower)
                         {
                             var botHand = _deck.Cards.Where(c => c.OwnerId == seat.Id && c.Zone == CardZone.InHand).ToArray();
-                            if (botHand.Length >= 2 && ApplySeatCommand(seat.Id,
+                            if (botHand.Length >= 2 && TryApplyBotCommand(seat.Id,
                                 new MatchCommand(MatchCommandKind.UseClassAbility, botHand[0].Id, target: _combat.Owner,
                                     value: (int)ClassAbilityKind.ThiefBackstab)))
                                 return true;
@@ -80,14 +84,14 @@ namespace Munchkin.Application.Match
                               c.Definition.EnhancerData.MonsterLevelDelta > 0 && string.IsNullOrEmpty(c.Definition.SpecialHandlerId)) ||
                              (c.Definition.Category == CardCategory.OneShot && c.Definition.TimingWindow == CardTimingWindow.AnyCombat &&
                               string.IsNullOrEmpty(c.Definition.SpecialHandlerId) && c.Definition.Bonus != null && c.Definition.Bonus.BaseBonus > 0)));
-                        if (disrupt != null && ApplySeatCommand(seat.Id, new MatchCommand(MatchCommandKind.PlayCombatCard, disrupt.Id, value: 1)))
+                        if (disrupt != null && TryApplyBotCommand(seat.Id, new MatchCommand(MatchCommandKind.PlayCombatCard, disrupt.Id, value: 1)))
                             return true;
                     }
-                    if (TryRespondCombatVictory(seat.Id, intervene: false))
+                    if (TryApplyBotCommand(seat.Id, new MatchCommand(MatchCommandKind.RespondCombatVictory, value: 0)))
                         return true;
                 }
             }
-            if (!(ActiveTurnPlayer is PlayerId bot) || GetSeatControl(bot) != SeatControl.PermanentBot)
+            if (!(ActiveTurnPlayer is PlayerId bot) || !IsBotControlled(bot))
                 return false;
             switch (CurrentTurnPhase)
             {
@@ -97,15 +101,15 @@ namespace Munchkin.Application.Match
                     foreach (var item in _deck.Cards.Where(c => c.OwnerId == bot && c.Zone == CardZone.InHand &&
                                  c.Definition.Category == CardCategory.Equipment &&
                                  Munchkin.Feature.Combat.SingleMonsterRules.SupportsAutomaticEquipment(c.Definition)).ToArray())
-                        if (ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.Equip, item.Id)))
+                        if (TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.Equip, item.Id)))
                             return true;
-                    return ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.KickDoor));
-                case TurnPhase.KickOpenTheDoor: return ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.ResolveDoor));
-                case TurnPhase.LookForTroubleOrLootTheRoom: return ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.LootRoom));
+                    return TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.KickDoor));
+                case TurnPhase.KickOpenTheDoor: return TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.ResolveDoor));
+                case TurnPhase.LookForTroubleOrLootTheRoom: return TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.LootRoom));
                 case TurnPhase.PostActionAndTradeGate:
                     if (LocalBotDifficulty == BotDifficulty.Hard && TryBotUpgradeLevel(bot))
                         return true;
-                    return ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.EndTurn));
+                    return TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.EndTurn));
                 case TurnPhase.CombatSubflow:
                     if (_combat?.Stage != CombatStage.Decision) return false;
                     if (!_combat.CanWin && LocalBotDifficulty != BotDifficulty.Easy)
@@ -117,12 +121,12 @@ namespace Munchkin.Application.Match
                             c.Definition.Bonus != null && c.Definition.Bonus.BaseBonus > 0 &&
                             ((_combat.PlayerPower + c.Definition.Bonus.BaseBonus) > _combat.MonsterPower ||
                              (_combat.WinsTies && (_combat.PlayerPower + c.Definition.Bonus.BaseBonus) == _combat.MonsterPower)));
-                        if (potion != null && ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.PlayCombatCard, potion.Id, value: 0)))
+                        if (potion != null && TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.PlayCombatCard, potion.Id, value: 0)))
                             return true;
                         if (TryBotLosingCombatTactic(bot))
                             return true;
                     }
-                    return ApplySeatCommand(bot,
+                    return TryApplyBotCommand(bot,
                         new MatchCommand(_combat.CanWin ? MatchCommandKind.ClaimCombatVictory : MatchCommandKind.RunAway,
                             value: _combat.EncounterId));
                 case TurnPhase.Charity:
@@ -132,7 +136,7 @@ namespace Munchkin.Application.Match
                     PlayerId? recipient = lowest.Level == _characters[bot].Level ? (PlayerId?)null : lowest.Id;
                     var gifts = _deck.Cards.Where(c => c.OwnerId == bot && c.Zone == CardZone.InHand)
                         .Take(excess).Select(c => new MatchCardSelection(c.Id, recipient)).ToArray();
-                    return ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.Charity, cards: gifts));
+                    return TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.Charity, cards: gifts));
                 default: return false;
             }
         }
@@ -155,7 +159,7 @@ namespace Munchkin.Application.Match
             if (_characters.TryGetValue(bot, out var botState) && botState.Classes.Contains("wizard") && botHand.Length >= 3)
             {
                 var richMonster = activeMonsters.FirstOrDefault(m => m.Definition.MonsterData.TreasuresReward >= 2);
-                if (richMonster != null && ApplySeatCommand(bot,
+                if (richMonster != null && TryApplyBotCommand(bot,
                     new MatchCommand(MatchCommandKind.UseClassAbility, richMonster.Id, value: (int)ClassAbilityKind.WizardCharm)))
                     return true;
             }
@@ -165,7 +169,7 @@ namespace Munchkin.Application.Match
             {
                 var weakMonster = botHand.FirstOrDefault(c => c.Definition.Category == CardCategory.Monster &&
                     c.Definition.MonsterData != null && c.Definition.MonsterData.MonsterLevel < _combat.PlayerPower);
-                if (weakMonster != null && ApplySeatCommand(bot,
+                if (weakMonster != null && TryApplyBotCommand(bot,
                     new MatchCommand(MatchCommandKind.PlayCombatCard, illusion.Id, weakMonster.Id, value: 1)))
                     return true;
             }
@@ -179,7 +183,7 @@ namespace Munchkin.Application.Match
                         .Where(c => c.Id != bot && !IsAwaitingRespawn(c.Id))
                         .OrderByDescending(c => c.Level)
                         .FirstOrDefault();
-                    if (topOpp != null && ApplySeatCommand(bot,
+                    if (topOpp != null && TryApplyBotCommand(bot,
                         new MatchCommand(MatchCommandKind.PlayCombatCard, transferral.Id, target: topOpp.Id, value: 1)))
                         return true;
                 }
@@ -190,7 +194,7 @@ namespace Munchkin.Application.Match
                 var pole = _deck.Cards.FirstOrDefault(c => c.OwnerId == bot &&
                     c.Zone is (CardZone.Equipped or CardZone.InBackpack or CardZone.InHand) &&
                     CardDefinition.IsPitbullPoleOrStaff(c.Definition.CardId));
-                if (pole != null && ApplySeatCommand(bot,
+                if (pole != null && TryApplyBotCommand(bot,
                     new MatchCommand(MatchCommandKind.UseClassAbility, pole.Id, value: (int)ClassAbilityKind.MonsterSpecialAction)))
                     return true;
             }
@@ -200,14 +204,14 @@ namespace Munchkin.Application.Match
                 var rat = _deck.Cards.FirstOrDefault(c => c.OwnerId == bot &&
                     c.Zone is (CardZone.Equipped or CardZone.InBackpack) &&
                     c.Definition.SpecialHandlerId == "rat_on_a_stick_escape_lte_8");
-                if (rat != null && ApplySeatCommand(bot,
+                if (rat != null && TryApplyBotCommand(bot,
                     new MatchCommand(MatchCommandKind.UseClassAbility, rat.Id, value: (int)ClassAbilityKind.MonsterSpecialAction)))
                     return true;
             }
 
             var autoEsc = botHand.FirstOrDefault(c => c.Definition.Category == CardCategory.OneShot &&
                 c.Definition.SpecialHandlerId is ("auto_escape_unblockable_1_or_2" or "auto_escape_1_or_2"));
-            if (autoEsc != null && ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.PlayCombatCard, autoEsc.Id, value: 0)))
+            if (autoEsc != null && TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.PlayCombatCard, autoEsc.Id, value: 0)))
                 return true;
 
             return false;
@@ -219,7 +223,7 @@ namespace Munchkin.Application.Match
                 return false;
             var gual = _deck.Cards.FirstOrDefault(c => c.OwnerId == bot && c.Zone == CardZone.InHand &&
                 c.Definition.Category == CardCategory.GoUpLevel && string.IsNullOrEmpty(c.Definition.SpecialHandlerId));
-            if (gual != null && ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.PlayGoUpLevel, gual.Id)))
+            if (gual != null && TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.PlayGoUpLevel, gual.Id)))
                 return true;
 
             var sellable = _deck.Cards.Where(c => c.OwnerId == bot &&
@@ -237,7 +241,7 @@ namespace Munchkin.Application.Match
                     break;
             }
             return sum >= LevelResolver.GoldPerLevel &&
-                ApplySeatCommand(bot, new MatchCommand(MatchCommandKind.SellItems, cards: bundle));
+                TryApplyBotCommand(bot, new MatchCommand(MatchCommandKind.SellItems, cards: bundle));
         }
     }
 }

@@ -1,3 +1,13 @@
+# Güncel oturum — P1–P7 ve fiziksel kabul devri
+
+24 Aralık 2026. Güncel durum için [P1–P7 kayıt noktası](p1-p7-checkpoint-2026-12-24.md), [sonraki konuşma promptu](next-session-physical-test-prompt-tr.md) ve [fiziksel test listesi](../qa/physical-acceptance-next-session-tr.md) esas alınır.
+
+Kaynak uygulaması tamamlandı; otomatik kabul 495/495 EditMode ve 33/33 PlayMode, Windows build, protokol 7. Fiziksel test kullanıcıyla yarın yapılacak. Ardından sonuçlar birlikte değerlendirilip gerekli düzeltmelerden sonra GitHub push ve indirilebilir güncel paketin yayımlanması/indirilerek doğrulanması planlandı. Şu ana kadar commit/push/release yapılmadı.
+
+## Tarihsel kayıt — aşağıdaki içerik 15 Aralık aşamasına aittir
+
+Aşağıdaki eski tasarım/sprint durumu, 8 saniyelik müdahale ve serbest ele geri alma gibi önceki kararlar güncel uygulama sonucu değildir; yeni kayıtlar önceliklidir.
+
 # Session Checkpoint — Munchkin PC
 
 - **Updated:** 2026-12-15T17:45:00+03:00
@@ -445,3 +455,11 @@
   3. Run `/gate-check production` (`Pre-Production → Production`).
   4. Start implementation with `/dev-story production/epics/card-deck-engine/story-001-contracts-asmdef-event-bus.md`.
 <!-- SESSION-HANDOFF: 2026-12-17 | Phase: Pre-Production (4/4 Foundation+Core Epics & 26 Stories Ready) | Paused: /sprint-plan new Phase 5 QA Gate | Next: Complete Sprint 1 Plan -> /qa-plan sprint -> /gate-check production -> /dev-story -->
+
+
+## Session Extract — Attached-Card Visual Stacking & v1.1.0 Release (2026-12-24)
+
+- **Attached-Card Visual Stacking (Item Enhancer / Cheat! / Hireling):** Added `VisibleCard.AttachedToCardId` projection from `MatchServer` (`ItemEnhancerTracker.TryGetHost`, `CheatAttachmentService.TryGetTargetItem`, `HirelingController.TryGetCarriedItemByHireling`) through `MatchWireCodec` (protocol **8**). In `TabletopView.InspectInventory`, attached cards now render grouped beside/overlapping their host inside `.attached-card-stack` with a gold border, role header (`Eşya Geliştirici`, `Hile!`, `Hamal`), readable overlap (`-10px` left, `+14px` top), and `BringToFront()` on hover. Also added `.tile-link-badge` and tooltip/caption relationship lines.
+- **Verification:** EditMode **496/496 PASS** (`0` failed, `0` skipped; `TradeWireBudgetTests`: `28,770 / 32,768` bytes), PlayMode **34/34 PASS** (`0` failed, `0` skipped), Windows x64 Mono Development build **PASS** (`ExitCode: 0`, protected scene/prefab/build settings unchanged).
+- **Release `v1.1.0`:** Packaged `Munchkin-Digital-Fan-Edition-Windows.zip` (`87.24 MB`, SHA-256 `D2368EB3CCA5E541E3C44E6C92463AAC33287EF7EE2AD90DE9D35CB27D3343D7`), updated `README.md` direct download link.
+- **Open Manual / Out-of-Scope Items:** Physical human mouse-keyboard full-match acceptance (`U-01`–`U-27` in `production/qa/physical-acceptance-next-session-tr.md`) remains `DENENMEDİ`; earlier out-of-scope findings `A-01–A-05`, `A-09`, and `A-13` remain open.

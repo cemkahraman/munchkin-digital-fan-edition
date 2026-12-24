@@ -22,6 +22,7 @@ unity-game/*.booproj
 
 # Large disposable QA evidence and raw external assets
 production/qa/evidence/
+production/session-state/checkpoints/
 Munchkin_AllAssets/
 
 # OS files

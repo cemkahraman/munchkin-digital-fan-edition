@@ -43,7 +43,7 @@ namespace Munchkin.Tests.EditMode.Match
                 server.Lobby.TryJoin(Other);
                 LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
             }
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -132,6 +132,7 @@ namespace Munchkin.Tests.EditMode.Match
 
             CardInstance thiefClass = deck.Cards.First(c => c.Definition.SpecialHandlerId == "class_thief");
             ForceZone(deck, thiefClass, CardZone.Equipped, actor);
+            GetCharacter(server, actor).SetResolvedLevel(2);
             CardInstance helm = deck.Cards.First(c => c.Definition.CardId == "db_helm_of_peripheral_vision");
             ForceZone(deck, helm, CardZone.Equipped, victim);
             CardInstance smallItem = deck.Cards.First(c => c.Definition.CardId == "base_broad_sword");
@@ -164,7 +165,13 @@ namespace Munchkin.Tests.EditMode.Match
                 .Invoke(server, new object[] { true });
 
             Assert.That(ok, Is.True);
-            Assert.That(GetCharacter(server, actor).Level, Is.LessThan(5));
+            Assert.That(server.CreateClientState(actor).Combat.EscapeIndex, Is.EqualTo(1));
+            Assert.That(GetCharacter(server, actor).Level, Is.EqualTo(4), "Each caught monster applies bad stuff before the next roll.");
+            typeof(MatchServer).GetMethod("SetCombatStage", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(server, new object[] { CombatStage.EscapeWindow, 1, "" });
+            Assert.That((bool)typeof(MatchServer).GetMethod("ResolveEscapeNow", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(server, new object[] { true }), Is.True);
+            Assert.That(GetCharacter(server, actor).Level, Is.EqualTo(2));
             var after = (CombatState)typeof(MatchServer)
                 .GetField("_combat", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(server);
             Assert.That(after.Notice, Does.Contain("|"), $"Expected per-monster summary: {after.Notice}");
@@ -210,13 +217,13 @@ namespace Munchkin.Tests.EditMode.Match
         }
 
         [Test]
-        public void Trade_ProposeAndAccept_SwapsTableItems_AndBotAutoEvaluates()
+        public void Trade_AcceptanceDeliversEachSideOnlyOnItsOwnTurn_AndBotEvaluates()
         {
             var clock = new Clock();
             using var server = StartWithDeliBalta(506, clock);
             var deck = GetDeck(server);
-            PlayerId from = Host;
-            PlayerId to = Guest;
+            PlayerId from = server.ActiveTurnPlayer.Value;
+            PlayerId to = server.Lobby.Seats.First(seat => seat.Id != from).Id;
 
             CardInstance itemA = deck.Cards.First(c => c.Definition.CardId == "base_broad_sword");
             CardInstance itemB = deck.Cards.First(c => c.Definition.CardId == "base_leather_armor");
@@ -228,12 +235,20 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(server.TryApplyCommand(to,
                 new MatchCommand(MatchCommandKind.RespondTrade, value: 1)), Is.True);
             Assert.That(itemA.OwnerId, Is.EqualTo(to));
+            Assert.That(itemB.OwnerId, Is.EqualTo(to), "The other side still owes its card until its own turn.");
+            Assert.That(server.ProcessTradeDeliveries(to), Is.False);
+            var turn = (TurnStateMachine)typeof(MatchServer).GetField("_turn", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(server);
+            typeof(TurnStateMachine).GetProperty("ActiveSeatIndex").SetValue(turn, server.Lobby.Seats.ToList().FindIndex(seat => seat.Id == to));
+            Assert.That(server.ProcessTradeDeliveries(to), Is.True);
             Assert.That(itemB.OwnerId, Is.EqualTo(from));
+            Assert.That(server.ProcessTradeDeliveries(to), Is.False);
 
             // Bot auto-accepts a strictly favorable trade
             var clock2 = new Clock();
             using var server2 = StartWithDeliBalta(507, clock2, guestIsBot: true);
             var deck2 = GetDeck(server2);
+            var turn2 = (TurnStateMachine)typeof(MatchServer).GetField("_turn", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(server2);
+            typeof(TurnStateMachine).GetProperty("ActiveSeatIndex").SetValue(turn2, server2.Lobby.Seats.ToList().FindIndex(seat => seat.Id == Host));
             PlayerId bot = server2.Lobby.Seats.First(s => s.IsBot).Id;
             CardInstance bigGift = deck2.Cards.First(c => c.Definition.CardId == "base_mithril_armor");
             CardInstance smallReq = deck2.Cards.First(c => c.Definition.CardId == "base_leather_armor");
@@ -244,6 +259,9 @@ namespace Munchkin.Tests.EditMode.Match
                 new MatchCommand(MatchCommandKind.ProposeTrade, bigGift.Id, smallReq.Id, target: bot)), Is.True);
             Assert.That(server2.TryStepLocalBot(), Is.True);
             Assert.That(bigGift.OwnerId, Is.EqualTo(bot));
+            Assert.That(smallReq.OwnerId, Is.EqualTo(bot));
+            typeof(TurnStateMachine).GetProperty("ActiveSeatIndex").SetValue(turn2, server2.Lobby.Seats.ToList().FindIndex(seat => seat.Id == bot));
+            Assert.That(server2.ProcessTradeDeliveries(bot), Is.True);
             Assert.That(smallReq.OwnerId, Is.EqualTo(Host));
         }
 

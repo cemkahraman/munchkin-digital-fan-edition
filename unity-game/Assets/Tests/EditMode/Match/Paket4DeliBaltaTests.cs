@@ -45,7 +45,7 @@ namespace Munchkin.Tests.EditMode.Match
             {
                 Assert.That(baseServer.TryApplyCommand(Host, new MatchCommand(MatchCommandKind.SetRules, value: 0)), Is.True);
                 LobbySessionStateTests.Ready(baseServer.Lobby, Host, Guest, Other);
-                Assert.That(baseServer.TryStart(Host, 101), Is.True);
+                Assert.That(baseServer.TryStartPrepared(Host, 101), Is.True);
                 var deck = GetDeck(baseServer);
                 Assert.That(deck.Cards.Count, Is.EqualTo(168));
                 Assert.That(deck.Cards.Count(c => c.Definition.ExpansionId == LobbySessionStateMachine.DeliBaltaExpansion), Is.EqualTo(0));
@@ -55,7 +55,7 @@ namespace Munchkin.Tests.EditMode.Match
             {
                 Assert.That(fullServer.TryApplyCommand(Host, new MatchCommand(MatchCommandKind.SetRules, value: 1)), Is.True);
                 LobbySessionStateTests.Ready(fullServer.Lobby, Host, Guest, Other);
-                Assert.That(fullServer.TryStart(Host, 101), Is.True);
+                Assert.That(fullServer.TryStartPrepared(Host, 101), Is.True);
                 var deck = GetDeck(fullServer);
                 Assert.That(deck.Cards.Count, Is.EqualTo(276));
                 Assert.That(deck.Cards.Count(c => c.Definition.ExpansionId == LobbySessionStateMachine.DeliBaltaExpansion), Is.EqualTo(108));

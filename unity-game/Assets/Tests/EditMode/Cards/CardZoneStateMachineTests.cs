@@ -8,7 +8,7 @@ namespace Munchkin.Tests.EditMode.Cards
     public sealed class CardZoneStateMachineTests
     {
         [Test]
-        public void BackpackPickup_RequiresActiveLivingOwnerOutOfCombatWithSpaceInHand()
+        public void BackpackPickup_KeepsPublicEquipmentOnTheTable()
         {
             var owner = new PlayerId(1);
             var bus = new DomainEventBus();
@@ -32,9 +32,9 @@ namespace Munchkin.Tests.EditMode.Cards
             Assert.That(deck.TryPickupBackpack(item.Id, owner, TurnPhase.StartOfTurnPrep, false, false, true), Is.False);
             Assert.That(deck.TryPickupBackpack(item.Id, owner, TurnPhase.StartOfTurnPrep, true, true, true), Is.False);
             Assert.That(deck.TryPickupBackpack(item.Id, owner, TurnPhase.StartOfTurnPrep, true, false, false), Is.False);
-            Assert.That(deck.TryPickupBackpack(item.Id, owner, TurnPhase.PostActionAndTradeGate, true, false, true), Is.True);
-            Assert.That(item.Zone, Is.EqualTo(CardZone.InHand));
-            Assert.That(deck.Cards.Count(card => card.OwnerId == owner && card.Zone == CardZone.InHand), Is.EqualTo(6));
+            Assert.That(deck.TryPickupBackpack(item.Id, owner, TurnPhase.PostActionAndTradeGate, true, false, true), Is.False);
+            Assert.That(item.Zone, Is.EqualTo(CardZone.InBackpack));
+            Assert.That(deck.Cards.Count(card => card.OwnerId == owner && card.Zone == CardZone.InHand), Is.EqualTo(5));
             CardInstance oneShot = deck.Cards.Single(card => card.Definition.Category == CardCategory.OneShot);
             if (oneShot.Zone == CardZone.InDeck)
                 deck.Draw(CardDeckType.Treasure, owner, 1);

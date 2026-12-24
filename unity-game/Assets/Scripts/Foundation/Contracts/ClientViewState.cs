@@ -9,7 +9,7 @@ namespace Munchkin.Foundation.Contracts
     {
         /// <summary>Creates a card snapshot with no reference to mutable simulation state.</summary>
         public VisibleCard(CardInstanceId id, string cardId, PlayerId? ownerId, CardZone zone, CardDeckType deckType,
-            bool cursed = false, bool cheated = false, bool hirelingCarried = false)
+            bool cursed = false, bool cheated = false, bool hirelingCarried = false, CardInstanceId? attachedToCardId = null)
         {
             Id = id;
             CardId = cardId;
@@ -19,6 +19,7 @@ namespace Munchkin.Foundation.Contracts
             Cursed = cursed;
             Cheated = cheated;
             HirelingCarried = hirelingCarried;
+            AttachedToCardId = attachedToCardId;
         }
 
         /// <summary>The identity of the physical card.</summary>
@@ -38,6 +39,7 @@ namespace Munchkin.Foundation.Contracts
         public bool Cursed { get; }
         public bool Cheated { get; }
         public bool HirelingCarried { get; }
+        public CardInstanceId? AttachedToCardId { get; }
     }
 
     /// <summary>The read-only card projection for one authenticated recipient.</summary>

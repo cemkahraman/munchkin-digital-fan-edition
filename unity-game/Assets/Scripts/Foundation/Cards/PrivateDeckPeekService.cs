@@ -15,6 +15,10 @@ namespace Munchkin.Foundation.Cards
         private long _mapRevision;
         private long _doorVersion;
         private IReadOnlyList<VisibleCard> _preview = Array.Empty<VisibleCard>();
+        private bool _open;
+
+        public bool IsOpen => _open;
+        public PlayerId? Actor => _open ? _actor : (PlayerId?)null;
 
         /// <summary>Uses the authoritative Door deck of a single match.</summary>
         public PrivateDeckPeekService(CardDeckEngine deck) =>
@@ -23,7 +27,7 @@ namespace Munchkin.Foundation.Cards
         /// <summary>Opens a preview for the owner of a currently resolving map.</summary>
         public bool TryOpen(PlayerId actor, CardInstanceId mapCardId)
         {
-            if (IsCurrent() || !_deck.TryGetCard(mapCardId, out CardInstance card) ||
+            if (_open || !_deck.TryGetCard(mapCardId, out CardInstance card) ||
                 card.OwnerId != actor || card.Zone != CardZone.Resolving ||
                 !string.Equals(card.Definition.SpecialHandlerId, MapHandlerId, StringComparison.Ordinal))
                 return false;
@@ -39,6 +43,7 @@ namespace Munchkin.Foundation.Cards
             _actor = actor;
             _doorVersion = _deck.DoorVersion;
             _preview = Array.AsReadOnly(snapshots);
+            _open = true;
             return true;
         }
 
@@ -63,11 +68,21 @@ namespace Munchkin.Foundation.Cards
 
             _deck.ReorderDoorTop(proposed);
             _preview = Array.Empty<VisibleCard>();
+            _open = false;
+            return true;
+        }
+
+        /// <summary>Closes a revealed decision without restoring the spent map or changing deck order.</summary>
+        public bool TryCancel(PlayerId actor)
+        {
+            if (!_open || actor != _actor) return false;
+            _open = false;
+            _preview = Array.Empty<VisibleCard>();
             return true;
         }
 
         private bool IsCurrent() =>
-            _mapCard != null && _mapCard.Revision == _mapRevision && _doorVersion == _deck.DoorVersion;
+            _open && _mapCard != null && _mapCard.Revision == _mapRevision && _doorVersion == _deck.DoorVersion;
 
         private bool WasPreviewed(CardInstanceId id)
         {

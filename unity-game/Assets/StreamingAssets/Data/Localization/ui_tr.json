@@ -1,4 +1,12 @@
 {
+  "preparation_title": "Karakter hazırlığı",
+  "phase_characterpreparation": "Herkes karakterini hazırlıyor",
+  "preparation_status": "Hazır: {0}/{1} — Herkes hazır olduğunda ilk tur başlayacak.",
+  "preparation_ready": "Hazırlığım tamam — Hazırım",
+  "preparation_unready": "Hazır değilim",
+  "preparation_seat_ready": "Hazır",
+  "preparation_seat_building": "Hazırlanıyor",
+  "preparation_hint": "Irkını, sınıfını ve ekipmanlarını seç. Karakterini değiştirirsen yeniden hazır vermen gerekir.",
   "game_title": "Munchkin PC",
   "lobby_title": "Arkadaş masası · Direct IP",
   "status_offline": "Bağlantı kapalı",

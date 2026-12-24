@@ -38,7 +38,7 @@ namespace Munchkin.Tests.EditMode.Match
                 server.Lobby.TryJoin(Other);
                 LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
             }
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -109,7 +109,7 @@ namespace Munchkin.Tests.EditMode.Match
                 {
                     Assert.That(server.TryApplyCommand(actor,
                         new MatchCommand(MatchCommandKind.ClaimCombatVictory, value: afterJoin.Combat.EncounterId)), Is.True);
-                    Advance(server, clock, 8200);
+                    Advance(server, clock, 20200);
                     Assert.That(server.CreateClientState(helper).View.HandCounts[helper], Is.EqualTo(helperHandBefore + offer));
                     Assert.That(server.CreateClientState(actor).View.HandCounts[actor],
                         Is.EqualTo(actorHandBefore + Math.Max(0, afterJoin.Combat.Treasures - offer)));

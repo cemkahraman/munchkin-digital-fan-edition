@@ -44,7 +44,7 @@ namespace Munchkin.Tests.EditMode.Core
         }
 
         [Test]
-        public void DisconnectCancelsContentionAndRestartsTheEightSecondWindow()
+        public void DisconnectCancelsContentionAndPreservesTheTwentySecondWindow()
         {
             using var fixture = new SprintThreeFixture();
             var server = fixture.Server;
@@ -64,14 +64,14 @@ namespace Munchkin.Tests.EditMode.Core
             Assert.That(server.AcceptedReactionCard, Is.Null);
             Assert.That(fixture.Hand(reactor).Any(item => item.Id == card.Id), Is.True);
             server.TryReconnect(missing, server.GetSeatSessionToken(missing));
-            Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(8000));
-            fixture.Clock.CurrentTicks += 8150;
+            Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(20000));
+            fixture.Clock.CurrentTicks += 20150;
             server.AdvancePostCombatWindow();
             Assert.That(server.CurrentTurnPhase, Is.EqualTo(TurnPhase.PostActionAndTradeGate));
         }
 
         [Test]
-        public void EscapeWindowRestartsAtTenSecondsWhileCombatClockExcludesReconnectTime()
+        public void EscapeWindowPreservesRemainingTimeWhileCombatClockExcludesReconnectTime()
         {
             using var fixture = new SprintThreeFixture();
             var server = fixture.Server;
@@ -86,9 +86,10 @@ namespace Munchkin.Tests.EditMode.Core
             fixture.Clock.CurrentTicks = 12500;
             Assert.That(server.CombatElapsedMilliseconds, Is.EqualTo(10000));
             server.TryReconnect(missing, server.GetSeatSessionToken(missing));
-            Assert.That(server.EscapeRemainingMilliseconds, Is.EqualTo(10000));
+            Assert.That(server.EscapeRemainingMilliseconds, Is.EqualTo(6500));
             fixture.Clock.CurrentTicks += 25;
             Assert.That(server.CombatElapsedMilliseconds, Is.EqualTo(10025));
+            Assert.That(server.EscapeRemainingMilliseconds, Is.EqualTo(6475));
         }
 
         [Test]
@@ -169,7 +170,7 @@ namespace Munchkin.Tests.EditMode.Core
                     server.Lobby.TrySetProfile(seat, "Seat " + seat.Value, LobbyGender.Male);
                     server.Lobby.TrySetReady(seat, true);
                 }
-                server.TryStart(seats[0], seed);
+                server.TryStartPrepared(seats[0], seed);
                 PlayerId active = server.ActiveTurnPlayer.Value;
                 var cards = server.GetClientUpdate(active).View.Cards;
                 if (!new[] { "dwarf", "helm", "armor" }.All(key => cards.Any(card => card.CardId == key)))

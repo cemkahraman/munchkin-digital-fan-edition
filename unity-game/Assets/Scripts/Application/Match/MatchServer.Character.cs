@@ -39,6 +39,12 @@ namespace Munchkin.Application.Match
         {
             if (_characters == null)
                 return null;
+            if (IsOrcCursePending) return _pendingOrcCurse.Target;
+            if (OpenTreasureActor.HasValue) return OpenTreasureActor;
+            if (MapDecisionActor.HasValue) return MapDecisionActor;
+            if (EscapeDecisionActor.HasValue) return EscapeDecisionActor;
+            if (_deathLooting?.CurrentPicker != null) return _deathLooting.CurrentPicker;
+            if (_pendingHelper.HasValue) return _pendingHelper;
             foreach (CharacterState character in _characters.Values)
             {
                 if (!IsAwaitingRespawn(character.Id) &&
@@ -46,7 +52,10 @@ namespace Munchkin.Application.Match
                      _equipment.NeedsBigItemChoice(character) || _equipment.NeedsHandChoice(character)))
                     return character.Id;
             }
-            return null;
+            if (_turn?.UnpausedPhase == TurnPhase.CharacterPreparation)
+                return Lobby.Seats.Where(seat => !_preparationReady.Contains(seat.Id))
+                    .Select(seat => (PlayerId?)seat.Id).FirstOrDefault();
+            return _turn == null || _turn.UnpausedPhase == TurnPhase.MatchWon ? null : ActiveTurnPlayer;
         }
 
         /// <summary>Applies a curse whose source and target have already been resolved by the server.</summary>
@@ -96,7 +105,7 @@ namespace Munchkin.Application.Match
             {
                 if (_noFootwearCurse.Contains(requester) && equipCard.Definition.Slot == CardSlot.Footwear)
                     return false;
-                if (_tinyHandsCurse.Contains(requester) && equipCard.Definition.HandSlotDelta >= 2)
+                if (_tinyHandsCurse.Contains(requester) && equipCard.Definition.Slot == CardSlot.Hand2)
                     return false;
             }
             if (!TryCharacterContext(requester, out CharacterState state, out CharacterActionContext context))

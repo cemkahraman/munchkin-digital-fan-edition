@@ -29,7 +29,10 @@ namespace Munchkin.Foundation.Contracts
             PlayerId? helper = null, int helperTreasureShare = 0,
             PlayerId? pendingHelper = null, int pendingTreasureOffer = 0,
             int victoryPassedMask = 0, bool helpRequested = false,
-            IEnumerable<CombatHelpOffer> helpOffers = null)
+            IEnumerable<CombatHelpOffer> helpOffers = null,
+PlayerId? escapingPlayer = null, CardInstanceId escapeMonster = default,
+int escapeIndex = 0, int escapeCount = 0, string escapeMonsterTitle = "",
+IEnumerable<CombatEscapeRoll> escapeRolls = null, bool? escapeRollSucceeded = null)
         {
             EncounterId = encounterId;
             Owner = owner;
@@ -50,6 +53,10 @@ namespace Munchkin.Foundation.Contracts
             VictoryPassedMask = victoryPassedMask;
             HelpRequested = helpRequested;
             HelpOffers = Array.AsReadOnly((helpOffers ?? Array.Empty<CombatHelpOffer>()).ToArray());
+EscapingPlayer = escapingPlayer; EscapeMonster = escapeMonster;
+EscapeIndex = escapeIndex; EscapeCount = escapeCount; EscapeMonsterTitle = escapeMonsterTitle ?? string.Empty;
+EscapeRolls = Array.AsReadOnly((escapeRolls ?? Array.Empty<CombatEscapeRoll>()).ToArray());
+EscapeRollSucceeded = escapeRollSucceeded ?? (die + escapeModifier >= 5);
         }
 
         public int EncounterId { get; }
@@ -73,9 +80,28 @@ namespace Munchkin.Foundation.Contracts
         public bool HasPassedVictory(int seatIndex) => seatIndex >= 0 && seatIndex < 31 && (VictoryPassedMask & (1 << seatIndex)) != 0;
         public bool HelpRequested { get; }
         public IReadOnlyList<CombatHelpOffer> HelpOffers { get; }
+public PlayerId? EscapingPlayer { get; }
+public CardInstanceId EscapeMonster { get; }
+public int EscapeIndex { get; }
+public int EscapeCount { get; }
+public string EscapeMonsterTitle { get; }
+public IReadOnlyList<CombatEscapeRoll> EscapeRolls { get; }
+public bool EscapeRollSucceeded { get; }
     }
 
-    public sealed class PublicPileState
+    /// <summary>One resolved fighter/monster escape. Virtual copies have their own Source id.</summary>
+public sealed class CombatEscapeRoll
+{
+public CombatEscapeRoll(PlayerId player, CardInstanceId monster, string title, int die, int modifier, bool escaped)
+{ Player = player; Monster = monster; Title = title ?? string.Empty; Die = die; Modifier = modifier; Escaped = escaped; }
+public PlayerId Player { get; }
+public CardInstanceId Monster { get; }
+public string Title { get; }
+public int Die { get; }
+public int Modifier { get; }
+public bool Escaped { get; }
+}
+public sealed class PublicPileState
     {
         public PublicPileState(CardDeckType kind, int remaining, int discarded, VisibleCard? topDiscard, int shuffle)
         {

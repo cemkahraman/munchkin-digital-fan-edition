@@ -31,7 +31,7 @@ namespace Munchkin.Tests.EditMode.Match
             LobbySessionStateTests.Ready(server.Lobby, Host);
             Assert.That(server.Lobby.TryAddBot(Host, Guest, "Bot 1", LobbyGender.Female, 1), Is.True);
             Assert.That(server.Lobby.TryAddBot(Host, Other, "Bot 2", LobbyGender.Male, 2), Is.True);
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 

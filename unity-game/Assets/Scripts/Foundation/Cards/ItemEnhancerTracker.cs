@@ -41,6 +41,10 @@ namespace Munchkin.Foundation.Cards
             return false;
         }
 
+        /// <summary>Gets the permanent host item this enhancer is attached to.</summary>
+        public bool TryGetHost(CardInstanceId enhancerId, out CardInstanceId hostId) =>
+            _hosts.TryGetValue(enhancerId, out hostId);
+
         /// <summary>Returns the underlying sum of the enhancers still attached to this host.</summary>
         public int GetAttachedBonus(CardInstanceId hostId)
         {

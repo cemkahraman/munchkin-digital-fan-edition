@@ -77,6 +77,7 @@ namespace Munchkin.Bootstrap
                     Require(_root.TrySend(new MatchCommand(MatchCommandKind.StartMatch,
                         seed: ulong.Parse(Argument(args, "--mpc-seed")))), "Seeded normal start command");
                 await Until(() => _root.State.TurnNumber == 1, "Match entered from lobby");
+                await CompleteInitialPreparation(root);
                 CheckPrivateState(_root.State);
                 bool owner = _root.State.ActivePlayer == _root.State.View.Viewer;
                 int originalActor = _root.State.ActivePlayer.Value.Value;

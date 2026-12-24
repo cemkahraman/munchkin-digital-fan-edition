@@ -48,7 +48,7 @@ namespace Munchkin.Tests.EditMode.Match
             PlayerId active = server.ActiveTurnPlayer.Value;
             server.TryKickOpenTheDoor(active);
             server.TryBeginCombatVictory(1);
-            fixture.Clock.CurrentTicks = 8000;
+            fixture.Clock.CurrentTicks = 20000;
             server.QueuePostCombatReaction(active, fixture.Hand(active).First().Id, 0);
             PlayerId host = fixture.Seats[0];
             if (host != active)
@@ -139,7 +139,7 @@ namespace Munchkin.Tests.EditMode.Match
                 Server.Lobby.TrySetProfile(seat, "Seat " + seat.Value, LobbyGender.Female);
                 Server.Lobby.TrySetReady(seat, true);
             }
-            Assert.That(Server.TryStart(Seats[0], 918273645), Is.True);
+            Assert.That(Server.TryStartPrepared(Seats[0], 918273645), Is.True);
         }
 
         public LoadedCardCatalog LoadAndValidate(IReadOnlyCollection<string> expansions, bool verifyManifestHashes)

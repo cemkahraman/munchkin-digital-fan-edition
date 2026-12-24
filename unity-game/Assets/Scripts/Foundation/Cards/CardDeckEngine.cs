@@ -229,7 +229,8 @@ namespace Munchkin.Foundation.Cards
                 return false;
             if (!CanMove(card, newZone, newOwnerId) || !AllowsMove(id, newZone, newOwnerId, reason))
                 return false;
-            if (card.Zone == CardZone.InBackpack && newZone == CardZone.InHand && card.OwnerId == newOwnerId)
+            if (card.Zone is (CardZone.InBackpack or CardZone.Equipped) && newZone == CardZone.InHand &&
+                card.OwnerId == newOwnerId && reason == CardZoneChangeReason.SelfZoneMove)
                 return false;
 
             Move(card, newZone, newOwnerId, reason);
@@ -252,7 +253,8 @@ namespace Munchkin.Foundation.Cards
                 if (!ids.Add(move.Id) || !TryGetCard(move.Id, out CardInstance card) ||
                     card.Zone == CardZone.InDeck || move.Zone == CardZone.InDeck ||
                     !CanMove(card, move.Zone, move.OwnerId) || !AllowsMove(move.Id, move.Zone, move.OwnerId, move.Reason) ||
-                    (card.Zone == CardZone.InBackpack && move.Zone == CardZone.InHand && card.OwnerId == move.OwnerId))
+                    (card.Zone is (CardZone.InBackpack or CardZone.Equipped) && move.Zone == CardZone.InHand &&
+                     card.OwnerId == move.OwnerId && move.Reason == CardZoneChangeReason.SelfZoneMove))
                     return false;
 
                 cards[index] = card;
@@ -271,21 +273,9 @@ namespace Munchkin.Foundation.Cards
             return true;
         }
 
-        /// <summary>Returns a passive item to its owner's hand when all pickup rules permit it.</summary>
-        public bool TryPickupBackpack(CardInstanceId id, PlayerId activePlayer, TurnPhase phase, bool isAlive, bool isInCombat, bool isDwarf)
-        {
-            if (!isAlive || isInCombat || (phase != TurnPhase.StartOfTurnPrep && phase != TurnPhase.PostActionAndTradeGate))
-                return false;
-            if (!TryGetCard(id, out CardInstance card) || card.Zone != CardZone.InBackpack || card.OwnerId != activePlayer)
-                return false;
-            if (!AllowsMove(id, CardZone.InHand, activePlayer, CardZoneChangeReason.SelfZoneMove))
-                return false;
-            if (Cards.Count(item => item.Zone == CardZone.InHand && item.OwnerId == activePlayer) >= (isDwarf ? 6 : 5))
-                return false;
-
-            Move(card, CardZone.InHand, activePlayer, CardZoneChangeReason.SelfZoneMove);
-            return true;
-        }
+        /// <summary>Voluntary table-to-hand pickup is forbidden; public table cards remain public.</summary>
+        public bool TryPickupBackpack(CardInstanceId id, PlayerId activePlayer, TurnPhase phase, bool isAlive, bool isInCombat, bool isDwarf) =>
+            false;
 
         /// <summary>Converts a combatant into permanent equipment while preserving its physical identity.</summary>
         public bool TryTransformCombatCard(CardInstanceId id, CardDefinition equipment, PlayerId ownerId)

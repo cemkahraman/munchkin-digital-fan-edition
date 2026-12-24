@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using Munchkin.Application.Match;
 using Munchkin.Foundation.Contracts;
@@ -121,9 +122,10 @@ namespace Munchkin.Bootstrap
             if (front) _front.ShowHome();
         }
 
-        private bool StartLocal(string name, int gender, int[] avatars, bool includeDeliBalta = false, BotDifficulty botDifficulty = BotDifficulty.Medium)
+        private bool StartLocal(string name, int gender, int[] avatars, bool includeDeliBalta, BotDifficulty botDifficulty, int[] seatGenders)
         {
-            if (IsBusy || avatars.Length < 3 || avatars.Length > 6) return false;
+            if (IsBusy || avatars == null || avatars.Length < 3 || avatars.Length > 6 ||
+                seatGenders == null || seatGenders.Length != avatars.Length || seatGenders.Any(g => g < 1 || g > 2)) return false;
             var server = new MatchServer(LocalPlayer, _catalog, new ServerClock(), new MonotonicClock(), _events)
             {
                 LocalBotDifficulty = botDifficulty
@@ -136,7 +138,7 @@ namespace Munchkin.Bootstrap
             valid = valid && server.Lobby.TrySetReady(LocalPlayer, true);
             for (int i = 1; valid && i < avatars.Length; i++)
                 valid = server.Lobby.TryAddBot(LocalPlayer, new PlayerId(i + 1), _strings.Get("avatar_" + avatars[i]) + " " + i,
-                    i % 2 == 0 ? LobbyGender.Male : LobbyGender.Female, avatars[i]);
+                    (LobbyGender)seatGenders[i], avatars[i]);
             ulong seed = Debug.isDebugBuild && LocalSeedOverride.HasValue ? LocalSeedOverride.Value : (ulong)DateTime.UtcNow.Ticks;
             if (!valid || !server.TryStart(LocalPlayer, seed))
             {

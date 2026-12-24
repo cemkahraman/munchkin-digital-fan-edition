@@ -27,7 +27,8 @@ namespace Munchkin.Foundation.Contracts
         Charity,
         TurnEndAutosave,
         TurnPaused,
-        MatchWon
+        MatchWon,
+        CharacterPreparation
     }
 
     /// <summary>Explains why a card moved or changed owners.</summary>

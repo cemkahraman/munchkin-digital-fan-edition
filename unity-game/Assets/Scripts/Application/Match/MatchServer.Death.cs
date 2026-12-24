@@ -114,6 +114,9 @@ namespace Munchkin.Application.Match
         private void OnTurnPhaseChanged(in TurnPhaseChangedEvent change)
         {
             _respawn.TryRespawn(change.ActivePlayer, change.Phase, change.TurnNumber);
+            OnTradePhaseChanged(change.Phase);
+            if (change.Phase == TurnPhase.StartOfTurnPrep)
+                ProcessTradeDeliveries(change.ActivePlayer);
             if (change.Phase == TurnPhase.CombatSubflow && change.PreviousPhase != TurnPhase.TurnPaused)
             {
                 _combatClockStart = TimerTicks;

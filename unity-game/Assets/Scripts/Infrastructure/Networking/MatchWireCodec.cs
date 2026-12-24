@@ -138,7 +138,7 @@ namespace Munchkin.Infrastructure.Networking
             var seats = state.Seats.Select(seat => seat.Id).ToArray();
             if (seats.Length < 1 || seats.Length > 6 || seats.Distinct().Count() != seats.Length)
                 throw new ArgumentException("Invalid client seat list.");
-            writer.Write((byte)4);
+            writer.Write((byte)7);
             writer.Write(state.View.Viewer.Value);
             writer.Write((byte)seats.Length);
             foreach (ClientSeatState seat in state.Seats)
@@ -154,6 +154,8 @@ namespace Munchkin.Infrastructure.Networking
                 writer.Write((byte)seat.Control);
                 writer.Write((byte)seat.Avatar);
                 writer.Write((ushort)seat.ActiveCurses);
+                writer.Write(seat.HalflingSaleAvailable);
+                writer.Write(seat.HasTakeoverVote);
                 writer.Write(state.View.HandCounts.TryGetValue(seat.Id, out int count) ? count : 0);
                 writer.Write((ushort)(state.View.HandDoorCounts.TryGetValue(seat.Id, out int dCount) ? dCount : 0));
                 writer.Write((ushort)(state.View.HandTreasureCounts.TryGetValue(seat.Id, out int tCount) ? tCount : 0));
@@ -175,6 +177,8 @@ namespace Munchkin.Infrastructure.Networking
                 WriteCardId(writer, state.PendingTrade.OfferedCard.Value);
                 WriteCardId(writer, state.PendingTrade.RequestedCard.Value);
             }
+            WriteLiveTrade(writer, state, seats);
+            WriteRuleChoices(writer, state, seats);
             writer.Flush();
             if (stream.Length > PacketGuardAndRateLimiter.MaxPacketBytes)
                 throw new ArgumentException("Client resync exceeds the packet limit.");
@@ -190,7 +194,7 @@ namespace Munchkin.Infrastructure.Networking
             {
                 using var stream = new MemoryStream(bytes, false);
                 using var reader = new BinaryReader(stream, Utf8);
-                if (reader.ReadByte() != 4)
+                if (reader.ReadByte() != 7)
                     return false;
                 var viewer = new PlayerId(reader.ReadInt32());
                 int count = reader.ReadByte();
@@ -214,6 +218,8 @@ namespace Munchkin.Infrastructure.Networking
                     int control = reader.ReadByte();
                     int avatar = reader.ReadByte();
                     var activeCurses = (ActiveCurseFlags)reader.ReadUInt16();
+                    bool halflingSaleAvailable = reader.ReadBoolean();
+                    bool hasTakeoverVote = reader.ReadBoolean();
                     int handCount = reader.ReadInt32();
                     int doorCount = reader.ReadUInt16();
                     int treasureCount = reader.ReadUInt16();
@@ -221,7 +227,7 @@ namespace Munchkin.Infrastructure.Networking
                         doorCount > handCount || treasureCount > handCount || doorCount + treasureCount > handCount ||
                         handCounts.ContainsKey(ids[i]))
                         return false;
-                    seats[i] = new ClientSeatState(ids[i], name, bot, gender, ready, level, bonus, dead, control, avatar, activeCurses);
+                    seats[i] = new ClientSeatState(ids[i], name, bot, gender, ready, level, bonus, dead, control, avatar, activeCurses, halflingSaleAvailable, hasTakeoverVote);
                     handCounts.Add(ids[i], handCount);
                     doorCounts.Add(ids[i], doorCount);
                     treasureCounts.Add(ids[i], treasureCount);
@@ -233,7 +239,7 @@ namespace Munchkin.Infrastructure.Networking
                 int turn = reader.ReadInt32();
                 int reaction = reader.ReadInt32();
                 int escape = reader.ReadInt32();
-                if (!Enum.IsDefined(typeof(TurnPhase), phase) || turn < 0 || reaction < 0 || reaction > 8000 || escape < 0 || escape > 10000)
+                if (!Enum.IsDefined(typeof(TurnPhase), phase) || turn < 0 || reaction < 0 || reaction > 20000 || escape < 0 || escape > 10000)
                     return false;
                 int excess = reader.ReadUInt16();
                 if (excess > handCounts[viewer] || (excess > 0 && (phase != TurnPhase.Charity || active != viewer)))
@@ -253,11 +259,13 @@ namespace Munchkin.Infrastructure.Networking
                         return false;
                     pendingTrade = new PendingTradeOffer(tFrom.Value, tTo.Value, tOffered, tRequested);
                 }
+                ReadLiveTrade(reader, ids, viewer, out var tradeSession, out var tradeDeliveries);
+                ReadRuleChoices(reader, ids, out var pendingTreasureDraw, out var pendingOrcCurse);
                 if (stream.Position != stream.Length || cards.Any(card => card.Zone == CardZone.InDeck ||
                     (card.Zone == CardZone.InHand && card.OwnerId != viewer)) || peek.Count > 3)
                     return false;
                 state = new ClientMatchState(new ClientViewState(viewer, cards, handCounts, peek, doorCounts, treasureCounts), seats, phase, active,
-                    turn, reaction, escape, excess, combat, piles, notice, movements, pendingTrade);
+                    turn, reaction, escape, excess, combat, piles, notice, movements, pendingTrade, tradeSession, tradeDeliveries, pendingTreasureDraw, pendingOrcCurse);
                 return true;
             }
             catch (InvalidDataException) { return false; }
@@ -278,13 +286,14 @@ namespace Munchkin.Infrastructure.Networking
                 writer.Write((byte)card.Zone);
                 writer.Write((byte)card.DeckType);
                 writer.Write((byte)((card.Cursed ? 1 : 0) | (card.Cheated ? 2 : 0) | (card.HirelingCarried ? 4 : 0)));
+                WriteCardId(writer, card.AttachedToCardId.HasValue ? card.AttachedToCardId.Value.Value : 0);
             }
         }
 
         private static IReadOnlyList<VisibleCard> ReadCards(BinaryReader reader, IReadOnlyList<PlayerId> seats)
         {
             int count = reader.ReadUInt16();
-            if (count > (reader.BaseStream.Length - reader.BaseStream.Position) / 7)
+            if (count > (reader.BaseStream.Length - reader.BaseStream.Position) / 9)
                 throw new InvalidDataException("Invalid visible card count.");
             var cards = new VisibleCard[count];
             var seen = new HashSet<int>();
@@ -296,11 +305,13 @@ namespace Munchkin.Infrastructure.Networking
                 var zone = (CardZone)reader.ReadByte();
                 var deck = (CardDeckType)reader.ReadByte();
                 byte flags = reader.ReadByte();
+                int attachedTo = reader.ReadUInt16();
                 if (id == 0 || flags > 7 || !seen.Add(id) || !Enum.IsDefined(typeof(CardZone), zone) ||
                     !Enum.IsDefined(typeof(CardDeckType), deck))
                     throw new InvalidDataException("Invalid visible card.");
                 cards[i] = new VisibleCard(new CardInstanceId(id), definition, owner, zone, deck,
-                    (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0);
+                    (flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0,
+                    attachedTo == 0 ? (CardInstanceId?)null : new CardInstanceId(attachedTo));
             }
             return Array.AsReadOnly(cards);
         }

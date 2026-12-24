@@ -46,6 +46,22 @@ namespace Munchkin.Core.Character
             return false;
         }
 
+        /// <summary>Gets the physical item carried by a specific Hireling card instance.</summary>
+        public bool TryGetCarriedItemByHireling(CardInstanceId hirelingId, out CardInstanceId itemId)
+        {
+            foreach (Hireling hireling in _active.Values)
+            {
+                if (hireling.CardId == hirelingId && hireling.ItemId.HasValue)
+                {
+                    itemId = hireling.ItemId.Value;
+                    return true;
+                }
+            }
+
+            itemId = default;
+            return false;
+        }
+
         /// <summary>Checks whether an item is carried and therefore exempt from equipment slots.</summary>
         public bool IsCarried(CardInstanceId item) =>
             _deck.TryGetCard(item, out CardInstance card) &&

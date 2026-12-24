@@ -6,7 +6,7 @@ namespace Munchkin.Infrastructure.Networking
 {
     public sealed class ConnectionApprovalHandler
     {
-        public const ushort ProtocolVersion = 4;
+        public const ushort ProtocolVersion = 8;
         public const int PayloadBytes = 50;
         private readonly byte[] _catalogHash;
         private readonly SeatRegistry _seats;

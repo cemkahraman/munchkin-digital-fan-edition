@@ -32,6 +32,8 @@ namespace Munchkin.Application.Match
         /// <summary>Starts the active player's Door action.</summary>
         public bool TryKickOpenTheDoor(PlayerId requester)
         {
+            if (_turn?.Phase == TurnPhase.StartOfTurnPrep && _turn.ActivePlayer == requester && CanControlSeat(requester))
+                ProcessTradeDeliveries(requester);
             if (_turn == null || !CanControlSeat(requester) || IsAwaitingRespawn(requester) ||
                 !_turn.TryKickOpenTheDoor(requester, out CardInstance revealed))
                 return false;
@@ -131,7 +133,7 @@ namespace Munchkin.Application.Match
         {
             if (_turn == null || !CanControlSeat(requester) || IsAwaitingRespawn(requester) ||
                 _turn.ActivePlayer != requester ||
-                _turn.Phase is not (TurnPhase.StartOfTurnPrep or TurnPhase.LookForTroubleOrLootTheRoom) ||
+                _turn.Phase != TurnPhase.StartOfTurnPrep ||
                 !_characters.TryGetValue(requester, out CharacterState ch) || !ch.IsCleric)
                 return RecordAcceptedAction(requester, false);
 
@@ -214,6 +216,7 @@ namespace Munchkin.Application.Match
         public bool TryAdvanceTurn()
         {
             if (_advancingTurn || _turn?.Phase != TurnPhase.TurnEndAutosave || IsReconnectPaused ||
+                IsTreasureDrawPending || IsOrcCursePending ||
                 (_escapeActive && EscapeRemainingMilliseconds != 0) || _reactions != null)
                 return false;
             _advancingTurn = true;
@@ -263,7 +266,15 @@ namespace Munchkin.Application.Match
                 helper.SetResolvedLevel(LevelResolver.Resolve(helper.Level, helperLevels, helperSource));
             VictoryResult result = _winEvaluator.Evaluate(_characters.Values.Select(ToVictorySeat).ToArray(), helperSource);
             if (!_turn.TryDeclareVictory(result))
-                _turn.TryFinishCombat();
+            {
+                if (IsTreasureDrawPending) _finishAfterOpenTreasure = true;
+                else _turn.TryFinishCombat();
+            }
+            else
+            {
+                _finishAfterOpenTreasure = false;
+                AdvanceOpenTreasureDraws(forceNormal: true);
+            }
             return result;
         }
 

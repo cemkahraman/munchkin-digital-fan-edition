@@ -69,14 +69,14 @@ namespace Munchkin.Tests.EditMode.Core
             Assert.That(fixture.Card("cow").Zone, Is.EqualTo(CardZone.Equipped));
         }
 
-        [TestCase(4, false, TurnPhase.StartOfTurnPrep, true, true, true)]
+        [TestCase(4, false, TurnPhase.StartOfTurnPrep, true, true, false)]
         [TestCase(5, false, TurnPhase.StartOfTurnPrep, true, true, false)]
-        [TestCase(5, true, TurnPhase.StartOfTurnPrep, true, true, true)]
+        [TestCase(5, true, TurnPhase.StartOfTurnPrep, true, true, false)]
         [TestCase(4, false, TurnPhase.CombatSubflow, true, true, false)]
         [TestCase(4, false, TurnPhase.StartOfTurnPrep, false, true, false)]
         [TestCase(4, false, TurnPhase.Charity, true, true, false)]
         [TestCase(4, false, TurnPhase.StartOfTurnPrep, true, false, false)]
-        public void BackpackPickupChecksHandLimitAndActivePhase(int fill, bool dwarf, TurnPhase phase,
+        public void BackpackPickupAlwaysRejectsVoluntaryReturnToHand(int fill, bool dwarf, TurnPhase phase,
             bool ownTurn, bool alive, bool expected)
         {
             var items = Enumerable.Range(1, fill).Select(i => Item("filler" + i, CardSlot.None))

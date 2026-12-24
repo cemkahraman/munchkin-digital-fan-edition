@@ -38,7 +38,7 @@ namespace Munchkin.Tests.EditMode.Match
                 server.Lobby.TryJoin(Other);
                 LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
             }
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -72,7 +72,7 @@ namespace Munchkin.Tests.EditMode.Match
                 value: combat.EncounterId + 1)), Is.False);
             Assert.That(server.TryApplyCommand(actor, command), Is.True);
             Assert.That(server.TryApplyCommand(actor, command), Is.False);
-            Refresh(server, clock, 7999);
+            Refresh(server, clock, 19999);
             Assert.That(server.GetPlayerLevel(actor), Is.EqualTo(1));
             Refresh(server, clock, 151);
             Assert.That(server.GetPlayerLevel(actor), Is.EqualTo(2));

@@ -26,6 +26,8 @@ namespace Munchkin.Bootstrap
                 while (root.Q("local-seats").childCount != 3) Submit(root, "remove_seat");
                 await CapturePlayerFrame(Path.Combine(directory, "setup"));
                 Submit(root, "start_local");
+                await Until(() => _root.State?.TurnNumber > 0, "Local preparation");
+                await CompleteInitialPreparation(root);
                 await Until(() => _root.State?.Combat != null, "Local bot entered combat");
                 CombatState battle = _root.State.Combat;
                 Require(battle.Owner != _root.State.View.Viewer && battle.Stage != CombatStage.Unsupported, "Bot supported fight");
@@ -125,7 +127,7 @@ namespace Munchkin.Bootstrap
                     Require(seat.worldBound.width >= reference.width - 1.1f && seat.worldBound.height >= reference.height - 1.1f,
                         "Viewer panel at least as large as opponents");
                 else
-                    Require(Math.Abs(seat.worldBound.width - reference.width) <= 1.1f && Math.Abs(seat.worldBound.height - reference.height) <= 1.1f,
+                    Require(seat == own || (Math.Abs(seat.worldBound.width - reference.width) <= 1.1f && Math.Abs(seat.worldBound.height - reference.height) <= 1.1f),
                         "Equivalent public inventory area " + seat.name + "=" + seat.worldBound + " reference=" + reference);
                 Require(!seats.Any(other => other != seat && other.worldBound.Overlaps(seat.worldBound)), "No seat overlaps");
                 Require(seat.Q("rack-" + seat.name.Substring(5)).Query(className: "table-card").ToList().Count == 9,
@@ -140,7 +142,7 @@ namespace Munchkin.Bootstrap
             {
                 PlayerId seat = fixture.Seats[(viewerIndex + offset) % fixture.Seats.Count].Id;
                 double angle = 2 * Math.PI * offset / fixture.Seats.Count;
-                float expectedX = offset == 0 ? 0.115f : (float)(0.5 - 0.38 * Math.Sin(angle));
+                float expectedX = offset == 0 ? 0.1375f : (float)(0.5 - 0.38 * Math.Sin(angle));
                 float expectedY = offset == 0 ? 1.04f : (float)(0.44 + 33f / 100f * Math.Cos(angle));
                 Vector2 center = root.Q("seat-" + seat.Value).worldBound.center;
                 Require(Math.Abs(center.x - (board.x + board.width * expectedX)) <= 1.1 &&

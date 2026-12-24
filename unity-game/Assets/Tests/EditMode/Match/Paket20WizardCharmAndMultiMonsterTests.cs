@@ -36,7 +36,7 @@ namespace Munchkin.Tests.EditMode.Match
             server.Lobby.TryJoin(Guest);
             server.Lobby.TryJoin(Other);
             LobbySessionStateTests.Ready(server.Lobby, Guest, Other);
-            Assert.That(server.TryStart(Host, seed), Is.True);
+            Assert.That(server.TryStartPrepared(Host, seed), Is.True);
             return server;
         }
 
@@ -145,7 +145,7 @@ namespace Munchkin.Tests.EditMode.Match
         }
 
         [Test]
-        public void WizardCharm_FailsInAnotherPlayersCombat_EvenWhenWizardIsHelper()
+        public void WizardCharm_SupportingWizardUsesItsOwnHandAndSharesTheTreasure()
         {
             var clock = new Clock();
             using var server = StartWithDeliBalta(103, clock);
@@ -160,10 +160,13 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(server.TryOfferCombatHelp(actor, helper, 1), Is.True);
             Assert.That(server.TryRespondCombatHelp(helper, true), Is.True);
 
+            int ownerHand = deck.Cards.Count(c => c.OwnerId == actor && c.Zone == CardZone.InHand);
+            int treasures = server.CreateClientState(actor).Combat.Treasures;
             Assert.That(server.TryApplyCommand(helper, new MatchCommand(MatchCommandKind.UseClassAbility, monster.Id,
-                value: (int)ClassAbilityKind.WizardCharm)), Is.False);
-            Assert.That(monster.Zone, Is.EqualTo(CardZone.InCombat));
-            Assert.That(deck.Cards.Count(c => c.OwnerId == helper && c.Zone == CardZone.InHand), Is.EqualTo(4));
+                value: (int)ClassAbilityKind.WizardCharm)), Is.True);
+            Assert.That(monster.Zone, Is.EqualTo(CardZone.InDiscard));
+            Assert.That(deck.Cards.Count(c => c.OwnerId == helper && c.Zone == CardZone.InHand), Is.EqualTo(1));
+            Assert.That(deck.Cards.Count(c => c.OwnerId == actor && c.Zone == CardZone.InHand), Is.EqualTo(ownerHand + treasures - 1));
         }
 
         [Test]
@@ -272,6 +275,8 @@ namespace Munchkin.Tests.EditMode.Match
             SetHandCount(deck, actor, 4);
 
             StartCombatWith(server, deck, d => d.Category == CardCategory.Monster && (d.MonsterData?.MonsterLevel ?? 0) == 2);
+            var encounter = server.CreateClientState(actor).Combat;
+            Assert.That(server.TryChooseCombatEscape(actor, encounter.EncounterId), Is.True);
             CardInstance[] hand = deck.Cards.Where(c => c.OwnerId == actor && c.Zone == CardZone.InHand).ToArray();
             int baseEscape = server.CreateClientState(actor).Combat.EscapeModifier;
 

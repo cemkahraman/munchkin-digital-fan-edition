@@ -7,7 +7,8 @@ namespace Munchkin.Core.Turn
     {
         internal static bool Allows(TurnPhase current, TurnPhase next) => current switch
         {
-            TurnPhase.MatchInit => next == TurnPhase.StartOfTurnPrep,
+            TurnPhase.MatchInit => next is TurnPhase.CharacterPreparation or TurnPhase.StartOfTurnPrep,
+            TurnPhase.CharacterPreparation => next == TurnPhase.StartOfTurnPrep,
             TurnPhase.StartOfTurnPrep => next == TurnPhase.KickOpenTheDoor,
             TurnPhase.KickOpenTheDoor => next is TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.CombatSubflow or TurnPhase.MatchWon,
             TurnPhase.LookForTroubleOrLootTheRoom => next is TurnPhase.CombatSubflow or TurnPhase.PostActionAndTradeGate,

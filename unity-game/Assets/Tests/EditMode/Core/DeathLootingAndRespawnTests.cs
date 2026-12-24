@@ -77,7 +77,7 @@ namespace Munchkin.Tests.EditMode.Core
                 server.Lobby.TrySetReady(seat, true);
             }
 
-            Assert.That(server.TryStart(Seats[0], 37), Is.True);
+            Assert.That(server.TryStartPrepared(Seats[0], 37), Is.True);
             PlayerId active = server.ActiveTurnPlayer.Value;
             PlayerId other = Seats.First(player => player != active);
             Assert.That(server.TryKickOpenTheDoor(active), Is.True);

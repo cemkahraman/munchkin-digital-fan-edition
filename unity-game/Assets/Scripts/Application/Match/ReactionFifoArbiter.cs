@@ -42,8 +42,9 @@ namespace Munchkin.Application.Match
 
         public bool FinishLockedCard() => !IsPaused && _window.FinishLockedCard();
 
-        public void Pause()
+        public void Pause(bool cancelPendingContention = false)
         {
+            if (cancelPendingContention) _window.CancelPendingContention();
             if (IsPaused)
                 return;
             _pausedRemaining = RemainingMilliseconds;

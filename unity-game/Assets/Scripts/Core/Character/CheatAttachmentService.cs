@@ -26,6 +26,10 @@ namespace Munchkin.Core.Character
         /// <summary>Checks whether this item bypasses normal equipment slots and restrictions.</summary>
         public bool IsCheated(CardInstanceId item) => _byItem.ContainsKey(item);
 
+        /// <summary>Gets the equipment item this Cheat! card is attached to.</summary>
+        public bool TryGetTargetItem(CardInstanceId cheatId, out CardInstanceId itemId) =>
+            _itemsByCheat.TryGetValue(cheatId, out itemId);
+
         public SavedLink[] CaptureLinks()
         {
             var links = new List<SavedLink>();

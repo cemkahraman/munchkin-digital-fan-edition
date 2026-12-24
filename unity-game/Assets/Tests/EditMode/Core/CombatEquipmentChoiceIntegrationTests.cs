@@ -25,7 +25,7 @@ namespace Munchkin.Tests.EditMode.Core
                     Assert.That(server.Lobby.TrySetProfile(seat, $"Seat {seat.Value}", LobbyGender.Male), Is.True);
                     Assert.That(server.Lobby.TrySetReady(seat, true), Is.True);
                 }
-                Assert.That(server.TryStart(seats[0], seed), Is.True);
+                Assert.That(server.TryStartPrepared(seats[0], seed), Is.True);
                 PlayerId active = server.ActiveTurnPlayer.Value;
                 var cards = server.GetClientUpdate(active).View.Cards;
                 if (!cards.Any(card => card.CardId == "dwarf") ||
@@ -50,12 +50,12 @@ namespace Munchkin.Tests.EditMode.Core
                 if (cursedBigItem)
                 {
                     Assert.That(server.IsCombatChoicePending, Is.False);
-                    Assert.That(server.GetMandatoryChoiceActor(), Is.Null);
+                    Assert.That(server.GetMandatoryChoiceActor(), Is.EqualTo(active));
                     Assert.That(server.HasCursedThingy(helm), Is.True);
                     Assert.That(server.GetPublicTable().Cards.Single(card => card.Id == armor).Zone, Is.EqualTo(CardZone.InBackpack));
                     clock.CurrentTicks = 900;
                     Assert.That(server.CombatElapsedMilliseconds, Is.EqualTo(900));
-                    Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(7100));
+                    Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(19100));
                     return;
                 }
                 Assert.That(server.IsCombatChoicePending, Is.True);
@@ -73,16 +73,16 @@ namespace Munchkin.Tests.EditMode.Core
                 }
                 clock.CurrentTicks = 900;
                 Assert.That(server.CombatElapsedMilliseconds, Is.EqualTo(300));
-                Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(7700));
+                Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(19700));
                 server.ResolveCombatVictory(1);
                 Assert.That(server.CurrentTurnPhase, Is.EqualTo(TurnPhase.CombatSubflow));
                 Assert.That(server.TryResolveBigItemChoice(active, helm), Is.True);
                 Assert.That(server.IsCombatChoicePending, Is.False);
-                Assert.That(server.GetMandatoryChoiceActor(), Is.Null);
+                Assert.That(server.GetMandatoryChoiceActor(), Is.EqualTo(active));
                 Assert.That(server.GetPublicTable().Cards.Single(card => card.Id == armor).Zone, Is.EqualTo(CardZone.InBackpack));
                 clock.CurrentTicks = 925;
                 Assert.That(server.CombatElapsedMilliseconds, Is.EqualTo(325));
-                Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(7675));
+                Assert.That(server.ReactionRemainingMilliseconds, Is.EqualTo(19675));
                 return;
             }
             Assert.Fail("The deterministic fixture did not produce the equipment and race setup.");

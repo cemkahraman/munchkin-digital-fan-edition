@@ -34,6 +34,9 @@ namespace Munchkin.Core.Character
             _ => 0
         };
 
+        internal static bool CanStandAloneOverlay(CardDefinition card) =>
+            card.CardId == "db_knight_light" && card.OverlaySlot == CardOverlaySlot.OverHead;
+
         private static bool FitsSingleSlot(IEnumerable<CardDefinition> active, CardSlot slot) =>
             active.Count(card => card.Slot == slot && card.OverlaySlot == CardOverlaySlot.None) <= 1;
 
@@ -41,7 +44,8 @@ namespace Munchkin.Core.Character
         {
             int count = active.Count(card => card.OverlaySlot == overlay);
             return count == 0 || (count == 1 &&
-                active.Any(card => card.Slot == slot && card.OverlaySlot == CardOverlaySlot.None));
+                (active.Any(card => card.OverlaySlot == overlay && CanStandAloneOverlay(card)) ||
+                 active.Any(card => card.Slot == slot && card.OverlaySlot == CardOverlaySlot.None)));
         }
     }
 }

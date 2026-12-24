@@ -25,9 +25,9 @@ namespace Munchkin.Core.Character
 
         /// <summary>Checks all non-combat active-turn phases where voluntary actions are allowed.</summary>
         public bool AllowsVoluntaryAction(PlayerId actor) =>
-            IsAlive && !InCombat && ActivePlayer == actor &&
-            Phase is TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor
-                or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate;
+            IsAlive && !InCombat && (Phase == TurnPhase.CharacterPreparation ||
+                (ActivePlayer == actor && Phase is TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor
+                    or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate));
 
         /// <summary>Checks whether voluntary identity card play (Race/Class/Half-Breed/Super Munchkin) is allowed, including during Charity.</summary>
         public bool AllowsIdentityPlay(PlayerId actor) =>
@@ -110,6 +110,14 @@ namespace Munchkin.Core.Character
 
         /// <summary>Clears the penalty applied to the resolved combat.</summary>
         public void CleanupCombat() => ActiveCombatPenalty = 0;
+
+        public bool TryClearGenderPenalty()
+        {
+            bool changed = PendingCombatPenalty != 0 || ActiveCombatPenalty != 0;
+            PendingCombatPenalty = 0;
+            ActiveCombatPenalty = 0;
+            return changed;
+        }
 
         public void RestorePenalty(int pending)
         {

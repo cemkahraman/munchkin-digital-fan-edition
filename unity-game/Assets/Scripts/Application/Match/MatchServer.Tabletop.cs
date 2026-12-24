@@ -13,6 +13,7 @@ namespace Munchkin.Application.Match
 
         private void OnCardMovement(in CardOwnershipOrZoneChangedEvent change)
         {
+            OnTradeCardMovement(change);
             _cardMovements.Enqueue((++_movementSequence, TimerTicks, change));
             if (_cardMovements.Count > 64) _cardMovements.Dequeue();
         }

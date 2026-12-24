@@ -12,6 +12,7 @@ namespace Munchkin.Application.Match
 {
     public sealed partial class MatchServer
     {
+        private const string LiveTradeSnapshotKey = "live_trade";
         private Guid _matchId;
         private ulong _matchSeed;
         private string _catalogHash;
@@ -61,7 +62,7 @@ namespace Munchkin.Application.Match
                 throw new InvalidOperationException("Persistence has already been configured or disposed.");
             var owners = (participants ?? _participants).ToArray();
             if (owners.Any(owner => owner == null || string.IsNullOrEmpty(owner.Key) ||
-                owner.Key == CharacterDeathLootingAdapter.SnapshotKey) ||
+                (owner.Key == CharacterDeathLootingAdapter.SnapshotKey || owner.Key == LiveTradeSnapshotKey)) ||
                 owners.Select(owner => owner.Key).Distinct(StringComparer.Ordinal).Count() != owners.Length)
                 throw new ArgumentException("Snapshot participants need unique keys.", nameof(participants));
             _saveCodec = codec ?? throw new ArgumentNullException(nameof(codec));
@@ -73,6 +74,7 @@ namespace Munchkin.Application.Match
         public MatchSnapshot CaptureCompletedTurn()
         {
             if (_turn?.Phase != TurnPhase.TurnEndAutosave || IsReconnectPaused || _reactions != null ||
+                IsTreasureDrawPending || IsOrcCursePending || IsMapDecisionPending ||
                 (_escapeActive && EscapeRemainingMilliseconds != 0) ||
                 _deck.Cards.Any(card => card.Zone is CardZone.InCombat or CardZone.Resolving or CardZone.RevealedOnTable))
                 throw new InvalidOperationException("Only a settled completed turn can be saved.");
@@ -92,7 +94,8 @@ namespace Munchkin.Application.Match
                 Lobby.EnabledExpansions, Lobby.AllowHelperBailoutEscape, seats, _deck.CaptureCards(),
                 _deck.CaptureDecks(), links, _reactionRandom.State, _deathLooting.PriorityRngState,
                 _participants.Select(owner => new SavedSection(owner.Key, owner.Capture()))
-                    .Append(new SavedSection(_specialItems.Key, _specialItems.Capture())));
+                    .Append(new SavedSection(_specialItems.Key, _specialItems.Capture()))
+                    .Append(new SavedSection(LiveTradeSnapshotKey, CaptureLiveTrades())));
         }
 
         /// <summary>Captures on the caller thread and serializes persistence work on the thread pool.</summary>
@@ -198,9 +201,9 @@ namespace Munchkin.Application.Match
                 throw new ArgumentException("The recovery host must own a saved human seat.");
             var owners = (participants ?? Array.Empty<IMatchSnapshotParticipant>()).ToDictionary(owner => owner.Key,
                 StringComparer.Ordinal);
-            if (owners.ContainsKey(CharacterDeathLootingAdapter.SnapshotKey))
+            if (owners.ContainsKey(CharacterDeathLootingAdapter.SnapshotKey) || owners.ContainsKey(LiveTradeSnapshotKey))
                 throw new ArgumentException("Special item state is owned by the match.");
-            var externalSections = snapshot.Sections.Where(section => section.Key != CharacterDeathLootingAdapter.SnapshotKey).ToArray();
+            var externalSections = snapshot.Sections.Where(section => section.Key != CharacterDeathLootingAdapter.SnapshotKey && section.Key != LiveTradeSnapshotKey).ToArray();
             if (!new HashSet<string>(owners.Keys, StringComparer.Ordinal).SetEquals(externalSections.Select(section => section.Key)))
                 throw new ArgumentException("Snapshot subsystem participants do not match.");
             foreach (SavedSection section in externalSections)
@@ -275,6 +278,12 @@ namespace Munchkin.Application.Match
                         default: throw new ArgumentException("Unknown saved attachment.");
                     }
                 }
+                var liveTrades = snapshot.Sections.FirstOrDefault(section => section.Key == LiveTradeSnapshotKey);
+                if (liveTrades != null)
+                {
+                    server.ValidateLiveTrades(liveTrades.Payload);
+                    server.RestoreLiveTrades(liveTrades.Payload);
+                }
                 var previousSections = owners.Values.ToDictionary(owner => owner.Key, owner => owner.Capture(), StringComparer.Ordinal);
                 var specialState = snapshot.Sections.FirstOrDefault(section => section.Key == CharacterDeathLootingAdapter.SnapshotKey);
                 if (specialState != null)
@@ -290,6 +299,7 @@ namespace Munchkin.Application.Match
                         owners[entry.Key].Restore(entry.Value);
                     throw;
                 }
+                server._movementSubscription = events.Subscribe<CardOwnershipOrZoneChangedEvent>(server.OnCardMovement);
                 server.Lobby.Start();
                 server._turn.TryAdvanceTurn();
                 return server;

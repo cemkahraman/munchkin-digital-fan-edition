@@ -80,6 +80,61 @@ namespace Munchkin.Tests.PlayMode.Networking
             yield return null;
         }
 
+        [UnityTest]
+        public IEnumerator PreparationLetsEverySeatBuildAndShowsReadyChangesWithoutOpeningADoor()
+        {
+            var obj = new GameObject("Preparation panel test");
+            var panel = ScriptableObject.CreateInstance<PanelSettings>();
+            try
+            {
+                var document = obj.AddComponent<UIDocument>();
+                document.panelSettings = panel;
+                yield return null;
+                var root = document.rootVisualElement;
+                var commands = new Commands();
+                var viewer = new PlayerId(1);
+                var other = new PlayerId(2);
+                var def = new CardDefinition("prep-race", "base_game", CardDeckType.Door, CardCategory.Race,
+                    titleTr: "Elf", specialHandlerId: "race_elf");
+                var card = new VisibleCard(new CardInstanceId(91), def.CardId, viewer, CardZone.InHand, CardDeckType.Door);
+                var projection = new ClientViewState(viewer, new[] { card },
+                    new Dictionary<PlayerId, int> { [viewer] = 1, [other] = 8 }, new VisibleCard[0]);
+                using var view = new TabletopView(root, Resources.Load<VisualTreeAsset>("Tabletop"),
+                    commands, commands, new DomainEventBus(), c => def, () => { });
+                void Render(bool ready)
+                {
+                    var seats = new[] {
+                        new ClientSeatState(viewer, "Ben", false, 1, ready, 1, 0, false, 0),
+                        new ClientSeatState(other, "Diğer", false, 2, false, 1, 0, false, 0)
+                    };
+                    view.Render(new ClientMatchState(projection, seats, TurnPhase.CharacterPreparation, null, 1, 0, 0));
+                }
+                Render(false);
+                Assert.That(root.Q("hand").Q<Button>("table_identity"), Is.Not.Null);
+                Assert.That(root.Q<Button>("kick_door"), Is.Null);
+                Assert.That(root.Q<Button>("end_turn"), Is.Null);
+                Assert.That(root.Q<Label>("preparation-seat-2"), Is.Not.Null);
+                Assert.That(root.Q("turn-stone").style.display.value, Is.EqualTo(DisplayStyle.None));
+                var button = root.Q<Button>("preparation-ready");
+                Assert.That(button, Is.Not.Null);
+                using (var evt = NavigationSubmitEvent.GetPooled())
+                {
+                    evt.target = button; button.SendEvent(evt);
+                }
+                Assert.That(commands.Last.Kind, Is.EqualTo(MatchCommandKind.SetReady));
+                Assert.That(commands.Last.Value, Is.EqualTo(1));
+                Render(true);
+                button = root.Q<Button>("preparation-ready");
+                using (var evt = NavigationSubmitEvent.GetPooled())
+                {
+                    evt.target = button; button.SendEvent(evt);
+                }
+                Assert.That(commands.Last.Value, Is.EqualTo(0), "Readiness changes must invalidate the render fingerprint.");
+            }
+            finally { Object.Destroy(obj); Object.Destroy(panel); }
+            yield return null;
+        }
+
         private sealed class Commands : IMatchCommandGateway, ILocalizationService
         {
             public MatchCommand Last;

@@ -40,6 +40,7 @@ namespace Munchkin.Infrastructure.Networking
         private uint _nextSequence;
         private long _lastHeartbeat;
         private long _lastStatePoll;
+        private long _lastPreparationBotStep;
         private bool _initialized;
         private bool _registered;
         private bool _dirty = true;
@@ -220,6 +221,11 @@ namespace Munchkin.Infrastructure.Networking
                 _authority.DrainCommands();
                 _authority.UpdateConnections(_authority.GetMandatoryChoiceActor());
                 _authority.AdvanceCombat();
+                if (_clock.ElapsedMillisecondsSince(_lastPreparationBotStep) >= 650)
+                {
+                    _lastPreparationBotStep = _clock.CurrentTicks;
+                    if (_authority.TryStepLocalBot()) _dirty = true;
+                }
                 if (_authority.TryAdvanceTurn())
                     _dirty = true;
                 _authority.PublishCompletedSaves();
@@ -338,9 +344,7 @@ namespace Munchkin.Infrastructure.Networking
                     continue;
                 ClientMatchState current = _authority.CreateClientState(connection.Seat);
                 // A 100 ms wire tick keeps the countdown compact. The client can interpolate its display.
-                var state = new ClientMatchState(current.View, current.Seats, current.Phase, current.ActivePlayer,
-                    current.TurnNumber, current.ReactionRemaining / 100 * 100, current.EscapeRemaining / 100 * 100,
-                    current.CharityExcess, current.Combat, current.Piles, current.Notice, current.Movements);
+                var state = current.WithClocks(current.ReactionRemaining / 100 * 100, current.EscapeRemaining / 100 * 100);
                 byte[] bytes = MatchWireCodec.WriteState(state);
                 if (_lastStates.TryGetValue(connection.Client, out byte[] last) && last.SequenceEqual(bytes))
                 {
