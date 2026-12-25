@@ -110,7 +110,7 @@ namespace Munchkin.Application.Match
                     wait.VoteStarted = _clock.CurrentTicks;
                 }
                 TakeoverVoteResult result = wait.Vote.Evaluate(voters,
-                    _clock.ElapsedMillisecondsSince(wait.VoteStarted) >= 15000);
+                    _clock.ElapsedMillisecondsSince(wait.VoteStarted) >= 30000);
                 if (result == TakeoverVoteResult.Pending)
                     continue;
                 if (result == TakeoverVoteResult.Bot && _handoff.GiveToBot(missing))

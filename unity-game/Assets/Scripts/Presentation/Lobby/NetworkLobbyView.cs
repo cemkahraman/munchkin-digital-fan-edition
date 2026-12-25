@@ -274,6 +274,7 @@ namespace Munchkin.Presentation.Lobby
                 if (evt.keyCode is UnityEngine.KeyCode.Return or UnityEngine.KeyCode.KeypadEnter)
                 {
                     SendChat();
+                    evt.PreventDefault();
                     evt.StopPropagation();
                 }
             }, TrickleDown.TrickleDown);

@@ -56,7 +56,7 @@ namespace Munchkin.Tests.EditMode.Match
             fixture.Server.VoteForBot(missing, fixture.Seats[0], true);
             if (!timeout)
                 fixture.Server.VoteForBot(missing, fixture.Seats[1], false);
-            fixture.Clock.CurrentTicks += timeout ? 15000 : 0;
+            fixture.Clock.CurrentTicks += timeout ? 30000 : 0;
             fixture.KeepConnectedExcept(missing);
             fixture.Server.UpdateConnections();
             Assert.That(fixture.Server.HasReconnectVote(missing), Is.False);

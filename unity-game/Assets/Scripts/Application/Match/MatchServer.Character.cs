@@ -40,6 +40,8 @@ namespace Munchkin.Application.Match
             if (_characters == null)
                 return null;
             if (IsOrcCursePending) return _pendingOrcCurse.Target;
+            if (_pendingThiefRoll != null) return _pendingThiefRoll.Thief;
+            if (_pendingExtraSplit != null) return !_pendingExtraSplit.OwnerAccepted ? _pendingExtraSplit.Owner : _pendingExtraSplit.Helper;
             if (OpenTreasureActor.HasValue) return OpenTreasureActor;
             if (MapDecisionActor.HasValue) return MapDecisionActor;
             if (EscapeDecisionActor.HasValue) return EscapeDecisionActor;

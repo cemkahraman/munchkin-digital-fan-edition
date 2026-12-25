@@ -12,7 +12,9 @@ namespace Munchkin.Presentation.Tabletop
     {
         private VisualElement _actionLogPanel;
         private ScrollView _actionLogScroll;
-        private bool _actionLogExpanded = true;
+        private bool _actionLogExpanded;
+        private int _actionLogCount;
+        private Label _actionLogTitle;
         private string _lastLoggedActionNotice = string.Empty;
         private string _lastLoggedCombatNotice = string.Empty;
         private string _lastLoggedTurnPhase = string.Empty;
@@ -36,54 +38,55 @@ namespace Munchkin.Presentation.Tabletop
             if (_actionLogPanel != null) return;
             _actionLogPanel = new VisualElement { name = "action-log-panel" };
             _actionLogPanel.style.position = Position.Absolute;
-            _actionLogPanel.style.left = 14;
-            _actionLogPanel.style.bottom = 14;
-            _actionLogPanel.style.width = 290;
-            _actionLogPanel.style.maxHeight = 165;
-            _actionLogPanel.style.backgroundColor = new Color(0.05f, 0.04f, 0.03f, 0.78f);
-            _actionLogPanel.style.borderTopWidth = 1;
-            _actionLogPanel.style.borderBottomWidth = 1;
-            _actionLogPanel.style.borderLeftWidth = 1;
-            _actionLogPanel.style.borderRightWidth = 1;
-            var border = new Color(0.68f, 0.52f, 0.26f, 0.85f);
+            _actionLogPanel.style.right = 14;
+            _actionLogPanel.style.bottom = 16;
+            _actionLogPanel.style.width = 276;
+            _actionLogPanel.style.maxHeight = 172;
+            _actionLogPanel.style.backgroundColor = new Color(0.06f, 0.04f, 0.03f, 0.86f);
+            _actionLogPanel.style.borderTopWidth = 2;
+            _actionLogPanel.style.borderBottomWidth = 2;
+            _actionLogPanel.style.borderLeftWidth = 2;
+            _actionLogPanel.style.borderRightWidth = 2;
+            var border = new Color(0.72f, 0.54f, 0.26f, 0.92f);
             _actionLogPanel.style.borderTopColor = border;
             _actionLogPanel.style.borderBottomColor = border;
             _actionLogPanel.style.borderLeftColor = border;
             _actionLogPanel.style.borderRightColor = border;
-            _actionLogPanel.style.borderTopLeftRadius = 6;
-            _actionLogPanel.style.borderTopRightRadius = 6;
-            _actionLogPanel.style.borderBottomLeftRadius = 6;
-            _actionLogPanel.style.borderBottomRightRadius = 6;
-            _actionLogPanel.style.paddingLeft = 6;
-            _actionLogPanel.style.paddingRight = 6;
-            _actionLogPanel.style.paddingTop = 4;
-            _actionLogPanel.style.paddingBottom = 4;
+            _actionLogPanel.style.borderTopLeftRadius = 8;
+            _actionLogPanel.style.borderTopRightRadius = 8;
+            _actionLogPanel.style.borderBottomLeftRadius = 8;
+            _actionLogPanel.style.borderBottomRightRadius = 8;
+            _actionLogPanel.style.paddingLeft = 8;
+            _actionLogPanel.style.paddingRight = 8;
+            _actionLogPanel.style.paddingTop = 5;
+            _actionLogPanel.style.paddingBottom = 5;
 
             var header = new VisualElement();
             header.style.flexDirection = FlexDirection.Row;
             header.style.justifyContent = Justify.SpaceBetween;
             header.style.alignItems = Align.Center;
-            var title = new Label("Günlük") { enableRichText = false };
-            title.style.color = new Color(1f, 0.88f, 0.55f);
-            title.style.fontSize = 12;
-            header.Add(title);
+            _actionLogTitle = new Label("Günlük (0)") { enableRichText = false };
+            _actionLogTitle.style.color = new Color(1f, 0.88f, 0.55f);
+            _actionLogTitle.style.fontSize = 12;
+            header.Add(_actionLogTitle);
 
             var toggleBtn = new Button(() =>
             {
                 _actionLogExpanded = !_actionLogExpanded;
                 if (_actionLogScroll != null)
                     _actionLogScroll.style.display = _actionLogExpanded ? DisplayStyle.Flex : DisplayStyle.None;
-            }) { name = "action-log-toggle", text = "−/+" };
+            }) { name = "action-log-toggle", text = "Aç / Gizle" };
             toggleBtn.style.fontSize = 10;
             toggleBtn.style.paddingLeft = 6;
             toggleBtn.style.paddingRight = 6;
-            toggleBtn.style.height = 18;
+            toggleBtn.style.height = 20;
             header.Add(toggleBtn);
             _actionLogPanel.Add(header);
 
             _actionLogScroll = new ScrollView { name = "action-log-scroll" };
-            _actionLogScroll.style.maxHeight = 130;
-            _actionLogScroll.style.marginTop = 2;
+            _actionLogScroll.style.maxHeight = 132;
+            _actionLogScroll.style.marginTop = 4;
+            _actionLogScroll.style.display = _actionLogExpanded ? DisplayStyle.Flex : DisplayStyle.None;
             _actionLogPanel.Add(_actionLogScroll);
             _mount.Add(_actionLogPanel);
         }
@@ -98,6 +101,9 @@ namespace Munchkin.Presentation.Tabletop
             lbl.style.whiteSpace = WhiteSpace.Normal;
             lbl.style.marginBottom = 2;
             _actionLogScroll.Add(lbl);
+            _actionLogCount++;
+            if (_actionLogTitle != null)
+                _actionLogTitle.text = $"Günlük ({Math.Min(_actionLogCount, 40)})";
             while (_actionLogScroll.contentContainer.childCount > 40)
                 _actionLogScroll.RemoveAt(0);
             _actionLogScroll.schedule.Execute(() =>

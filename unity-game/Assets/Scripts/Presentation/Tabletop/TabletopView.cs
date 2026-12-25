@@ -558,6 +558,15 @@ namespace Munchkin.Presentation.Tabletop
                 _publicCards.Add(new Label(_text.Get("table_empty")));
             _actions.Clear();
             AddLiveTradeDeliveryButton(state);
+            if (state.PendingExtraSplit != null)
+                _actions.Add(new Button(() => { _shownExtraSplitRevision = 0; UpdateExtraTreasureUi(_state); })
+                    { name = "reopen-extra-split", text = "İlave Hazine Kararı" });
+            if (state.PendingThiefRoll != null)
+                _actions.Add(new Button(() => { _shownThiefRollRevision = 0; UpdateThiefRollUi(_state); })
+                    { name = "reopen-thief-roll", text = "Hırsızlık Zarı Kararı" });
+            if (state.PendingOrcCurse != null)
+                _actions.Add(new Button(() => { _shownOrcCurseRevision = 0; UpdateOrcCurseUi(_state); })
+                    { name = "reopen-orc-curse", text = "Gelen Lanet Kararı" });
             if (state.Phase == TurnPhase.DeathLooting)
             {
                 string victimName = state.Seats.FirstOrDefault(s => s.Id == state.DeathLootVictim)?.Name ?? "Oyuncu";
@@ -660,27 +669,6 @@ namespace Munchkin.Presentation.Tabletop
                                     askBtn.style.marginLeft = 8;
                                     _actions.Add(askBtn);
                                 }
-                                bool hasKneepads = state.View.Cards.Any(c =>
-                                    c.OwnerId == state.View.Viewer && c.Zone == CardZone.Equipped && !c.Cursed &&
-                                    _definition(c)?.SpecialHandlerId == "kneepads_of_allure_forced_helper_elf_can_win_owner_cannot");
-                                if (hasKneepads)
-                                {
-                                    int myLv = state.Seats.FirstOrDefault(s => s.Id == state.View.Viewer)?.Level ?? 1;
-                                    var kpTargets = state.Seats.Where(s => s.Id != state.View.Viewer && !s.Dead && s.Level > myLv).ToArray();
-                                    if (kpTargets.Length > 0)
-                                    {
-                                        var kpBtn = new Button(() =>
-                                        {
-                                            GameAudio.Play(SoundEffect.CardPlay);
-                                            if (kpTargets.Length == 1)
-                                                _commands.TrySend(new MatchCommand(MatchCommandKind.OfferCombatHelp, target: kpTargets[0].Id, value: 0));
-                                            else
-                                                OpenKneepadsTargetPicker(kpTargets);
-                                        }) { name = "kneepads-force-help", text = "Cezbedici Dizlikler (Zorla Yardım)" };
-                                        kpBtn.style.marginLeft = 6;
-                                        _actions.Add(kpBtn);
-                                    }
-                                }
                                 else if (state.Combat.HelpRequested)
                                 {
                                     if (state.Combat.HelpOffers.Count == 0)
@@ -719,6 +707,28 @@ namespace Munchkin.Presentation.Tabletop
                                     pendingLbl.style.marginLeft = 10;
                                     pendingLbl.style.color = new Color(1f, 0.88f, 0.55f);
                                     _actions.Add(pendingLbl);
+                                }
+
+                                bool hasKneepads = state.View.Cards.Any(c =>
+                                    c.OwnerId == state.View.Viewer && c.Zone == CardZone.Equipped && !c.Cursed &&
+                                    _definition(c)?.SpecialHandlerId == "kneepads_of_allure_forced_helper_elf_can_win_owner_cannot");
+                                if (hasKneepads)
+                                {
+                                    int myLv = state.Seats.FirstOrDefault(s => s.Id == state.View.Viewer)?.Level ?? 1;
+                                    var kpTargets = state.Seats.Where(s => s.Id != state.View.Viewer && !s.Dead && s.Level > myLv).ToArray();
+                                    if (kpTargets.Length > 0)
+                                    {
+                                        var kpBtn = new Button(() =>
+                                        {
+                                            GameAudio.Play(SoundEffect.CardPlay);
+                                            if (kpTargets.Length == 1)
+                                                _commands.TrySend(new MatchCommand(MatchCommandKind.OfferCombatHelp, target: kpTargets[0].Id, value: 0));
+                                            else
+                                                OpenKneepadsTargetPicker(kpTargets);
+                                        }) { name = "kneepads-force-help", text = "Cezbedici Dizlikler (Zorla Yardım)" };
+                                        kpBtn.style.marginLeft = 6;
+                                        _actions.Add(kpBtn);
+                                    }
                                 }
                             }
                         }
@@ -3439,6 +3449,9 @@ namespace Munchkin.Presentation.Tabletop
             _detail.Clear();
             _inspected = null;
             _inventoryCards = null;
+            _shownExtraSplitRevision = 0;
+            _shownThiefRollRevision = 0;
+            _shownOrcCurseRevision = 0;
         }
 
         private void AddInlineSellControls(ClientMatchState state)
