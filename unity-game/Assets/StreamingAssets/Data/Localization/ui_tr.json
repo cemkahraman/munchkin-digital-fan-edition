@@ -331,5 +331,15 @@
   "curse_badge_gender_penalty": "Cinsiyet: -5",
   "curse_desc_gender_penalty": "Lanet! Cinsiyet Değiştir: Bir sonraki savaşta -5 savaş gücü cezası uygulanır.",
   "curse_badge_no_hand_items": "El Eşyası Yok",
-  "curse_desc_no_hand_items": "Bir sonraki savaşta el ekipmanlarından bonus alamazsın."
+  "curse_desc_no_hand_items": "Bir sonraki savaşta el ekipmanlarından bonus alamazsın.",
+  "relay_section_title": "Oda Koduyla Bağlan (Hamachi'siz · Önerilen)",
+  "relay_code_input": "Oda kodu",
+  "relay-host": "Oda koduyla kur",
+  "relay-join": "Kodla katıl",
+  "relay_code_label": "ODA KODU: {0}",
+  "relay_copy_code": "Kodu kopyala",
+  "relay_copied_code": "Kopyalandı!",
+  "status_relay_connecting": "Unity Relay üzerinden bağlanıyor…",
+  "status_relay_invalid_code": "Geçerli bir oda kodu gir.",
+  "status_relay_error": "Relay bağlantısı kurulamadı. Unity Project ID bağlı mı / internet var mı kontrol et."
 }

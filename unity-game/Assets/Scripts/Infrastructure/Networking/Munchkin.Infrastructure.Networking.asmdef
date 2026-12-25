@@ -1,7 +1,7 @@
 {
   "name": "Munchkin.Infrastructure.Networking",
   "rootNamespace": "Munchkin.Infrastructure.Networking",
-  "references": ["Munchkin.Foundation.Contracts", "Munchkin.Application.Match", "Munchkin.Core.Turn", "Unity.Netcode.Runtime", "Unity.Networking.Transport", "Unity.Collections"],
+  "references": ["Munchkin.Foundation.Contracts", "Munchkin.Application.Match", "Munchkin.Core.Turn", "Unity.Netcode.Runtime", "Unity.Networking.Transport", "Unity.Collections", "Unity.Services.Core", "Unity.Services.Authentication", "Unity.Services.Multiplayer"],
   "overrideReferences": true,
   "precompiledReferences": [],
   "autoReferenced": false,

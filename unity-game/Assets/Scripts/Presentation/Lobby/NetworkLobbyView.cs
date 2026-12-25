@@ -21,6 +21,8 @@ namespace Munchkin.Presentation.Lobby
         private readonly VisualElement _connection;
         private readonly VisualElement _players;
         private readonly Label _status;
+        private readonly Label _relayCodeBanner;
+        private readonly VisualElement _relayCodeRow;
         private readonly Label _phase;
         private readonly ScrollView _messages;
         private readonly TextField _name;
@@ -147,8 +149,22 @@ namespace Munchkin.Presentation.Lobby
 
             _connection = new VisualElement();
             _connection.AddToClassList("setup-online-card");
+
+            var relayTitle = new Label(text.Get("relay_section_title"));
+            relayTitle.AddToClassList("ai-diff-heading");
+            _connection.Add(relayTitle);
+
+            var relayCodeInput = new TextField(text.Get("relay_code_input")) { name = "relay-code-input", maxLength = 12 };
+            _connection.Add(relayCodeInput);
+            var relayButtons = new VisualElement();
+            relayButtons.AddToClassList("row");
+            relayButtons.Add(HandDrawnButton("relay-host", HostRelayAsync, "btn_Default_Gold_Large", darkText: true));
+            relayButtons.Add(HandDrawnButton("relay-join", () => JoinRelayAsync(relayCodeInput.value), "btn_Default_Blue", darkText: false));
+            _connection.Add(relayButtons);
+
             var connTitle = new Label(text.Get("setup_online_connection"));
             connTitle.AddToClassList("ai-diff-heading");
+            connTitle.style.marginTop = 10;
             _connection.Add(connTitle);
 
             string[] detectedIps = DetectLocalIpv4Addresses();
@@ -194,6 +210,39 @@ namespace Munchkin.Presentation.Lobby
             buttons.Add(HandDrawnButton("join", () => Connect(false, address.value, port.value), "btn_Default_Blue", darkText: false));
             _connection.Add(buttons);
             settingsBody.Add(_connection);
+
+            _relayCodeRow = new VisualElement { name = "relay-code-row" };
+            _relayCodeRow.style.flexDirection = FlexDirection.Row;
+            _relayCodeRow.style.alignItems = Align.Center;
+            _relayCodeRow.style.justifyContent = Justify.SpaceBetween;
+            _relayCodeRow.style.marginTop = 6;
+            _relayCodeRow.style.marginBottom = 4;
+            _relayCodeRow.style.paddingLeft = 10;
+            _relayCodeRow.style.paddingRight = 10;
+            _relayCodeRow.style.paddingTop = 6;
+            _relayCodeRow.style.paddingBottom = 6;
+            _relayCodeRow.style.backgroundColor = new UnityEngine.Color(0.12f, 0.22f, 0.14f, 0.85f);
+            _relayCodeRow.style.borderTopLeftRadius = _relayCodeRow.style.borderTopRightRadius =
+                _relayCodeRow.style.borderBottomLeftRadius = _relayCodeRow.style.borderBottomRightRadius = 6;
+            _relayCodeRow.style.display = DisplayStyle.None;
+            _relayCodeBanner = new Label { name = "relay-code-banner", enableRichText = false };
+            _relayCodeBanner.style.color = new UnityEngine.Color(0.68f, 1f, 0.72f);
+            _relayCodeBanner.style.fontSize = 18;
+            _relayCodeRow.Add(_relayCodeBanner);
+            var copyCodeBtn = new Button { name = "relay-copy-code", text = text.Get("relay_copy_code") };
+            copyCodeBtn.style.minHeight = 28;
+            copyCodeBtn.style.paddingLeft = 10;
+            copyCodeBtn.style.paddingRight = 10;
+            copyCodeBtn.clicked += () =>
+            {
+                if (string.IsNullOrEmpty(_sessions.ActiveJoinCode)) return;
+                GameAudio.Play(SoundEffect.UiClick);
+                UnityEngine.GUIUtility.systemCopyBuffer = _sessions.ActiveJoinCode;
+                copyCodeBtn.text = text.Get("relay_copied_code");
+                copyCodeBtn.schedule.Execute(() => copyCodeBtn.text = text.Get("relay_copy_code")).StartingIn(1500);
+            };
+            _relayCodeRow.Add(copyCodeBtn);
+            settingsBody.Add(_relayCodeRow);
 
             var profile = new VisualElement();
             profile.AddToClassList("setup-online-card");
@@ -377,6 +426,40 @@ namespace Munchkin.Presentation.Lobby
             return result.ToArray();
         }
 
+        private async void HostRelayAsync()
+        {
+            SetConnectionStatus("status_relay_connecting");
+            string code = await _sessions.StartHostRelayAsync();
+            if (!string.IsNullOrEmpty(code))
+                UpdateRelayCodeBanner();
+        }
+
+        private async void JoinRelayAsync(string code)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                SetConnectionStatus("status_relay_invalid_code");
+                return;
+            }
+            SetConnectionStatus("status_relay_connecting");
+            bool ok = await _sessions.StartClientRelayAsync(code);
+            if (ok)
+                UpdateRelayCodeBanner();
+        }
+
+        private void UpdateRelayCodeBanner()
+        {
+            if (_relayCodeRow == null || _relayCodeBanner == null) return;
+            string code = _sessions.ActiveJoinCode;
+            if (string.IsNullOrEmpty(code))
+            {
+                _relayCodeRow.style.display = DisplayStyle.None;
+                return;
+            }
+            _relayCodeBanner.text = string.Format(_text.Get("relay_code_label"), code);
+            _relayCodeRow.style.display = DisplayStyle.Flex;
+        }
+
         private void Connect(bool host, string address, int port)
         {
             bool accepted = port > 0 && port <= ushort.MaxValue && (host
@@ -390,6 +473,7 @@ namespace Munchkin.Presentation.Lobby
             _status.text = _text.Get(key);
             _back?.SetEnabled(!_sessions.IsBusy);
             _connection.SetEnabled(!_sessions.IsBusy);
+            UpdateRelayCodeBanner();
             if (!_sessions.IsBusy)
             {
                 _state = null;

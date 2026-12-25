@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Munchkin.Application.Match;
 using Munchkin.Foundation.Contracts;
 using Munchkin.Foundation.Data;
@@ -53,9 +54,11 @@ namespace Munchkin.Bootstrap
         private byte[] _resumeToken;
         private string _resumeAddress;
         private ushort _resumePort;
+        private string _resumeJoinCode;
 
         public IDomainEventBus Events => _events;
         public ClientMatchState State => _localState ?? _gateway?.LatestState;
+        public string ActiveJoinCode => _connector?.ActiveJoinCode ?? string.Empty;
         public bool IsBusy => _localState != null || _session != null || _closing;
         public bool IsHost => _manager != null && _manager.IsHost;
         public GatewayConnectionState ConnectionState => _gateway?.ConnectionState ?? GatewayConnectionState.OfflineIdle;
@@ -203,46 +206,118 @@ namespace Munchkin.Bootstrap
         public bool StartHostDirectIp(string bindIp, ushort port) => StartSession(true, bindIp, port);
         public bool StartClientDirectIp(string serverIp, ushort port) => StartSession(false, serverIp, port);
 
+        public async Task<string> StartHostRelayAsync()
+        {
+            if (IsBusy)
+                return null;
+            try
+            {
+                CreateNetworkSession(host: true, resumeToken: null);
+                _resumeAddress = null;
+                _resumePort = 0;
+                _resumeJoinCode = null;
+                _resumeToken = null;
+                _view?.SetConnectionStatus("status_relay_connecting");
+                string joinCode = await _connector.StartHostRelayAsync();
+                if (string.IsNullOrEmpty(joinCode))
+                {
+                    _disconnectStatus = "status_relay_error";
+                    Disconnect();
+                    return null;
+                }
+                _resumeJoinCode = joinCode;
+                if (!_gateway.IsSpawned)
+                    _gateway.NetworkObject.Spawn();
+                _view?.SetConnectionStatus("status_connecting");
+                return joinCode;
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+                _disconnectStatus = "status_relay_error";
+                Disconnect();
+                return null;
+            }
+        }
+
+        public async Task<bool> StartClientRelayAsync(string joinCode)
+        {
+            string normalized = TransportSessionConnector.NormalizeJoinCode(joinCode);
+            if (IsBusy || !TransportSessionConnector.IsValidJoinCode(normalized))
+                return false;
+            try
+            {
+                byte[] token = normalized == _resumeJoinCode ? _resumeToken : null;
+                CreateNetworkSession(host: false, resumeToken: token);
+                _resumeAddress = null;
+                _resumePort = 0;
+                _resumeJoinCode = normalized;
+                _view?.SetConnectionStatus("status_relay_connecting");
+                bool started = await _connector.StartClientRelayAsync(normalized);
+                if (!started)
+                {
+                    _disconnectStatus = "status_relay_error";
+                    Disconnect();
+                    return false;
+                }
+                _view?.SetConnectionStatus("status_connecting");
+                return true;
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+                _disconnectStatus = "status_relay_error";
+                Disconnect();
+                return false;
+            }
+        }
+
+        private void CreateNetworkSession(bool host, byte[] resumeToken)
+        {
+            _disconnectStatus = "status_offline";
+            ShowFront(false);
+            _session = new GameObject("Network session");
+            _manager = _session.AddComponent<NetworkManager>();
+            var transport = _session.AddComponent<UnityTransport>();
+            _manager.NetworkConfig = new NetworkConfig { NetworkTransport = transport };
+            _manager.NetworkConfig.EnableSceneManagement = false;
+            _manager.NetworkConfig.ConnectionApproval = true;
+            _manager.AddNetworkPrefab(gatewayPrefab);
+            var clock = new MonotonicClock();
+            SeatRegistry seats = null;
+            if (host)
+            {
+                var organizer = new PlayerId(1);
+                _authority = new MatchServer(organizer, _catalog, new ServerClock(), clock, _events);
+                seats = new SeatRegistry(organizer);
+            }
+            var instance = Instantiate(gatewayPrefab);
+            instance.name = "Match gateway";
+            _gateway = instance.GetComponent<NgoMatchCommandGateway>();
+            _gateway.Initialize(_manager, _authority, seats, _catalogHash, resumeToken, clock, _events, Debug.LogWarning);
+#if DEVELOPMENT_BUILD
+            if (!host)
+                GetComponent<NetworkSessionProbe>()?.ConfigureClientHandshake(_manager.NetworkConfig.ConnectionData);
+#endif
+            if (!host)
+                _manager.PrefabHandler.AddHandler(gatewayPrefab, new InitializedGatewayHandler(_gateway.NetworkObject));
+            _manager.OnClientDisconnectCallback += OnDisconnected;
+            _connector = new TransportSessionConnector(_manager);
+        }
+
         private bool StartSession(bool host, string address, ushort port)
         {
             if (IsBusy || !TransportSessionConnector.IsValidEndpoint(address, port) || (!host && address == "0.0.0.0"))
                 return false;
             try
             {
-                _disconnectStatus = "status_offline";
-                ShowFront(false);
-                _session = new GameObject("Network session");
-                _manager = _session.AddComponent<NetworkManager>();
-                var transport = _session.AddComponent<UnityTransport>();
-                _manager.NetworkConfig = new NetworkConfig { NetworkTransport = transport };
-                _manager.NetworkConfig.EnableSceneManagement = false;
-                _manager.NetworkConfig.ConnectionApproval = true;
-                _manager.AddNetworkPrefab(gatewayPrefab);
-                var clock = new MonotonicClock();
-                SeatRegistry seats = null;
-                if (host)
-                {
-                    var organizer = new PlayerId(1);
-                    _authority = new MatchServer(organizer, _catalog, new ServerClock(), clock, _events);
-                    seats = new SeatRegistry(organizer);
-                }
-                var instance = Instantiate(gatewayPrefab);
-                instance.name = "Match gateway";
-                _gateway = instance.GetComponent<NgoMatchCommandGateway>();
                 byte[] token = !host && address == _resumeAddress && port == _resumePort ? _resumeToken : null;
-                _gateway.Initialize(_manager, _authority, seats, _catalogHash, token, clock, _events, Debug.LogWarning);
-#if DEVELOPMENT_BUILD
-                if (!host)
-                    GetComponent<NetworkSessionProbe>()?.ConfigureClientHandshake(_manager.NetworkConfig.ConnectionData);
-#endif
+                CreateNetworkSession(host, token);
                 _resumeAddress = host ? null : address;
                 _resumePort = port;
+                _resumeJoinCode = null;
                 if (host)
                     _resumeToken = null;
-                if (!host)
-                    _manager.PrefabHandler.AddHandler(gatewayPrefab, new InitializedGatewayHandler(_gateway.NetworkObject));
-                _manager.OnClientDisconnectCallback += OnDisconnected;
-                _connector = new TransportSessionConnector(_manager);
                 bool started = host ? _connector.StartHostDirectIp(address, port) : _connector.StartClientDirectIp(address, port);
                 if (!started)
                 {

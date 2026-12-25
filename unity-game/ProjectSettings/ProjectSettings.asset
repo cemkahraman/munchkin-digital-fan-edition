@@ -149,7 +149,7 @@ PlayerSettings:
   loadStoreDebugModeEnabled: 0
   visionOSBundleVersion: 1.0
   tvOSBundleVersion: 1.0
-  bundleVersion: 1.1.4
+  bundleVersion: 1.1.6
   preloadedAssets:
   - {fileID: 11400000, guid: 30479c6f7e064df4d833fdc6103a07d9, type: 2}
   metroInputSource: 0
@@ -691,11 +691,11 @@ PlayerSettings:
   activeInputHandler: 1
   windowsGamepadBackendHint: 0
   enableDirectStorage: 0
-  cloudProjectId: 
+  cloudProjectId: 1a21a03f-6bd9-4be2-9b34-5c5cfdcbdb23
   framebufferDepthMemorylessMode: 0
   qualitySettingsNames: []
-  projectName: 
-  organizationId: 
+  projectName: Munchkin PC
+  organizationId: cemkhrmn4141
   cloudEnabled: 0
   legacyClampBlendShapeWeights: 0
   hmiLoadingImage: {fileID: 0}
