@@ -15,6 +15,31 @@ namespace Munchkin.Application.Match
             if (_characters == null || IsReconnectPaused)
                 return false;
             if (TryStepDeckChoiceBot() || TryStepEscapeBot() || TryStepMandatoryBotChoice()) return true;
+            if (_pendingThiefRoll != null && IsBotControlled(_pendingThiefRoll.Thief))
+                return TryApplyBotCommand(_pendingThiefRoll.Thief, new MatchCommand(MatchCommandKind.ResolveThiefRoll,
+                    value: _pendingThiefRoll.Die, seed: (ulong)_pendingThiefRoll.Revision));
+            if (_pendingExtraSplit != null)
+            {
+                var split = _pendingExtraSplit;
+                if (IsBotControlled(split.Helper) && !split.HelperAccepted)
+                {
+                    bool accept = split.ProposedHelperExtra >= 1 || _characters[split.Helper].IsElf || split.ExtraTreasures == 0;
+                    if (accept)
+                        return TryApplyBotCommand(split.Helper, new MatchCommand(MatchCommandKind.RespondExtraTreasureSplit, value: 1, seed: (ulong)split.Revision));
+                    int ask = System.Math.Max(1, split.ExtraTreasures / 2);
+                    return TryApplyBotCommand(split.Helper, new MatchCommand(MatchCommandKind.ProposeExtraTreasureSplit, value: ask, seed: (ulong)split.Revision));
+                }
+                if (IsBotControlled(split.Owner) && !split.OwnerAccepted)
+                    return TryApplyBotCommand(split.Owner, new MatchCommand(MatchCommandKind.RespondExtraTreasureSplit, value: 1, seed: (ulong)split.Revision));
+                return false;
+            }
+            if (_pendingHelper.HasValue && IsBotControlled(_pendingHelper.Value) &&
+                CurrentTurnPhase == TurnPhase.CombatSubflow && _combat?.Stage == CombatStage.Decision)
+            {
+                PlayerId botHelper = _pendingHelper.Value;
+                bool accept = _pendingTreasureOffer >= 1 || _characters[botHelper].IsElf || _combat.Treasures == 0;
+                return TryApplyBotCommand(botHelper, new MatchCommand(MatchCommandKind.RespondCombatHelp, value: accept ? 1 : 0));
+            }
             if (CurrentTurnPhase == TurnPhase.CharacterPreparation)
                 return TryPrepareNextBot();
             if (TryStepTradeBot()) return true;

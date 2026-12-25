@@ -16,6 +16,7 @@ namespace Munchkin.Application.Match
         private CardResolutionQueue _cardResolution;
         private CardInstanceId? _revealedDoor;
         private bool _advancingTurn;
+        private bool _combatStartedFromKickDoor;
 
         /// <summary>The authoritative turn phase once the match has started.</summary>
         public TurnPhase? CurrentTurnPhase => _turn?.Phase;
@@ -39,14 +40,16 @@ namespace Munchkin.Application.Match
                 return false;
 
             _revealedDoor = _turn.Phase == TurnPhase.KickOpenTheDoor ? revealed?.Id : null;
-            if (_turn.Phase != TurnPhase.CombatSubflow)
+            if (_turn.Phase == TurnPhase.CombatSubflow)
+                _combatStartedFromKickDoor = true;
+            else
                 ClearStaleCombat();
             _reconnect.RecordAction(requester);
             return true;
         }
 
         /// <summary>Resolves the revealed Door after the opportunity to cancel its effect.</summary>
-        public bool TryResolveRevealedDoor(PlayerId requester)
+        public bool TryResolveRevealedDoor(PlayerId requester, CardInstanceId chosenTarget = default)
         {
             if (_turn?.Phase != TurnPhase.KickOpenTheDoor || !CanControlSeat(requester) || _turn.ActivePlayer != requester ||
                 !_revealedDoor.HasValue || !_deck.TryGetCard(_revealedDoor.Value, out CardInstance card))
@@ -68,7 +71,7 @@ namespace Munchkin.Application.Match
                 if (_turn.TryDeclareVictory(victory))
                     return RecordAcceptedAction(requester, true);
             }
-            else if (!TryResolveOtherDoor(card, requester))
+            else if (!TryResolveOtherDoor(card, requester, chosenTarget))
             {
                 return false;
             }
@@ -77,11 +80,13 @@ namespace Munchkin.Application.Match
             return RecordAcceptedAction(requester, _turn.TryFinishDoorResolution());
         }
 
-        private bool TryResolveOtherDoor(CardInstance card, PlayerId requester)
+        private bool TryResolveOtherDoor(CardInstance card, PlayerId requester, CardInstanceId chosenTarget = default)
         {
             if (card.Definition.Category == CardCategory.Curse)
             {
-                if (TryApplyCurseEffect(card, requester, requester, out string curseNotice) &&
+                if (!ValidateChosenCurseTarget(card.Definition, requester, ref chosenTarget))
+                    return false;
+                if (TryApplyCurseEffect(card, requester, requester, out string curseNotice, chosenTarget) &&
                     _deck.TryMove(card.Id, CardZone.InDiscard, null))
                 {
                     ActionNotice = curseNotice;
@@ -115,9 +120,13 @@ namespace Munchkin.Application.Match
         }
 
         /// <summary>Starts optional combat using the active player's own monster card.</summary>
-        public bool TryLookForTrouble(PlayerId requester, CardInstanceId monster) =>
-            RecordAcceptedAction(requester, _turn != null && CanControlSeat(requester) &&
-                !IsAwaitingRespawn(requester) && _turn.TryLookForTrouble(requester, monster));
+        public bool TryLookForTrouble(PlayerId requester, CardInstanceId monster)
+        {
+            bool ok = _turn != null && CanControlSeat(requester) &&
+                !IsAwaitingRespawn(requester) && _turn.TryLookForTrouble(requester, monster);
+            if (ok) _combatStartedFromKickDoor = false;
+            return RecordAcceptedAction(requester, ok);
+        }
 
         /// <summary>Draws a face-down Door when the optional loot branch is legal.</summary>
         public bool TryLootTheRoom(PlayerId requester)
@@ -149,29 +158,20 @@ namespace Munchkin.Application.Match
             if (!_deck.TryMove(handCard.Id, CardZone.InDiscard, null, CardZoneChangeReason.VoluntaryDiscard))
                 return RecordAcceptedAction(requester, false);
 
-            if (_turn.Phase == TurnPhase.StartOfTurnPrep)
+            if (!_turn.TryKickOpenTheDoorFromDiscard(requester, topDoor))
+                return RecordAcceptedAction(requester, false);
+            if (topDoor.Definition.Category == CardCategory.Monster)
             {
-                if (!_turn.TryKickOpenTheDoorFromDiscard(requester, topDoor))
-                    return RecordAcceptedAction(requester, false);
-                if (topDoor.Definition.Category == CardCategory.Monster)
-                {
-                    _revealedDoor = null;
-                    BeginSingleCombat();
-                }
-                else
-                {
-                    ClearStaleCombat();
-                    _revealedDoor = topDoor.Id;
-                }
-                ActionNotice = $"{SeatDisplayName(requester)} Keşiş Diriliş ile {handCard.Definition.TitleTr} attı ve ıskartadan {topDoor.Definition.TitleTr} açtı!";
+                _combatStartedFromKickDoor = true;
+                _revealedDoor = null;
+                BeginSingleCombat();
             }
             else
             {
-                if (!_turn.TryLootTheRoomFromDiscard(requester, topDoor))
-                    return RecordAcceptedAction(requester, false);
                 ClearStaleCombat();
-                ActionNotice = $"{SeatDisplayName(requester)} Keşiş Diriliş ile {handCard.Definition.TitleTr} attı ve ıskartadan {topDoor.Definition.TitleTr} çekti!";
+                _revealedDoor = topDoor.Id;
             }
+            ActionNotice = $"{SeatDisplayName(requester)} Keşiş Diriliş ile {handCard.Definition.TitleTr} attı ve ıskartadan {topDoor.Definition.TitleTr} açtı!";
             return RecordAcceptedAction(requester, true);
         }
 
@@ -267,7 +267,7 @@ namespace Munchkin.Application.Match
             VictoryResult result = _winEvaluator.Evaluate(_characters.Values.Select(ToVictorySeat).ToArray(), helperSource);
             if (!_turn.TryDeclareVictory(result))
             {
-                if (IsTreasureDrawPending) _finishAfterOpenTreasure = true;
+                if (IsTreasureDrawPending || _pendingExtraSplit != null) _finishAfterOpenTreasure = true;
                 else _turn.TryFinishCombat();
             }
             else

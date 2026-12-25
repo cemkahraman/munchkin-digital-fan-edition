@@ -13,7 +13,7 @@ namespace Munchkin.Core.Turn
             TurnPhase.KickOpenTheDoor => next is TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.CombatSubflow or TurnPhase.MatchWon,
             TurnPhase.LookForTroubleOrLootTheRoom => next is TurnPhase.CombatSubflow or TurnPhase.PostActionAndTradeGate,
             TurnPhase.CombatSubflow => next is TurnPhase.PostActionAndTradeGate or TurnPhase.DeathLooting
-                or TurnPhase.TurnEndAutosave or TurnPhase.MatchWon,
+                or TurnPhase.TurnEndAutosave or TurnPhase.MatchWon or TurnPhase.LookForTroubleOrLootTheRoom,
             TurnPhase.DeathLooting => next is TurnPhase.TurnEndAutosave or TurnPhase.PostActionAndTradeGate,
             TurnPhase.PostActionAndTradeGate => next == TurnPhase.Charity,
             TurnPhase.Charity => next == TurnPhase.TurnEndAutosave,

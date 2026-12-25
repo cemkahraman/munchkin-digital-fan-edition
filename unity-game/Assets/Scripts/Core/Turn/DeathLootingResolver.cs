@@ -174,9 +174,21 @@ namespace Munchkin.Core.Turn
 
                 if (!casualty.NoCorpseLooting && _pool.Count != 0 && _order.Count != 0)
                 {
-                    CurrentVictim = casualty.Player;
-                    _pickerIndex = 0;
-                    return;
+                    // Reveal lootable corpse cards to the entire table so survivors can see and pick them.
+                    var revealed = new List<CardInstanceId>(_pool.Count);
+                    foreach (CardInstanceId id in _pool)
+                    {
+                        if (_deck.TryMove(id, CardZone.RevealedOnTable, null, CardZoneChangeReason.DeathLooting))
+                            revealed.Add(id);
+                    }
+                    _pool.Clear();
+                    _pool.AddRange(revealed);
+                    if (_pool.Count != 0)
+                    {
+                        CurrentVictim = casualty.Player;
+                        _pickerIndex = 0;
+                        return;
+                    }
                 }
 
                 DiscardPool(casualty.NoCorpseLooting

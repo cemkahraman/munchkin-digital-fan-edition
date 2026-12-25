@@ -180,26 +180,31 @@ namespace Munchkin.Presentation.Tabletop
             panel.Add(TradeHeading(seat.Name + (own ? " · Sen" : "") + (confirmed ? " · Onayladı" : ""), 21));
             panel.Add(new Label(own ? "Elin + kuşanılmış + çanta · Sunmak istediklerini seç" :
                 "Karşı tarafın seçerek sunduğu kartlar · Gizli elinin kalanı gösterilmez") { enableRichText = false });
-            var scroll = new ScrollView(); scroll.style.flexGrow = 1; scroll.style.minHeight = 100;
+            var scroll = new ScrollView(); scroll.style.flexGrow = 1; scroll.style.minHeight = 140;
+            scroll.contentContainer.style.flexDirection = FlexDirection.Row;
+            scroll.contentContainer.style.flexWrap = Wrap.Wrap;
+            scroll.contentContainer.style.justifyContent = Justify.FlexStart;
             if (own)
             {
                 foreach (var card in available)
                 {
                     var id = card.Id;
-                    var row = BuildTradeCardRow(card);
-                    var pick = new Toggle { name = "trade-pick-" + id.Value, value = _tradeDraft.Contains(id) };
-                    pick.RegisterValueChangedCallback(evt =>
+                    bool selected = _tradeDraft.Contains(id);
+                    var cardTile = BuildTradeCardTile(card, selected, interactive: true, onToggle: () =>
                     {
-                        if (evt.newValue) _tradeDraft.Add(id); else _tradeDraft.Remove(id);
-                        _tradeDraftDirty = true; RenderLiveTradePage(_state, true);
+                        if (_tradeDraft.Contains(id)) _tradeDraft.Remove(id);
+                        else _tradeDraft.Add(id);
+                        _tradeDraftDirty = true;
+                        RenderLiveTradePage(_state, true);
                     });
-                    row.Insert(0, pick); scroll.Add(row);
+                    scroll.Add(cardTile);
                 }
                 if (available.Length == 0) scroll.Add(new Label("Sunulabilecek kart yok."));
             }
             else
             {
-                foreach (var card in offer) scroll.Add(BuildTradeCardRow(card));
+                foreach (var card in offer)
+                    scroll.Add(BuildTradeCardTile(card, selected: true, interactive: false, onToggle: null));
                 if (offer.Count == 0) scroll.Add(new Label("Henüz kart sunmadı."));
             }
             panel.Add(scroll);
@@ -214,19 +219,69 @@ namespace Munchkin.Presentation.Tabletop
             return panel;
         }
 
-        private VisualElement BuildTradeCardRow(VisibleCard card)
+        private VisualElement BuildTradeCardTile(VisibleCard card, bool selected, bool interactive, Action onToggle)
         {
-            var row = new VisualElement { name = "trade-card-" + card.Id.Value };
-            row.style.flexDirection = FlexDirection.Row; row.style.alignItems = Align.Center;
-            row.style.marginTop = 3; row.style.marginBottom = 3;
             var def = _definition(card);
-            var image = TableArt.Card(def?.ArtAssetId, 6); image.style.width = 40; image.style.height = 58;
-            image.style.marginRight = 8; row.Add(image);
-            string zone = card.Zone == CardZone.InHand ? "El" : card.Zone == CardZone.Equipped ? "Kuşanılmış" : "Çanta";
-            var label = new Label(CardTradeTitle(card) + " · " + zone) { enableRichText = false, tooltip = def?.DescriptionTr ?? "" };
-            label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; row.Add(label);
-            return row;
+            var wrapper = new VisualElement { name = "trade-card-" + card.Id.Value };
+            wrapper.style.width = 172;
+            wrapper.style.marginLeft = 5;
+            wrapper.style.marginRight = 5;
+            wrapper.style.marginTop = 5;
+            wrapper.style.marginBottom = 8;
+            wrapper.style.alignItems = Align.Center;
+
+            var frame = new VisualElement();
+            frame.style.width = 166;
+            frame.style.height = 248;
+            var frameTex = TableArt.CardFrame(def);
+            if (frameTex != null) frame.style.backgroundImage = new StyleBackground(frameTex);
+            frame.style.paddingLeft = 10;
+            frame.style.paddingRight = 10;
+            frame.style.paddingTop = 10;
+            frame.style.paddingBottom = 8;
+            frame.style.flexDirection = FlexDirection.Column;
+            frame.style.justifyContent = Justify.SpaceBetween;
+            frame.style.alignItems = Align.Center;
+            frame.style.borderTopWidth = frame.style.borderBottomWidth = frame.style.borderLeftWidth = frame.style.borderRightWidth = selected ? 3 : 1;
+            Color borderColor = selected ? new Color(1f, 0.84f, 0.25f) : new Color(0.45f, 0.36f, 0.22f, 0.8f);
+            frame.style.borderTopColor = frame.style.borderBottomColor = frame.style.borderLeftColor = frame.style.borderRightColor = borderColor;
+            PopulatePhysicalCard(frame, def, card.CardId, 11f, 9f, 8.5f);
+            if (interactive && onToggle != null)
+            {
+                frame.RegisterCallback<ClickEvent>(_ => onToggle());
+                var pick = new Toggle { name = "trade-pick-" + card.Id.Value, value = selected };
+                pick.style.marginTop = 2;
+                pick.RegisterValueChangedCallback(evt =>
+                {
+                    if (evt.newValue != selected) onToggle();
+                });
+                wrapper.Add(frame);
+                string zone = card.Zone == CardZone.InHand ? "El" : card.Zone == CardZone.Equipped ? "Kuşanılmış" : "Çanta";
+                var footer = new VisualElement();
+                footer.style.flexDirection = FlexDirection.Row;
+                footer.style.alignItems = Align.Center;
+                footer.Add(pick);
+                var zoneLbl = new Label((selected ? "✓ Teklifte · " : "") + zone) { enableRichText = false };
+                zoneLbl.style.fontSize = 11;
+                zoneLbl.style.color = selected ? new Color(1f, 0.88f, 0.4f) : new Color(0.85f, 0.85f, 0.85f);
+                footer.Add(zoneLbl);
+                wrapper.Add(footer);
+            }
+            else
+            {
+                wrapper.Add(frame);
+                string zone = card.Zone == CardZone.InHand ? "El" : card.Zone == CardZone.Equipped ? "Kuşanılmış" : "Çanta";
+                var zoneLbl = new Label(zone) { enableRichText = false };
+                zoneLbl.style.fontSize = 11;
+                zoneLbl.style.color = new Color(0.9f, 0.84f, 0.65f);
+                zoneLbl.style.marginTop = 2;
+                wrapper.Add(zoneLbl);
+            }
+            return wrapper;
         }
+
+        private VisualElement BuildTradeCardRow(VisibleCard card) =>
+            BuildTradeCardTile(card, selected: false, interactive: false, onToggle: null);
 
         private string CardTradeTitle(VisibleCard card) => _definition(card)?.TitleTr ?? card.CardId;
         private static Label TradeHeading(string text, int size)

@@ -72,8 +72,14 @@ namespace Munchkin.Application.Match
             return accepted;
         }
         public bool HasReconnectVote(PlayerId seat) => _reconnect?.HasVote(seat) == true;
-        public bool VoteForBot(PlayerId missing, PlayerId voter, bool useBot) =>
-            _reconnect?.Vote(missing, voter, useBot) == true;
+        public bool VoteForBot(PlayerId missing, PlayerId voter, bool useBot)
+        {
+            if (_reconnect?.Vote(missing, voter, useBot) != true)
+                return false;
+            _reconnect.Update(GetMandatoryChoiceActor());
+            ApplyReconnectPause();
+            return true;
+        }
 
         public bool TryReconnect(PlayerId seat, ReadOnlySpan<byte> token)
         {

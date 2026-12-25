@@ -86,6 +86,8 @@ namespace Munchkin.Tests.EditMode.Match
             CardInstance curse = deck.Cards.First(c => c.Definition.CardId == "db_new_edition_rules");
             ForceZone(deck, curse, CardZone.InHand, Host);
             Assert.That(server.TryApplyCommand(Host, new MatchCommand(MatchCommandKind.PlayCurse, curse.Id, target: Guest)), Is.True);
+            if (server.IsOrcCursePending)
+                Assert.That(server.TryResolveOrcCurse(Guest, false, server.CreateClientState(Guest).PendingOrcCurse.Revision), Is.True);
             foreach (PlayerId seat in Seats)
                 Assert.That(server.GetPlayerLevel(seat).Value, Is.EqualTo(3));
         }
@@ -172,9 +174,13 @@ namespace Munchkin.Tests.EditMode.Match
             ForceZone(deck, generosity, CardZone.InHand, other);
 
             Assert.That(server.TryApplyCommand(other, new MatchCommand(MatchCommandKind.PlayCurse, changeRace.Id, target: actor)), Is.True);
+            if (server.IsOrcCursePending)
+                Assert.That(server.TryResolveOrcCurse(actor, false, server.CreateClientState(actor).PendingOrcCurse.Revision), Is.True);
             Assert.That(changeRace.Zone, Is.EqualTo(CardZone.InDiscard));
 
             Assert.That(server.TryApplyCommand(other, new MatchCommand(MatchCommandKind.PlayCurse, generosity.Id, target: actor)), Is.True);
+            if (server.IsOrcCursePending)
+                Assert.That(server.TryResolveOrcCurse(actor, false, server.CreateClientState(actor).PendingOrcCurse.Revision), Is.True);
             Assert.That(generosity.Zone, Is.EqualTo(CardZone.InDiscard));
         }
 

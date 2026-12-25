@@ -36,13 +36,46 @@ namespace Munchkin.Infrastructure.Networking
                 WriteCardId(writer, curse.ChosenTarget.Value);
                 WriteCards(writer, new[] { curse.Curse }, seats);
             }
+            WriteSeat(writer, state.DeathLootPicker, seats);
+            WriteSeat(writer, state.DeathLootVictim, seats);
+            var split = state.PendingExtraSplit;
+            writer.Write(split != null);
+            if (split != null)
+            {
+                WriteSeat(writer, split.Owner, seats);
+                WriteSeat(writer, split.Helper, seats);
+                writer.Write((ushort)Math.Max(0, split.BaseOwnerShare));
+                writer.Write((ushort)Math.Max(0, split.BaseHelperShare));
+                writer.Write((ushort)Math.Max(0, split.ExtraTreasures));
+                writer.Write((ushort)Math.Max(0, split.ProposedHelperExtra));
+                writer.Write(split.OwnerAccepted);
+                writer.Write(split.HelperAccepted);
+                writer.Write(split.Revision);
+            }
+            var thief = state.PendingThiefRoll;
+            writer.Write(thief != null);
+            if (thief != null)
+            {
+                WriteSeat(writer, thief.Thief, seats);
+                WriteSeat(writer, thief.Victim, seats);
+                WriteCardId(writer, thief.TargetItem.Value);
+                WriteText(writer, thief.TargetItemCardId);
+                writer.Write((byte)Math.Clamp(thief.Die, 1, 6));
+                writer.Write(thief.Revision);
+            }
         }
 
         private static void ReadRuleChoices(BinaryReader reader, IReadOnlyList<PlayerId> seats,
-            out PendingTreasureDrawState treasure, out PendingOrcCurseState curse)
+            out PendingTreasureDrawState treasure, out PendingOrcCurseState curse,
+            out PlayerId? deathLootPicker, out PlayerId? deathLootVictim,
+            out PendingExtraTreasureSplitState extraSplit, out PendingThiefRollState thiefRoll)
         {
             treasure = null;
             curse = null;
+            deathLootPicker = null;
+            deathLootVictim = null;
+            extraSplit = null;
+            thiefRoll = null;
             if (reader.ReadBoolean())
             {
                 var recipient = ReadSeat(reader, seats);
@@ -69,6 +102,36 @@ namespace Munchkin.Infrastructure.Networking
                     cards[0].Zone is CardZone.InDeck or CardZone.InDiscard or CardZone.ExiledFromMatch)
                     throw new InvalidDataException("Invalid Orc curse decision.");
                 curse = new PendingOrcCurseState(source.Value, target.Value, cards[0], chosen, revision, canPay);
+            }
+            deathLootPicker = ReadSeat(reader, seats);
+            deathLootVictim = ReadSeat(reader, seats);
+            if (reader.ReadBoolean())
+            {
+                var owner = ReadSeat(reader, seats);
+                var helper = ReadSeat(reader, seats);
+                int baseOwner = reader.ReadUInt16();
+                int baseHelper = reader.ReadUInt16();
+                int extra = reader.ReadUInt16();
+                int proposed = reader.ReadUInt16();
+                bool ownerAcc = reader.ReadBoolean();
+                bool helperAcc = reader.ReadBoolean();
+                int revision = reader.ReadInt32();
+                if (!owner.HasValue || !helper.HasValue || revision < 1 || proposed > extra)
+                    throw new InvalidDataException("Invalid extra treasure split.");
+                extraSplit = new PendingExtraTreasureSplitState(owner.Value, helper.Value, baseOwner, baseHelper,
+                    extra, proposed, ownerAcc, helperAcc, revision);
+            }
+            if (reader.ReadBoolean())
+            {
+                var thief = ReadSeat(reader, seats);
+                var victim = ReadSeat(reader, seats);
+                var item = new CardInstanceId(reader.ReadUInt16());
+                string itemCardId = ReadText(reader, 1024);
+                int die = reader.ReadByte();
+                int revision = reader.ReadInt32();
+                if (!thief.HasValue || !victim.HasValue || item.Value == 0 || die < 1 || die > 6 || revision < 1)
+                    throw new InvalidDataException("Invalid thief roll.");
+                thiefRoll = new PendingThiefRollState(thief.Value, victim.Value, item, itemCardId, die, revision);
             }
         }
     }

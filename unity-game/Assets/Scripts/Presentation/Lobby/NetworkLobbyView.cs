@@ -32,6 +32,8 @@ namespace Munchkin.Presentation.Lobby
         private readonly EventSubscription _errorSubscription;
         private ClientMatchState _state;
         private readonly VisualElement _chatRow;
+        private readonly DropdownField _chatTarget;
+        private readonly List<PlayerId?> _chatTargetIds = new List<PlayerId?>();
         private readonly Button _chatToggle;
         private bool _chatOpen;
         private Button _back;
@@ -248,14 +250,35 @@ namespace Munchkin.Presentation.Lobby
             root.Add(_messages);
             var chatRow = new VisualElement();
             chatRow.AddToClassList("row");
-            var chat = new TextField(text.Get("chat")) { maxLength = 240 };
+            _chatTargetIds.Add(null);
+            _chatTarget = new DropdownField(new List<string> { "Herkes" }, 0) { name = "chat-target" };
+            _chatTarget.style.minWidth = 110;
+            _chatTarget.style.marginRight = 4;
+            chatRow.Add(_chatTarget);
+            var chat = new TextField(text.Get("chat")) { maxLength = 240, name = "chat-input" };
             chat.style.flexGrow = 1;
-            chatRow.Add(chat);
-            chatRow.Add(HandDrawnButton("send", () =>
+            void SendChat()
             {
-                if (_commands.TrySend(new MatchCommand(MatchCommandKind.Chat, text: chat.value)))
+                string msg = chat.value;
+                if (string.IsNullOrWhiteSpace(msg)) return;
+                int idx = Math.Clamp(_chatTarget.index, 0, Math.Max(0, _chatTargetIds.Count - 1));
+                PlayerId? target = _chatTargetIds.Count > 0 ? _chatTargetIds[idx] : null;
+                if (_commands.TrySend(new MatchCommand(MatchCommandKind.Chat, target: target, text: msg)))
+                {
                     chat.value = "";
-            }, "btn_Default_Gold_Large", darkText: true));
+                    chat.schedule.Execute(() => chat.Focus());
+                }
+            }
+            chat.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode is UnityEngine.KeyCode.Return or UnityEngine.KeyCode.KeypadEnter)
+                {
+                    SendChat();
+                    evt.StopPropagation();
+                }
+            }, TrickleDown.TrickleDown);
+            chatRow.Add(chat);
+            chatRow.Add(HandDrawnButton("send", SendChat, "btn_Default_Gold_Large", darkText: true));
             root.Add(chatRow);
             _chatRow = chatRow;
             _commandError = new Label { name = "command-error", enableRichText = false, pickingMode = PickingMode.Ignore };
@@ -411,6 +434,7 @@ namespace Munchkin.Presentation.Lobby
                 _players.Add(card);
             }
             bool lobby = _state.TurnNumber == 0;
+            RefreshChatTargets(_state);
             SetTableVisible(!lobby);
             _ready.SetEnabled(lobby);
             _deliBaltaBtn.SetEnabled(lobby && _sessions.IsHost);
@@ -431,12 +455,51 @@ namespace Munchkin.Presentation.Lobby
             UpdateChat();
         }
 
+        private void RefreshChatTargets(ClientMatchState state)
+        {
+            if (_chatTarget == null || state == null) return;
+            PlayerId? previousTarget = _chatTarget.index >= 0 && _chatTarget.index < _chatTargetIds.Count
+                ? _chatTargetIds[_chatTarget.index] : null;
+            var choices = new List<string> { "Herkes" };
+            _chatTargetIds.Clear();
+            _chatTargetIds.Add(null);
+            foreach (ClientSeatState seat in state.Seats)
+            {
+                if (seat.Id == state.View.Viewer || seat.IsBot) continue;
+                choices.Add(seat.Name);
+                _chatTargetIds.Add(seat.Id);
+            }
+            int nextIndex = previousTarget.HasValue ? _chatTargetIds.IndexOf(previousTarget) : 0;
+            if (nextIndex < 0) nextIndex = 0;
+            _chatTarget.choices = choices;
+            _chatTarget.SetValueWithoutNotify(choices[nextIndex]);
+        }
+
         private void OnMessage(in MatchMessageReceivedEvent message)
         {
-            var label = new Label($"{message.Sender.Value}  {message.Text}") { enableRichText = false };
+            var senderId = message.Sender;
+            string senderName = _state?.Seats.FirstOrDefault(s => s.Id == senderId)?.Name ?? ("Oyuncu " + senderId.Value);
+            Label label;
+            if (message.Recipient.HasValue)
+            {
+                var recId = message.Recipient.Value;
+                string recName = _state?.Seats.FirstOrDefault(s => s.Id == recId)?.Name ?? ("Oyuncu " + recId.Value);
+                label = new Label($"[Fısılda] {senderName} → {recName}: {message.Text}") { enableRichText = false };
+                label.style.color = new UnityEngine.Color(0.85f, 0.72f, 1f);
+            }
+            else
+            {
+                label = new Label($"{senderName}: {message.Text}") { enableRichText = false };
+            }
+            label.style.whiteSpace = WhiteSpace.Normal;
             _messages.Add(label);
             if (_messages.childCount > 100)
                 _messages.RemoveAt(0);
+            _messages.schedule.Execute(() =>
+            {
+                if (_messages.contentContainer.childCount > 0)
+                    _messages.ScrollTo(_messages.contentContainer[_messages.contentContainer.childCount - 1]);
+            });
         }
 
         private void OnError(in MatchCommandRejectedEvent error)

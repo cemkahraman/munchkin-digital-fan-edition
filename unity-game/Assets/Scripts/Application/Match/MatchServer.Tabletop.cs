@@ -11,11 +11,46 @@ namespace Munchkin.Application.Match
         private long _movementSequence;
         private EventSubscription _movementSubscription;
 
+        private readonly Queue<(CardInstanceId CardId, PlayerId OwnerId)> _pendingAutoHoards =
+            new Queue<(CardInstanceId, PlayerId)>();
+        private bool _processingAutoHoards;
+
         private void OnCardMovement(in CardOwnershipOrZoneChangedEvent change)
         {
             OnTradeCardMovement(change);
             _cardMovements.Enqueue((++_movementSequence, TimerTicks, change));
             if (_cardMovements.Count > 64) _cardMovements.Dequeue();
+            if (change.NewZone == CardZone.InHand && change.NewOwnerId.HasValue && _deck != null &&
+                _deck.TryGetCard(change.CardId, out var moved) &&
+                moved.Definition.SpecialHandlerId == "hoard_draw_3_closed_announced")
+            {
+                _pendingAutoHoards.Enqueue((change.CardId, change.NewOwnerId.Value));
+            }
+        }
+
+        private void ProcessAutoHoards()
+        {
+            if (_processingAutoHoards || _deck == null || _characters == null || _pendingAutoHoards.Count == 0)
+                return;
+            _processingAutoHoards = true;
+            try
+            {
+                while (_pendingAutoHoards.Count > 0)
+                {
+                    var (cardId, ownerId) = _pendingAutoHoards.Dequeue();
+                    if (!_deck.TryGetCard(cardId, out var card) || card.Zone != CardZone.InHand || card.OwnerId != ownerId)
+                        continue;
+                    if (_deck.TryMove(cardId, CardZone.InDiscard, null, CardZoneChangeReason.VoluntaryDiscard))
+                    {
+                        _deck.Draw(CardDeckType.Treasure, ownerId, 3);
+                        ActionNotice = $"{SeatDisplayName(ownerId)} Zula! çekti — otomatik oynandı ve 3 kapalı Hazine kartı aldı!";
+                    }
+                }
+            }
+            finally
+            {
+                _processingAutoHoards = false;
+            }
         }
 
         private IReadOnlyList<CardMovementState> CreateMovements(ClientViewState view)

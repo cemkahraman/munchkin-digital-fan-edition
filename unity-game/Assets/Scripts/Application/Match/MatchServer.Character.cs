@@ -163,8 +163,9 @@ namespace Munchkin.Application.Match
                 : card.Definition.Slot == CardSlot.Hand1 ? 1 : 0;
             while (neededHands > 0)
             {
-                var remaining = active.Where(c => !conflicts.Contains(c)).Select(c => c.Definition).ToArray();
-                if (EquipmentSlotValidator.UsedHands(remaining) + neededHands <= EquipmentSlotValidator.HandCapacity(remaining))
+                var remaining = active.Where(c => !conflicts.Contains(c)).ToArray();
+                if (EquipmentSlotValidator.UsedHands(remaining.Select(c => c.Definition)) + neededHands <=
+                    EquipmentSlotValidator.HandCapacity(remaining, HasCursedThingy))
                     break;
 
                 CardInstance candidate = active.FirstOrDefault(c => !conflicts.Contains(c) && !HasCursedThingy(c.Id) &&
@@ -181,10 +182,10 @@ namespace Munchkin.Application.Match
             if (conflicts.Count == 0)
                 return false;
 
-            var projected = active.Where(c => !conflicts.Contains(c)).Select(c => c.Definition).Append(card.Definition).ToArray();
+            var projected = active.Where(c => !conflicts.Contains(c)).Append(card).ToArray();
             int bigLimit = Math.Max(1, active.Count(c => !conflicts.Contains(c) &&
                 c.Definition.IsBig && c.Definition.CountsTowardBigLimit && HasCursedThingy(c.Id)));
-            if (!EquipmentSlotValidator.Allows(projected, state.IsDwarf, bigLimit))
+            if (!EquipmentSlotValidator.Allows(projected, state.IsDwarf, HasCursedThingy, bigLimit))
                 return false;
 
             for (int i = 0; i < conflicts.Count - 1; i++)

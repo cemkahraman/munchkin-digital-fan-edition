@@ -146,6 +146,12 @@ namespace Munchkin.Application.Match
                 _characters[step.Player].SetResolvedLevel(Math.Max(1, _characters[step.Player].Level - 2));
                 result = "Ka\u00e7t\u0131; Hortlak Karde\u015fler nedeniyle 2 seviye kaybetti";
             }
+            else if (step.Monster.Definition.CardId == "base_king_tut" && _characters[step.Player].Level > 3)
+            {
+                _characters[step.Player].SetResolvedLevel(Math.Max(1, _characters[step.Player].Level - 2));
+                if (escaped)
+                    result = "Kaçtı; Kral Tut nedeniyle 2 seviye kaybetti";
+            }
             _settlingCombat = true; _collectEscapeDeaths = true;
             try
             {

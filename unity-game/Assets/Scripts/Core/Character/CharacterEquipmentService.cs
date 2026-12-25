@@ -56,7 +56,9 @@ namespace Munchkin.Core.Character
             bool forced = false, CardZoneChangeReason forcedReason = CardZoneChangeReason.Curse)
         {
             state.Bind(_deck);
-            if ((!forced && !AllowsVoluntaryChange(state, in context)) ||
+            bool allowedVoluntary = context.AllowsVoluntaryAction(state.Id) &&
+                !state.NeedsRaceChoice && !state.NeedsClassChoice;
+            if ((!forced && !allowedVoluntary) ||
                 !TryOwnEquipment(state, id, out CardInstance old) || old.Zone != CardZone.Equipped || IsExempt(id))
                 return false;
 
@@ -128,8 +130,9 @@ namespace Munchkin.Core.Character
         public bool NeedsHandChoice(CharacterState state)
         {
             state.Bind(_deck);
-            var active = ActiveDefinitions(state);
-            return EquipmentSlotValidator.UsedHands(active) > EquipmentSlotValidator.HandCapacity(active);
+            var active = Active(state).ToArray();
+            return EquipmentSlotValidator.UsedHands(active.Select(c => c.Definition)) >
+                EquipmentSlotValidator.HandCapacity(active, _lockedItem);
         }
 
         /// <summary>Keeps one Big item and folds the excess, even during a forced combat pause.</summary>
@@ -158,8 +161,9 @@ namespace Munchkin.Core.Character
             if (ids.Count != fold.Count || choices.Length != ids.Count)
                 return false;
 
-            var remaining = active.Where(card => !ids.Contains(card.Id)).Select(card => card.Definition).ToArray();
-            return EquipmentSlotValidator.UsedHands(remaining) <= EquipmentSlotValidator.HandCapacity(remaining) &&
+            var remaining = active.Where(card => !ids.Contains(card.Id)).ToArray();
+            return EquipmentSlotValidator.UsedHands(remaining.Select(card => card.Definition)) <=
+                EquipmentSlotValidator.HandCapacity(remaining, _lockedItem) &&
                 FoldChoice(state, choices);
         }
 
@@ -180,8 +184,8 @@ namespace Munchkin.Core.Character
             int bigItemLimit = Math.Max(1, active.Count(item =>
                 EquipmentSlotValidator.UsesBigSlot(item.Definition) && _lockedItem?.Invoke(item.Id) == true));
             if (!CardBonusCalculator.RestrictionsMet(card.Definition, in identity) ||
-                !EquipmentSlotValidator.Allows(active.Select(item => item.Definition).Append(card.Definition).ToArray(),
-                    state.IsDwarf, bigItemLimit))
+                !EquipmentSlotValidator.Allows(active.Append(card).ToArray(),
+                    state.IsDwarf, _lockedItem, bigItemLimit))
                 return false;
 
             moves.Add(new CardZoneMove(id, CardZone.Equipped, state.Id));

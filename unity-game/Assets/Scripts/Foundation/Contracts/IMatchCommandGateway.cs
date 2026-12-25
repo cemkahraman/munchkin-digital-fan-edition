@@ -14,7 +14,8 @@ namespace Munchkin.Foundation.Contracts
         OfferCombatHelp, RespondCombatHelp, SellItems, PlayCurse, UseClassAbility,
         RespondCombatVictory, PlayGoUpLevel, ModifyEscapeDie, PlayGarageSale, ClericResurrect, PlaySpecialCard,
         ProposeTrade, RespondTrade, BeginTrade, UpdateTradeOffer, ConfirmTrade, RejectTrade, CancelTrade, ResolveTreasureDraw, ResolveOrcCurse,
-        OpenMapPreview, ApplyMapOrder, CancelMapOrder
+        OpenMapPreview, ApplyMapOrder, CancelMapOrder,
+        ProposeExtraTreasureSplit, RespondExtraTreasureSplit, ResolveThiefRoll
     }
 
     public enum ClassAbilityKind : byte
@@ -144,6 +145,52 @@ namespace Munchkin.Foundation.Contracts
         public const int AvatarCount = 6;
     }
 
+    public sealed class PendingExtraTreasureSplitState
+    {
+        public PendingExtraTreasureSplitState(PlayerId owner, PlayerId helper, int baseOwnerShare, int baseHelperShare,
+            int extraTreasures, int proposedHelperExtra, bool ownerAccepted, bool helperAccepted, int revision)
+        {
+            Owner = owner;
+            Helper = helper;
+            BaseOwnerShare = baseOwnerShare;
+            BaseHelperShare = baseHelperShare;
+            ExtraTreasures = extraTreasures;
+            ProposedHelperExtra = proposedHelperExtra;
+            OwnerAccepted = ownerAccepted;
+            HelperAccepted = helperAccepted;
+            Revision = revision;
+        }
+        public PlayerId Owner { get; }
+        public PlayerId Helper { get; }
+        public int BaseOwnerShare { get; }
+        public int BaseHelperShare { get; }
+        public int ExtraTreasures { get; }
+        public int ProposedHelperExtra { get; }
+        public bool OwnerAccepted { get; }
+        public bool HelperAccepted { get; }
+        public int Revision { get; }
+    }
+
+    public sealed class PendingThiefRollState
+    {
+        public PendingThiefRollState(PlayerId thief, PlayerId victim, CardInstanceId targetItem,
+            string targetItemCardId, int die, int revision)
+        {
+            Thief = thief;
+            Victim = victim;
+            TargetItem = targetItem;
+            TargetItemCardId = targetItemCardId ?? string.Empty;
+            Die = die;
+            Revision = revision;
+        }
+        public PlayerId Thief { get; }
+        public PlayerId Victim { get; }
+        public CardInstanceId TargetItem { get; }
+        public string TargetItemCardId { get; }
+        public int Die { get; }
+        public int Revision { get; }
+    }
+
     public sealed class ClientMatchState
     {
         public ClientMatchState(ClientViewState view, IEnumerable<ClientSeatState> seats, TurnPhase phase,
@@ -151,7 +198,9 @@ namespace Munchkin.Foundation.Contracts
             CombatState combat = null, IEnumerable<PublicPileState> piles = null, string notice = "",
             IEnumerable<CardMovementState> movements = null, PendingTradeOffer pendingTrade = null,
             TradeSessionState tradeSession = null, IEnumerable<TradeDeliveryState> tradeDeliveries = null,
-            PendingTreasureDrawState pendingTreasureDraw = null, PendingOrcCurseState pendingOrcCurse = null)
+            PendingTreasureDrawState pendingTreasureDraw = null, PendingOrcCurseState pendingOrcCurse = null,
+            PlayerId? deathLootPicker = null, PlayerId? deathLootVictim = null,
+            PendingExtraTreasureSplitState pendingExtraSplit = null, PendingThiefRollState pendingThiefRoll = null)
         {
             View = view ?? throw new ArgumentNullException(nameof(view));
             Seats = Array.AsReadOnly(seats.ToArray());
@@ -170,6 +219,10 @@ namespace Munchkin.Foundation.Contracts
             PendingOrcCurse = pendingOrcCurse;
             TradeSession = tradeSession;
             TradeDeliveries = Array.AsReadOnly((tradeDeliveries ?? Array.Empty<TradeDeliveryState>()).ToArray());
+            DeathLootPicker = deathLootPicker;
+            DeathLootVictim = deathLootVictim;
+            PendingExtraSplit = pendingExtraSplit;
+            PendingThiefRoll = pendingThiefRoll;
         }
         public ClientViewState View { get; }
         public IReadOnlyList<ClientSeatState> Seats { get; }
@@ -188,12 +241,16 @@ namespace Munchkin.Foundation.Contracts
         public ClientMatchState WithClocks(long reactionRemaining, long escapeRemaining) =>
             new ClientMatchState(View, Seats, Phase, ActivePlayer, TurnNumber, reactionRemaining, escapeRemaining,
                 CharityExcess, Combat, Piles, Notice, Movements, PendingTrade, TradeSession, TradeDeliveries,
-                PendingTreasureDraw, PendingOrcCurse);
+                PendingTreasureDraw, PendingOrcCurse, DeathLootPicker, DeathLootVictim, PendingExtraSplit, PendingThiefRoll);
 
         public PendingTreasureDrawState PendingTreasureDraw { get; }
         public PendingOrcCurseState PendingOrcCurse { get; }
         public TradeSessionState TradeSession { get; }
         public IReadOnlyList<TradeDeliveryState> TradeDeliveries { get; }
+        public PlayerId? DeathLootPicker { get; }
+        public PlayerId? DeathLootVictim { get; }
+        public PendingExtraTreasureSplitState PendingExtraSplit { get; }
+        public PendingThiefRollState PendingThiefRoll { get; }
     }
 
     public readonly struct ClientMatchStateChangedEvent
@@ -204,17 +261,20 @@ namespace Munchkin.Foundation.Contracts
 
     public readonly struct MatchMessageReceivedEvent
     {
-        public MatchMessageReceivedEvent(PlayerId sender, MatchCommandKind kind, string text, int value)
+        public MatchMessageReceivedEvent(PlayerId sender, MatchCommandKind kind, string text, int value,
+            PlayerId? recipient = null)
         {
             Sender = sender;
             Kind = kind;
             Text = text;
             Value = value;
+            Recipient = recipient;
         }
         public PlayerId Sender { get; }
         public MatchCommandKind Kind { get; }
         public string Text { get; }
         public int Value { get; }
+        public PlayerId? Recipient { get; }
     }
 
     public readonly struct MatchCommandRejectedEvent

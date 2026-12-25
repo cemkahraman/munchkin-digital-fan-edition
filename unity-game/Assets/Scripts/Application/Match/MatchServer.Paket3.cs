@@ -156,7 +156,10 @@ namespace Munchkin.Application.Match
                 return false;
             bool protectedTarget = requester != target &&
                 CurseOriginFilter.IsBlocked(CurseOrigin.PlayerPlayed, ActiveProtectionCards(target));
-            if (!protectedTarget && _characters[target].Races.Contains("orc") && _characters[target].Level > 1)
+            bool targetIsOrc = _characters[target].Races.Contains("orc") && _characters[target].Level > 1;
+            bool anyWishingRing = _deck.Cards.Any(c => c.Zone == CardZone.InHand && c.OwnerId.HasValue &&
+                !IsAwaitingRespawn(c.OwnerId.Value) && c.Definition.SpecialHandlerId == "cancel_any_curse");
+            if (!protectedTarget && (targetIsOrc || anyWishingRing))
                 return BeginOrcCurse(requester, target, cardId, chosenTarget);
             if (!TryApplyCurseEffect(card, requester, target, out string notice, chosenTarget, CurseOrigin.PlayerPlayed))
             {
@@ -305,8 +308,10 @@ namespace Munchkin.Application.Match
                 if (item != null)
                 {
                     if (!TryApplyCursedThingy(item.Id)) return false;
+                    _equipment.Reconcile(targetState);
+                    UpdateCombatChoice(true);
                     InvalidateTradeDelivery(item.Id, "Lanet nedeniyle teslim edilemedi.");
-                    notice = $"{targetName} üzerinde {title}: {item.Definition.TitleTr} lanetlendi (bonus 0).";
+                    notice = $"{targetName} üzerinde {title}: {item.Definition.TitleTr} lanetlendi (bonus/özellik 0).";
                 }
                 else
                 {
@@ -326,18 +331,19 @@ namespace Munchkin.Application.Match
             }
             if (def.CardId == "base_income_tax" || def.SpecialHandlerId == "curse_income_tax")
             {
-                CardInstance highest = _deck.Cards.Where(c => c.OwnerId == target &&
+                CardInstance chosen = _deck.Cards.Where(c => c.OwnerId == target &&
                         c.Zone is CardZone.Equipped or CardZone.InBackpack &&
                         (c.Definition.GoldValue ?? 0) > 0)
                     .OrderByDescending(c => c.Definition.GoldValue.Value)
-                    .ThenBy(c => c.Id.Value).FirstOrDefault();
-                int tax = highest?.Definition.GoldValue ?? 0;
-                if (highest != null)
+                    .ThenBy(c => c.Id.Value)
+                    .FirstOrDefault(c => chosenTarget.Value == 0 || c.Id == chosenTarget);
+                int tax = chosen?.Definition.GoldValue ?? 0;
+                if (chosen != null)
                 {
-                    if (highest.Zone == CardZone.Equipped)
-                        _equipment.TryRemoveEquipped(targetState, highest.Id, in context, forced: true, forcedReason: CardZoneChangeReason.Curse);
+                    if (chosen.Zone == CardZone.Equipped)
+                        _equipment.TryRemoveEquipped(targetState, chosen.Id, in context, forced: true, forcedReason: CardZoneChangeReason.Curse);
                     else
-                        _deck.TryMove(highest.Id, CardZone.InDiscard, null);
+                        _deck.TryMove(chosen.Id, CardZone.InDiscard, null);
                 }
                 if (tax > 0)
                 {
@@ -642,6 +648,36 @@ namespace Munchkin.Application.Match
 
             if (def.SpecialHandlerId == "cancel_any_curse")
             {
+                if (IsOrcCursePending && _pendingOrcCurse != null &&
+                    _deck.TryGetCard(_pendingOrcCurse.Curse.Id, out CardInstance pendingCurse) &&
+                    pendingCurse.Zone == CardZone.Resolving)
+                {
+                    if (!_deck.TryMove(cardId, CardZone.InDiscard, null, CardZoneChangeReason.VoluntaryDiscard))
+                        return false;
+                    _deck.TryMove(pendingCurse.Id, CardZone.InDiscard, null);
+                    _pendingOrcCurse = null;
+                    if (_orcPausedCombatClock)
+                    {
+                        _combatClockStart = TimerTicks;
+                        _combatClockPaused = false;
+                    }
+                    _escapeStarted = TimerTicks;
+                    if (_orcPausedReactions) _reactions?.Resume(restartWindow: false);
+                    _orcPausedCombatClock = false;
+                    _orcPausedReactions = false;
+                    string cancelNotice = $"{actorName} Dilek Yüzüğü ile {pendingCurse.Definition.TitleTr} lanetini iptal etti!";
+                    if (_turn.Phase == TurnPhase.CombatSubflow && _combat != null)
+                    {
+                        BeginSingleCombat(refresh: true);
+                        SetCombatStage(_combat.Stage, notice: cancelNotice);
+                    }
+                    else
+                    {
+                        ActionNotice = cancelNotice;
+                    }
+                    return RecordAcceptedAction(requester, true);
+                }
+
                 if (_turn.Phase == TurnPhase.KickOpenTheDoor && _revealedDoor.HasValue &&
                     _deck.TryGetCard(_revealedDoor.Value, out CardInstance revealed) &&
                     revealed.Zone == CardZone.RevealedOnTable &&

@@ -45,6 +45,11 @@ namespace Munchkin.Application.Match
         private bool _combatDoublePlayer;
         private PlayerId? _combatHelper;
         private int _combatHelperTreasureShare;
+        private int _agreedBaseTreasures;
+        private PendingExtraTreasureSplitState _pendingExtraSplit;
+        private int _extraSplitRevision;
+        private PendingThiefRollState _pendingThiefRoll;
+        private int _thiefRollRevision;
         private PlayerId? _pendingHelper;
         private int _pendingTreasureOffer;
         private readonly List<string> _combatEnhancerIds = new List<string>();
@@ -81,6 +86,8 @@ namespace Munchkin.Application.Match
                 _combatDoublePlayer = false;
                 _combatHelper = null;
                 _combatHelperTreasureShare = 0;
+                _agreedBaseTreasures = 0;
+                _pendingExtraSplit = null;
                 _pendingHelper = null;
                 _pendingTreasureOffer = 0;
                 _combatEnhancerIds.Clear();
@@ -196,7 +203,46 @@ namespace Munchkin.Application.Match
                 _escapeStepIndex, _escapeSteps.Count, CurrentEscapeStep?.Title ?? string.Empty, _escapeResults.Skip(Math.Max(0, _escapeResults.Count - 12)),
                 CurrentEscapeStep == null ? (bool?)null : EscapeStepSucceeds(CurrentEscapeStep, refresh ? previous.Die : 0));
             ActionNotice = string.Empty;
-            if (_combat.Stage == CombatStage.Decision) ResolveOrcRatsDeparture();
+            if (_combat.Stage == CombatStage.Decision)
+            {
+                ResolveOrcRatsDeparture();
+                EnforceNecrophobiaIfNeeded();
+            }
+        }
+
+        private bool _enforcingNecrophobia;
+
+        private void EnforceNecrophobiaIfNeeded()
+        {
+            if (_enforcingNecrophobia || _turn?.Phase != TurnPhase.CombatSubflow || _combat == null || _settlingCombat || !HasUndeadCombatMonster())
+                return;
+            _enforcingNecrophobia = true;
+            try
+            {
+                if (_combatHelper.HasValue && _necrophobiaCurse.Contains(_combatHelper.Value))
+                {
+                    string helperName = SeatDisplayName(_combatHelper.Value);
+                    _combatHelper = null;
+                    _combatHelperTreasureShare = 0;
+                    _agreedBaseTreasures = 0;
+                    BeginSingleCombat(refresh: true);
+                    SetCombatStage(_combat.Stage, notice: $"{helperName} Ölü Korkusu laneti nedeniyle Yaşayan Ölü savaşından cezasız ayrıldı.");
+                }
+                if (_necrophobiaCurse.Contains(_combat.Owner) &&
+                    _combat.Stage is CombatStage.Decision or CombatStage.VictoryWindow)
+                {
+                    _reactions = null;
+                    _helpRequested = false;
+                    _helpOffers.Clear();
+                    _pendingHelper = null;
+                    _pendingTreasureOffer = 0;
+                    ForceEscapeRollNow($"{SeatDisplayName(_combat.Owner)} Ölü Korkusu laneti nedeniyle Yaşayan Ölü ile savaşamıyor ve otomatik kaçış zarı atıyor!");
+                }
+            }
+            finally
+            {
+                _enforcingNecrophobia = false;
+            }
         }
 
         public bool TryPlayCombatCard(PlayerId actor, CardInstanceId cardId, int targetSide, CardInstanceId otherCard = default, PlayerId? targetPlayer = null)
@@ -493,6 +539,8 @@ namespace Munchkin.Application.Match
                 _reactions = null;
                 _combatHelper = null;
                 _combatHelperTreasureShare = 0;
+                _agreedBaseTreasures = 0;
+                _pendingExtraSplit = null;
                 _pendingHelper = null;
                 _pendingTreasureOffer = 0;
                 _helpRequested = false;
@@ -684,7 +732,7 @@ namespace Munchkin.Application.Match
             _helpOffers.Clear();
             foreach (LobbySeat seat in Lobby.Seats)
             {
-                if (seat.Id == actor || GetSeatControl(seat.Id) != SeatControl.PermanentBot || IsAwaitingRespawn(seat.Id))
+                if (seat.Id == actor || !IsBotControlled(seat.Id) || IsAwaitingRespawn(seat.Id))
                     continue;
                 if (isUndead && _necrophobiaCurse.Contains(seat.Id))
                     continue;
@@ -727,6 +775,7 @@ namespace Munchkin.Application.Match
 
             _combatHelper = bidder;
             _combatHelperTreasureShare = share;
+            _agreedBaseTreasures = _combat.Treasures;
             _helpRequested = false;
             _helpOffers.Clear();
             BeginSingleCombat(refresh: true);
@@ -748,29 +797,33 @@ namespace Munchkin.Application.Match
             if (HasActiveMonsterHandler("lust_monster_require_opposite_sex_helper") &&
                 _characters[target].Gender == _characters[actor].Gender)
                 return false;
+            if (HasUndeadCombatMonster() && (_necrophobiaCurse.Contains(actor) || _necrophobiaCurse.Contains(target)))
+                return false;
             if (HasEquippedHandler(actor, "kneepads_of_allure_forced_helper_elf_can_win_owner_cannot") &&
                 treasureShare == 0 && _characters[target].Level > _characters[actor].Level)
             {
                 _combatHelper = target;
                 _combatHelperTreasureShare = 0;
+                _agreedBaseTreasures = _combat.Treasures;
                 _forcedKneepadsHelper = true;
+                _helpRequested = false;
+                _helpOffers.Clear();
                 BeginSingleCombat(refresh: true);
                 SetCombatStage(_combat.Stage, notice: $"{SeatDisplayName(actor)} Cezbedici Dizlikler ile {SeatDisplayName(target)} oyuncusunu yardıma zorladı!");
                 return RecordAcceptedAction(actor, true);
             }
-            if (HasUndeadCombatMonster() && (_necrophobiaCurse.Contains(actor) || _necrophobiaCurse.Contains(target)))
-                return false;
 
             string actorName = Lobby.Seats.Where(s => s.Id == actor).Select(s => s.Name).FirstOrDefault() ?? "Oyuncu";
             string targetName = Lobby.Seats.Where(s => s.Id == target).Select(s => s.Name).FirstOrDefault() ?? "Oyuncu";
 
-            if (GetSeatControl(target) == SeatControl.PermanentBot)
+            if (IsBotControlled(target))
             {
                 bool accept = treasureShare >= 1 || _characters[target].IsElf || _combat.Treasures == 0;
                 if (accept)
                 {
                     _combatHelper = target;
                     _combatHelperTreasureShare = treasureShare;
+                    _agreedBaseTreasures = _combat.Treasures;
                     BeginSingleCombat(refresh: true);
                     SetCombatStage(_combat.Stage, notice: $"{targetName} yardımı kabul etti ({treasureShare} hazine)!");
                 }
@@ -804,6 +857,7 @@ namespace Munchkin.Application.Match
             {
                 _combatHelper = responder;
                 _combatHelperTreasureShare = offer;
+                _agreedBaseTreasures = _combat.Treasures;
                 BeginSingleCombat(refresh: true);
                 SetCombatStage(_combat.Stage, notice: $"{responderName} savaşa katıldı ({offer} hazine)!");
             }
@@ -1080,6 +1134,47 @@ namespace Munchkin.Application.Match
             _thiefStealNonce++;
             var rng = new SeededRng(_matchSeed ^ ((ulong)_thiefStealNonce * 0x9E3779B97F4A7C15UL) ^ (ulong)actor.Value);
             int die = rng.NextInt(6) + 1;
+            bool hasLoadedDie = _deck.Cards.Any(c => c.OwnerId == actor && c.Zone == CardZone.InHand &&
+                c.Definition.SpecialHandlerId == "loaded_die_set_face");
+            if (hasLoadedDie)
+            {
+                _pendingThiefRoll = new PendingThiefRollState(actor, victim, targetItem.Id,
+                    targetItem.Definition.CardId, die, ++_thiefRollRevision);
+                ActionNotice = $"{SeatDisplayName(actor)} hırsızlık için {die} attı. Hileli Zar oynayabilir veya sonucu kabul edebilir.";
+                return RecordAcceptedAction(actor, true);
+            }
+            return ResolveThiefStealOutcome(actor, victim, targetItem, die);
+        }
+
+        public bool TryResolveThiefRoll(PlayerId actor, CardInstanceId loadedDieCard, int newFace, int revision)
+        {
+            var pending = _pendingThiefRoll;
+            if (pending == null || pending.Thief != actor || pending.Revision != revision ||
+                !CanControlSeat(actor) || IsAwaitingRespawn(actor))
+                return false;
+            if (!_deck.TryGetCard(pending.TargetItem, out CardInstance targetItem))
+            {
+                _pendingThiefRoll = null;
+                return false;
+            }
+            int die = pending.Die;
+            if (loadedDieCard.Value != 0)
+            {
+                if (newFace is < 1 or > 6 ||
+                    !_deck.TryGetCard(loadedDieCard, out CardInstance dieCard) ||
+                    dieCard.OwnerId != actor || dieCard.Zone != CardZone.InHand ||
+                    dieCard.Definition.SpecialHandlerId != "loaded_die_set_face" ||
+                    !_deck.TryMove(loadedDieCard, CardZone.InDiscard, null, CardZoneChangeReason.VoluntaryDiscard))
+                    return false;
+                die = newFace;
+            }
+            _pendingThiefRoll = null;
+            return ResolveThiefStealOutcome(actor, pending.Victim, targetItem, die);
+        }
+
+        private bool ResolveThiefStealOutcome(PlayerId actor, PlayerId victim, CardInstance targetItem, int die)
+        {
+            CharacterState actorState = _characters[actor];
             string actorName = SeatDisplayName(actor);
             string victimName = SeatDisplayName(victim);
 
@@ -1226,11 +1321,9 @@ namespace Munchkin.Application.Match
 
             if (actor != _combat.Owner) return false;
 
-            if (actorState.Level <= 4 && !actorState.IsElf &&
-                TryRemoveMonsterByHandler(null, out int remSquid, out _, "base_squidzilla"))
+            if (TrySkipNonPursuingMonsters(actorState, out string skipNotice))
             {
-                if (remSquid == 0) ForceEscapeSuccess(actor, "Kalamarzilla ile sava\u015fmadan ge\u00e7tin. \u00d6d\u00fcl yok.");
-                else { BeginSingleCombat(refresh: true); SetCombatStage(CombatStage.Decision, notice: "Kalamarzilla sava\u015fmadan ge\u00e7ildi."); }
+                SetCombatStage(_combat.Stage, notice: skipNotice);
                 return RecordAcceptedAction(actor, true);
             }
 
@@ -1295,6 +1388,54 @@ namespace Munchkin.Application.Match
             return false;
         }
 
+        private static bool MonsterIgnoresPlayer(CardDefinition monster, CharacterState actor) =>
+            monster?.MonsterData?.WillNotPursueLevelLte is int maxLv &&
+            actor.Level <= maxLv &&
+            !(monster.CardId == "base_squidzilla" && actor.IsElf);
+
+        private bool TrySkipNonPursuingMonsters(CharacterState actorState, out string notice)
+        {
+            notice = string.Empty;
+            var ignored = _deck.Cards.Where(c => c.Zone == CardZone.InCombat &&
+                c.Definition.Category == CardCategory.Monster &&
+                MonsterIgnoresPlayer(c.Definition, actorState)).ToArray();
+            var ignoredCopies = _virtualCombatMonsters.Where(copy =>
+                _deck.TryGetCard(copy.TemplateMonsterId, out CardInstance template) &&
+                MonsterIgnoresPlayer(template.Definition, actorState)).ToArray();
+            if (ignored.Length == 0 && ignoredCopies.Length == 0) return false;
+
+            var names = new List<string>();
+            foreach (CardInstance m in ignored)
+            {
+                names.Add(m.Definition.TitleTr);
+                _deck.TryMove(m.Id, CardZone.InDiscard, null);
+            }
+            foreach (VirtualCombatMonster v in ignoredCopies)
+            {
+                names.Add(v.TitleTr);
+                _virtualCombatMonsters.Remove(v);
+            }
+            string joined = string.Join(", ", names);
+            if (ActiveCombatMonsterCount() == 0)
+            {
+                _reactions = null;
+                _escapeActive = false;
+                if (_combatStartedFromKickDoor && _turn.TryReturnToLootOrTroubleFromCombat())
+                {
+                    notice = $"{joined} sana saldırmıyor. Odayı yağmalayabilir veya bela arayabilirsin.";
+                    SetCombatStage(CombatStage.Escaped, notice: notice);
+                    return true;
+                }
+                ForceEscapeSuccess(actorState.Id, $"{joined} sana saldırmıyor. Ödül yok.");
+                notice = $"{joined} sana saldırmıyor. Ödül yok.";
+                return true;
+            }
+            BeginSingleCombat(refresh: true);
+            notice = $"{joined} sana saldırmıyor; kalan canavarlarla savaş devam ediyor.";
+            SetCombatStage(CombatStage.Decision, notice: notice);
+            return true;
+        }
+
         private bool TryRemoveMonsterByHandler(string handlerId, out int remainingCount) =>
             TryRemoveMonsterByHandler(handlerId, out remainingCount, out _);
 
@@ -1342,6 +1483,8 @@ namespace Munchkin.Application.Match
         public bool TryChooseCombatVictory(PlayerId actor, int encounter)
         {
             if (!CanDecideCombat(actor, encounter) || !_combat.CanWin)
+                return false;
+            if (HasUndeadCombatMonster() && _necrophobiaCurse.Contains(_combat.Owner))
                 return false;
             if (HasActiveMonsterId("base_squidzilla") && HasEquippedHandler(_combat.Owner, "jam_and_flee_vs_squidzilla"))
                 return false;
@@ -1581,6 +1724,24 @@ namespace Munchkin.Application.Match
             {
                 notice = specialNotice;
             }
+            else if (monster.Definition.CardId == "base_king_tut")
+            {
+                var context = new CharacterActionContext(owner.Id, TurnPhase.CombatSubflow);
+                foreach (CardInstance hc in _deck.Cards.Where(c => c.OwnerId == owner.Id && c.Zone == CardZone.InHand).ToArray())
+                    _deck.TryMove(hc.Id, CardZone.InDiscard, null, CardZoneChangeReason.BadStuff);
+                foreach (CardInstance eq in _deck.Cards.Where(c => c.OwnerId == owner.Id &&
+                    c.Zone is (CardZone.Equipped or CardZone.InBackpack) &&
+                    c.Definition.Category == CardCategory.Equipment).ToArray())
+                {
+                    if (eq.Zone == CardZone.Equipped)
+                        _equipment.TryRemoveEquipped(owner, eq.Id, in context, forced: true, forcedReason: CardZoneChangeReason.BadStuff);
+                    else
+                        _deck.TryMove(eq.Id, CardZone.InDiscard, null, CardZoneChangeReason.BadStuff);
+                }
+                notice = owner.Level > 3
+                    ? "Kötü sonuç — Kral Tut: 2 seviye (Sv>3), eldeki tüm kartlar ve masadaki tüm eşyalar kaybedildi."
+                    : "Kötü sonuç — Kral Tut: eldeki tüm kartlar ve masadaki tüm eşyalar kaybedildi.";
+            }
             else if (monster.Definition.CardId == "base_wight_brothers")
             {
                 owner.SetResolvedLevel(1);
@@ -1816,6 +1977,17 @@ namespace Munchkin.Application.Match
             // Commit the outcome before events from drawing rewards can re-enter the authority.
             if (_combatHelper.HasValue)
             {
+                if (!_forcedKneepadsHelper && _combat.Treasures > _agreedBaseTreasures)
+                {
+                    int baseHelper = Math.Min(_agreedBaseTreasures, Math.Max(0, _combatHelperTreasureShare));
+                    int baseOwner = Math.Max(0, _agreedBaseTreasures - baseHelper);
+                    int extra = _combat.Treasures - _agreedBaseTreasures;
+                    _pendingExtraSplit = new PendingExtraTreasureSplitState(_combat.Owner, _combatHelper.Value,
+                        baseOwner, baseHelper, extra, extra / 2, false, false, ++_extraSplitRevision);
+                    SetCombatStage(CombatStage.Won,
+                        notice: $"Zafer! +{extra} ilave hazine için {SeatDisplayName(_combat.Owner)} ve {SeatDisplayName(_combatHelper.Value)} paylaşım yapıyor.");
+                    return;
+                }
                 int helperShare = Math.Min(_combat.Treasures, Math.Max(0, _combatHelperTreasureShare));
                 int ownerShare = Math.Max(0, _combat.Treasures - helperShare);
                 PlayerId helperId = _combatHelper.Value;
@@ -1825,6 +1997,54 @@ namespace Munchkin.Application.Match
             }
             SetCombatStage(CombatStage.Won, notice: "Zafer! Seviye ve hazine sunucuda uygulandı.");
             _deck.Draw(CardDeckType.Treasure, _combat.Owner, _combat.Treasures);
+        }
+
+        public bool TryProposeExtraTreasureSplit(PlayerId actor, int helperExtra, int revision)
+        {
+            var split = _pendingExtraSplit;
+            if (split == null || split.Revision != revision || !CanControlSeat(actor) ||
+                (actor != split.Owner && actor != split.Helper) ||
+                helperExtra < 0 || helperExtra > split.ExtraTreasures)
+                return false;
+            bool ownerAcc = actor == split.Owner;
+            bool helperAcc = actor == split.Helper;
+            _pendingExtraSplit = new PendingExtraTreasureSplitState(split.Owner, split.Helper,
+                split.BaseOwnerShare, split.BaseHelperShare, split.ExtraTreasures,
+                helperExtra, ownerAcc, helperAcc, ++_extraSplitRevision);
+            ActionNotice = $"{SeatDisplayName(actor)} ilave hazine teklifi sundu: Savaşçı +{split.ExtraTreasures - helperExtra}, Yardımcı +{helperExtra}.";
+            return RecordAcceptedAction(actor, true);
+        }
+
+        public bool TryRespondExtraTreasureSplit(PlayerId actor, bool accept, int revision)
+        {
+            var split = _pendingExtraSplit;
+            if (split == null || split.Revision != revision || !CanControlSeat(actor) ||
+                (actor != split.Owner && actor != split.Helper))
+                return false;
+            if (!accept)
+            {
+                _pendingExtraSplit = new PendingExtraTreasureSplitState(split.Owner, split.Helper,
+                    split.BaseOwnerShare, split.BaseHelperShare, split.ExtraTreasures,
+                    split.ProposedHelperExtra, false, false, ++_extraSplitRevision);
+                ActionNotice = $"{SeatDisplayName(actor)} ilave hazine teklifini reddetti. Yeni teklif bekleniyor.";
+                return RecordAcceptedAction(actor, true);
+            }
+            bool ownerAcc = split.OwnerAccepted || actor == split.Owner;
+            bool helperAcc = split.HelperAccepted || actor == split.Helper;
+            if (ownerAcc && helperAcc)
+            {
+                int totalOwner = split.BaseOwnerShare + (split.ExtraTreasures - split.ProposedHelperExtra);
+                int totalHelper = split.BaseHelperShare + split.ProposedHelperExtra;
+                _pendingExtraSplit = null;
+                ActionNotice = $"İlave hazine paylaşıldı! Toplam: {SeatDisplayName(split.Owner)} {totalOwner}, {SeatDisplayName(split.Helper)} {totalHelper}.";
+                QueueOpenTreasureRewards(split.Owner, totalOwner, split.Helper, totalHelper, finishCombat: _finishAfterOpenTreasure);
+                return RecordAcceptedAction(actor, true);
+            }
+            _pendingExtraSplit = new PendingExtraTreasureSplitState(split.Owner, split.Helper,
+                split.BaseOwnerShare, split.BaseHelperShare, split.ExtraTreasures,
+                split.ProposedHelperExtra, ownerAcc, helperAcc, ++_extraSplitRevision);
+            ActionNotice = $"{SeatDisplayName(actor)} ilave hazine teklifini onayladı.";
+            return RecordAcceptedAction(actor, true);
         }
 
         private IReadOnlyList<PublicPileState> CreatePublicPiles()

@@ -28,6 +28,31 @@ namespace Munchkin.Presentation.Tabletop
             page.AddToClassList("detail-page");
             page.Add(new Label("Dilek Yüzüğü — Kaldırılacak tek laneti seç"));
             var list = new ScrollView();
+            if (_state.PendingOrcCurse != null)
+            {
+                var pDef = _definition(_state.PendingOrcCurse.Curse);
+                var cancelPending = new Button(() =>
+                {
+                    if (_commands.TrySend(new MatchCommand(MatchCommandKind.PlaySpecialCard, ring.Id))) CloseDetail();
+                }) { name = "ring-cancel-pending-curse", text = "Gelen Laneti İptal Et: " + (pDef?.TitleTr ?? _state.PendingOrcCurse.Curse.CardId) };
+                StyleTableButton(cancelPending, "btn_Default_Green_Large");
+                list.Add(cancelPending);
+            }
+            if (_state.Phase == TurnPhase.KickOpenTheDoor)
+            {
+                var revealedCurse = _state.View.Cards.FirstOrDefault(c =>
+                    c.Zone == CardZone.RevealedOnTable && _definition(c)?.Category == CardCategory.Curse);
+                if (revealedCurse.Id.Value != 0)
+                {
+                    var rcDef = _definition(revealedCurse);
+                    var cancelDoor = new Button(() =>
+                    {
+                        if (_commands.TrySend(new MatchCommand(MatchCommandKind.PlaySpecialCard, ring.Id))) CloseDetail();
+                    }) { name = "ring-cancel-door-curse", text = "Masadaki Laneti İptal Et: " + (rcDef?.TitleTr ?? revealedCurse.CardId) };
+                    StyleTableButton(cancelDoor, "btn_Default_Green_Large");
+                    list.Add(cancelDoor);
+                }
+            }
             foreach (var seat in _state.Seats.Where(seat => !seat.Dead))
             {
                 var target = seat.Id;
@@ -94,11 +119,14 @@ namespace Munchkin.Presentation.Tabletop
                 if (card.Id.Value != 0)
                     page.Add(new Label("Seçilen hedef: " + (_definition(card)?.TitleTr ?? card.CardId)) { enableRichText = false });
             }
+            var viewerRing = state.View.Cards.FirstOrDefault(c =>
+                c.OwnerId == state.View.Viewer && c.Zone == CardZone.InHand &&
+                _definition(c)?.SpecialHandlerId == "cancel_any_curse");
             if (state.View.Viewer != pending.Target)
                 page.Add(new Label(target + " laneti kabul edip etmeyeceğine karar veriyor."));
             else
             {
-                page.Add(new Label("Lanet henüz uygulanmadı. Kabul edebilir veya 1 seviye ödeyerek iptal edebilirsin."));
+                page.Add(new Label("Lanet henüz uygulanmadı. Kabul edebilir, Ork isen 1 seviye ödeyebilir veya Dilek Yüzüğü ile iptal edebilirsin."));
                 void Resolve(bool pay)
                 {
                     GameAudio.Play(SoundEffect.CardPlay);
@@ -108,10 +136,22 @@ namespace Munchkin.Presentation.Tabletop
                 var accept = new Button(() => Resolve(false)) { name = "orc-curse-accept", text = "Laneti kabul et" };
                 StyleTableButton(accept, "btn_Default_Red");
                 page.Add(accept);
-                var pay = new Button(() => Resolve(true)) { name = "orc-curse-pay", text = "1 seviye öde — Laneti iptal et" };
-                pay.SetEnabled(pending.CanPay);
-                StyleTableButton(pay, "btn_Default_Green_Large");
-                page.Add(pay);
+                if (pending.CanPay)
+                {
+                    var pay = new Button(() => Resolve(true)) { name = "orc-curse-pay", text = "1 seviye öde — Laneti iptal et" };
+                    StyleTableButton(pay, "btn_Default_Green_Large");
+                    page.Add(pay);
+                }
+            }
+            if (viewerRing.Id.Value != 0)
+            {
+                var ringBtn = new Button(() =>
+                {
+                    GameAudio.Play(SoundEffect.CardPlay);
+                    _commands.TrySend(new MatchCommand(MatchCommandKind.PlaySpecialCard, viewerRing.Id));
+                }) { name = "orc-curse-wishing-ring", text = "Dilek Yüzüğü ile Laneti İptal Et" };
+                StyleTableButton(ringBtn, "btn_Default_Green_Large");
+                page.Add(ringBtn);
             }
             _detail.Add(page);
             _detail.style.display = DisplayStyle.Flex;

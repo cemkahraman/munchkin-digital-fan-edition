@@ -170,6 +170,9 @@ namespace Munchkin.Presentation.Tabletop
             UpdateLiveTradeUi(state);
             UpdateClericRewardUi(state);
             UpdateOrcCurseUi(state);
+            UpdateExtraTreasureUi(state);
+            UpdateThiefRollUi(state);
+            UpdateActionLog(state);
             RenderDeckDecisions(state);
             if (previous != null)
             {
@@ -546,7 +549,8 @@ namespace Munchkin.Presentation.Tabletop
                 }
                 var encounterRow = CardRow(_publicCards, card);
                 encounterRow.AddToClassList("encounter-card");
-                if (state.Phase == TurnPhase.DeathLooting && card.Zone == CardZone.RevealedOnTable)
+                if (state.Phase == TurnPhase.DeathLooting && card.Zone == CardZone.RevealedOnTable &&
+                    (!state.DeathLootPicker.HasValue || state.DeathLootPicker == state.View.Viewer))
                     AddButton(encounterRow, "table_take_loot", () => Send(MatchCommandKind.TakeDeathLoot, card.Id));
             }
             foreach (PublicPileState pile in state.Piles) AddPile(pile);
@@ -554,6 +558,15 @@ namespace Munchkin.Presentation.Tabletop
                 _publicCards.Add(new Label(_text.Get("table_empty")));
             _actions.Clear();
             AddLiveTradeDeliveryButton(state);
+            if (state.Phase == TurnPhase.DeathLooting)
+            {
+                string victimName = state.Seats.FirstOrDefault(s => s.Id == state.DeathLootVictim)?.Name ?? "Oyuncu";
+                string pickerName = state.Seats.FirstOrDefault(s => s.Id == state.DeathLootPicker)?.Name ?? "—";
+                var lootLbl = new Label($"Ölüm Yağması: {victimName} — Sıradaki: {pickerName}") { name = "death-loot-status", enableRichText = false };
+                lootLbl.style.color = new Color(1f, 0.85f, 0.45f);
+                lootLbl.style.marginRight = 8;
+                _actions.Add(lootLbl);
+            }
             // Ensure any dynamically added action buttons get Munchkin styling right after render.
             _actions.schedule.Execute(() =>
             {
@@ -582,7 +595,25 @@ namespace Munchkin.Presentation.Tabletop
                         var revDef = revealed.Id.Value != 0 ? _definition(revealed) : null;
                         string doorKey = revDef != null && (revDef.Category == CardCategory.Curse || revDef.SpecialHandlerId == "divine_intervention")
                             ? "resolve_door_curse" : "resolve_door_take_hand";
-                        _actions.Add(new Button(() => Send(MatchCommandKind.ResolveDoor)) { name = "resolve_door", text = _text.Get(doorKey) });
+                        _actions.Add(new Button(() =>
+                        {
+                            if (revDef != null && revDef.Category == CardCategory.Curse && CurseTargetRules.RequiresCardTarget(revDef))
+                                OpenDoorCurseChoiceModal(revealed);
+                            else
+                                Send(MatchCommandKind.ResolveDoor);
+                        }) { name = "resolve_door", text = _text.Get(doorKey) });
+                        if (revDef != null && revDef.Category == CardCategory.Curse)
+                        {
+                            var doorRing = ownHand.FirstOrDefault(c => _definition(c)?.SpecialHandlerId == "cancel_any_curse");
+                            if (doorRing.Id.Value != 0)
+                            {
+                                _actions.Add(new Button(() =>
+                                {
+                                    GameAudio.Play(SoundEffect.CardPlay);
+                                    _commands.TrySend(new MatchCommand(MatchCommandKind.PlaySpecialCard, doorRing.Id));
+                                }) { name = "door-cancel-wishing-ring", text = "Dilek Yüzüğü ile İptal Et" });
+                            }
+                        }
                         bool isViewerOrc = state.View.Cards.Any(c =>
                             c.OwnerId == state.View.Viewer && c.Zone == CardZone.Equipped &&
                             _definition(c)?.SpecialHandlerId == "race_orc");
@@ -628,6 +659,27 @@ namespace Munchkin.Presentation.Tabletop
                                     }) { name = "combat-ask-help", text = _text.Get("combat_ask_help") };
                                     askBtn.style.marginLeft = 8;
                                     _actions.Add(askBtn);
+                                }
+                                bool hasKneepads = state.View.Cards.Any(c =>
+                                    c.OwnerId == state.View.Viewer && c.Zone == CardZone.Equipped && !c.Cursed &&
+                                    _definition(c)?.SpecialHandlerId == "kneepads_of_allure_forced_helper_elf_can_win_owner_cannot");
+                                if (hasKneepads)
+                                {
+                                    int myLv = state.Seats.FirstOrDefault(s => s.Id == state.View.Viewer)?.Level ?? 1;
+                                    var kpTargets = state.Seats.Where(s => s.Id != state.View.Viewer && !s.Dead && s.Level > myLv).ToArray();
+                                    if (kpTargets.Length > 0)
+                                    {
+                                        var kpBtn = new Button(() =>
+                                        {
+                                            GameAudio.Play(SoundEffect.CardPlay);
+                                            if (kpTargets.Length == 1)
+                                                _commands.TrySend(new MatchCommand(MatchCommandKind.OfferCombatHelp, target: kpTargets[0].Id, value: 0));
+                                            else
+                                                OpenKneepadsTargetPicker(kpTargets);
+                                        }) { name = "kneepads-force-help", text = "Cezbedici Dizlikler (Zorla Yardım)" };
+                                        kpBtn.style.marginLeft = 6;
+                                        _actions.Add(kpBtn);
+                                    }
                                 }
                                 else if (state.Combat.HelpRequested)
                                 {
@@ -1783,9 +1835,10 @@ namespace Munchkin.Presentation.Tabletop
                 }
             }
 
-            var activeEquipped = equipped.Where(c => !c.Cursed && !c.Cheated && !c.HirelingCarried).ToArray();
-            int handCapacity = Math.Max(0, 2 + activeEquipped.Sum(c => _definition(c)?.HandSlotDelta ?? 0));
-            var handItems = activeEquipped
+            var activeForCapacity = equipped.Where(c => !c.Cursed && !c.Cheated && !c.HirelingCarried).ToArray();
+            var activeForHands = equipped.Where(c => !c.Cheated && !c.HirelingCarried).ToArray();
+            int handCapacity = Math.Max(0, 2 + activeForCapacity.Sum(c => _definition(c)?.HandSlotDelta ?? 0));
+            var handItems = activeForHands
                 .Where(c => _definition(c)?.Slot is (CardSlot.Hand1 or CardSlot.Hand2))
                 .ToArray();
             int usedHands = handItems.Sum(c => _definition(c).Slot == CardSlot.Hand2 ? 2 : 1);
@@ -2033,16 +2086,22 @@ namespace Munchkin.Presentation.Tabletop
             bool showBackstab = !isFighter && equippedClasses.Contains("class_thief") &&
                 combat.Stage is CombatStage.Decision or CombatStage.VictoryWindow && ownHand.Length > 0;
 
+            int viewerLvNow = state.Seats.FirstOrDefault(seat => seat.Id == state.View.Viewer)?.Level ?? 1;
+            bool viewerIsElf = state.View.Cards.Any(identity => identity.OwnerId == state.View.Viewer &&
+                identity.Zone == CardZone.Equipped && _definition(identity)?.SpecialHandlerId == "race_elf");
             bool showMonsterSpecial = combat.Owner == state.View.Viewer &&
                 combat.Stage == CombatStage.Decision &&
-                combatMonsters.Any(m => _definition(m)?.SpecialHandlerId is
-                    "amazon_skip_female_grant_treasure" or "lawyers_skip_thief_swap_2" or
-                    "stoned_golem_non_halfling_can_wave_and_pass" or "cleric_chase_away_for_treasure" or
-                    "plague_rats_flee_from_orc" or "psycho_squirrel_skip_female_or_spiked_codpiece" ||
-                 (m.CardId == "base_squidzilla" &&
-                  (state.Seats.FirstOrDefault(seat => seat.Id == state.View.Viewer)?.Level ?? 1) <= 4 &&
-                  !state.View.Cards.Any(identity => identity.OwnerId == state.View.Viewer &&
-                      identity.Zone == CardZone.Equipped && _definition(identity)?.SpecialHandlerId == "race_elf")));
+                combatMonsters.Any(m =>
+                {
+                    var mDef = _definition(m);
+                    if (mDef?.SpecialHandlerId is
+                        "amazon_skip_female_grant_treasure" or "lawyers_skip_thief_swap_2" or
+                        "stoned_golem_non_halfling_can_wave_and_pass" or "cleric_chase_away_for_treasure" or
+                        "plague_rats_flee_from_orc" or "psycho_squirrel_skip_female_or_spiked_codpiece")
+                        return true;
+                    return mDef?.MonsterData?.WillNotPursueLevelLte is int maxLv &&
+                        viewerLvNow <= maxLv && !(m.CardId == "base_squidzilla" && viewerIsElf);
+                });
             VisibleCard ratStick = state.View.Cards.FirstOrDefault(c =>
                 c.OwnerId == state.View.Viewer && c.Zone is (CardZone.Equipped or CardZone.InBackpack) &&
                 _definition(c)?.SpecialHandlerId == "rat_on_a_stick_escape_lte_8");
@@ -3751,6 +3810,7 @@ namespace Munchkin.Presentation.Tabletop
             ResetLiveTradeUi();
             ResetClericRewardUi();
             ResetOrcCurseUi();
+            ResetExtraUi();
             ResetDeckDecisions();
             CloseDetail();
             CloseSettings();
@@ -3786,6 +3846,7 @@ namespace Munchkin.Presentation.Tabletop
             ResetLiveTradeUi();
             ResetClericRewardUi();
             ResetOrcCurseUi();
+            ResetExtraUi();
             ResetDeckDecisions();
             _torchAnim?.Pause();
             _torchAnim = null;

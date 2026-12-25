@@ -27,10 +27,13 @@ namespace Munchkin.Application.Match
             }
             _orcPausedReactions = _reactions != null && !_reactions.IsPaused;
             _reactions?.Pause();
+            bool canPay = _characters.TryGetValue(target, out var ch) && ch.Races.Contains("orc") && ch.Level > 1;
             _pendingOrcCurse = new PendingOrcCurseState(source, target,
                 new VisibleCard(card.Id, card.Definition.CardId, source, CardZone.Resolving, card.DeckType),
-                chosenTarget, ++_orcCurseRevision, true);
-            ActionNotice = SeatDisplayName(target) + " Ork yeteneği için karar veriyor: laneti kabul et veya 1 seviye öde.";
+                chosenTarget, ++_orcCurseRevision, canPay);
+            ActionNotice = canPay
+                ? SeatDisplayName(target) + " Ork yeteneği veya Dilek Yüzüğü için karar veriyor: laneti kabul et, 1 seviye öde ya da Dilek Yüzüğü kullan."
+                : SeatDisplayName(target) + " gelen " + card.Definition.TitleTr + " laneti için karar veriyor (Dilek Yüzüğü ile iptal edilebilir).";
             return RecordAcceptedAction(source, true);
         }
 

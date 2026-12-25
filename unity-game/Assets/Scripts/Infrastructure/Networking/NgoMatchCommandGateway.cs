@@ -157,6 +157,11 @@ namespace Munchkin.Infrastructure.Networking
             _events.Publish(new MatchMessageReceivedEvent(new PlayerId(sender), (MatchCommandKind)kind, text.ToString(), value));
         }
 
+        [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server, DeferLocal = true)]
+        private void WhisperRpc(int sender, int recipient, FixedString4096Bytes text, RpcParams rpcParams = default) =>
+            _events.Publish(new MatchMessageReceivedEvent(new PlayerId(sender), MatchCommandKind.Chat, text.ToString(), 0,
+                new PlayerId(recipient)));
+
         private void ReceiveCommand(ulong client, byte[] bytes)
         {
             if (_authority == null || !_manager.IsServer || !_registry.TryResolveClient(client, out PlayerId sender))
@@ -381,8 +386,23 @@ namespace Munchkin.Infrastructure.Networking
                 if (!_guard.TryReserveOutgoing(wireBytes))
                     break;
                 _messages.Dequeue();
-                MessageRpc(message.Sender.Value, (byte)message.Command.Kind, new FixedString4096Bytes(message.Command.Text),
-                    message.Command.Value);
+                if (message.Command.Kind == MatchCommandKind.Chat && message.Command.Target.HasValue)
+                {
+                    PlayerId recipient = message.Command.Target.Value;
+                    var targets = new List<ulong>(2);
+                    if (_registry.TryGetClient(message.Sender, out ulong senderClient))
+                        targets.Add(senderClient);
+                    if (recipient != message.Sender && _registry.TryGetClient(recipient, out ulong recipientClient))
+                        targets.Add(recipientClient);
+                    if (targets.Count > 0)
+                        WhisperRpc(message.Sender.Value, recipient.Value, new FixedString4096Bytes(message.Command.Text),
+                            RpcTarget.Group(targets.ToArray(), RpcTargetUse.Temp));
+                }
+                else
+                {
+                    MessageRpc(message.Sender.Value, (byte)message.Command.Kind, new FixedString4096Bytes(message.Command.Text),
+                        message.Command.Value);
+                }
             }
             FlushNamed(_pendingSaves, SaveMessage, false);
             FlushNamed(_pendingStates, StateMessage, true);

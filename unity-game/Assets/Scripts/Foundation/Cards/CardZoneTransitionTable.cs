@@ -14,16 +14,16 @@ namespace Munchkin.Foundation.Cards
                     return destination is CardZone.InHand or CardZone.RevealedOnTable;
                 case CardZone.InHand:
                     return destination is CardZone.Equipped or CardZone.InBackpack or CardZone.Resolving
-                        or CardZone.InCombat or CardZone.InHand or CardZone.InDiscard;
+                        or CardZone.InCombat or CardZone.InHand or CardZone.InDiscard or CardZone.RevealedOnTable;
                 case CardZone.RevealedOnTable:
                     return destination is CardZone.InCombat or CardZone.Resolving or CardZone.Equipped
                         or CardZone.InHand or CardZone.InDiscard or CardZone.ExiledFromMatch;
                 case CardZone.Equipped:
                     return destination is CardZone.InBackpack or CardZone.InHand or CardZone.InDiscard
-                        or CardZone.ExiledFromMatch;
+                        or CardZone.ExiledFromMatch or CardZone.RevealedOnTable;
                 case CardZone.InBackpack:
                     return destination is CardZone.Equipped or CardZone.InHand or CardZone.InBackpack
-                        or CardZone.InDiscard or CardZone.ExiledFromMatch;
+                        or CardZone.InDiscard or CardZone.ExiledFromMatch or CardZone.RevealedOnTable;
                 case CardZone.InCombat:
                     return destination is CardZone.InDiscard or CardZone.Equipped or CardZone.ExiledFromMatch;
                 case CardZone.Resolving:

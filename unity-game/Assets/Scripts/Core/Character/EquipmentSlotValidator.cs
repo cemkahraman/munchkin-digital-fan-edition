@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Munchkin.Foundation.Cards;
 using Munchkin.Foundation.Contracts;
 
 namespace Munchkin.Core.Character
@@ -8,6 +9,20 @@ namespace Munchkin.Core.Character
     /// <summary>Validates physical slots independently of deck mutation.</summary>
     public static class EquipmentSlotValidator
     {
+        /// <summary>Checks one complete loadout for slot and active Big item limits, respecting cursed hand modifiers.</summary>
+        public static bool Allows(IReadOnlyList<CardInstance> active, bool isDwarf, Func<CardInstanceId, bool> isCursed, int bigItemLimit = 1)
+        {
+            var defs = active.Select(c => c.Definition).ToArray();
+            return FitsSingleSlot(defs, CardSlot.Head) && FitsSingleSlot(defs, CardSlot.Armor) &&
+                FitsSingleSlot(defs, CardSlot.Footwear) && FitsOverlay(defs, CardOverlaySlot.OverHead, CardSlot.Head) &&
+                FitsOverlay(defs, CardOverlaySlot.OverArmor, CardSlot.Armor) &&
+                UsedHands(defs) <= HandCapacity(active, isCursed) && (isDwarf || CountBigItems(defs) <= bigItemLimit);
+        }
+
+        /// <summary>Returns the hand capacity after active, non-cursed modifiers.</summary>
+        public static int HandCapacity(IEnumerable<CardInstance> active, Func<CardInstanceId, bool> isCursed) =>
+            Math.Max(0, 2 + active.Where(card => isCursed?.Invoke(card.Id) != true).Sum(card => card.Definition.HandSlotDelta));
+
         /// <summary>Checks one complete loadout for slot and active Big item limits.</summary>
         public static bool Allows(IReadOnlyList<CardDefinition> active, bool isDwarf, int bigItemLimit = 1) =>
             FitsSingleSlot(active, CardSlot.Head) && FitsSingleSlot(active, CardSlot.Armor) &&

@@ -9,7 +9,7 @@ namespace Munchkin.Foundation.Contracts
             "base_lose_headgear" or "base_lose_armor" or "base_lose_footgear" or "db_big_feet" or
             "base_lose_a_big_item" or "db_lose_a_big_item" or "base_lose_a_small_item" or "db_lose_a_small_item" or
             "base_truly_obnoxious_curse" or "base_lose_your_class" or "base_lose_your_race" or
-            "base_change_class" or "base_change_race" or "db_cursed_thingy";
+            "base_change_class" or "base_change_race" or "db_cursed_thingy" or "base_income_tax";
 
         public static bool Matches(CardDefinition curse, CardDefinition candidate, CardZone zone, bool cursed = false)
         {
@@ -28,6 +28,7 @@ namespace Munchkin.Foundation.Contracts
                 "base_lose_your_class" or "base_change_class" => equipped && candidate.Category == CardCategory.Class,
                 "base_lose_your_race" or "base_change_race" => equipped && candidate.Category == CardCategory.Race,
                 "db_cursed_thingy" => tableItem && equipped && !cursed,
+                "base_income_tax" => tableItem && (candidate.GoldValue ?? 0) > 0,
                 _ => false
             };
         }

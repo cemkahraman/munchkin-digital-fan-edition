@@ -60,6 +60,7 @@ namespace Munchkin.Application.Match
             InitializeDeath(deck, turn, matchSeed);
             InitializeSession(matchSeed, catalog);
             Lobby.Start();
+            ProcessAutoHoards();
             return true;
         }
 
@@ -142,7 +143,9 @@ namespace Munchkin.Application.Match
                 _combat, CreatePublicPiles(), ActionNotice, _deck == null ? null : CreateMovements(view),
                 _pendingTrade != null && (recipient == _pendingTrade.From || recipient == _pendingTrade.To) ? _pendingTrade : null,
                 CreateTradeSessionState(recipient), CreateTradeDeliveries(recipient),
-                CreatePendingTreasureDrawState(), CreatePendingOrcCurseState(recipient));
+                CreatePendingTreasureDrawState(), CreatePendingOrcCurseState(recipient),
+                _deathLooting?.CurrentPicker, _deathLooting?.CurrentVictim,
+                _pendingExtraSplit, _pendingThiefRoll);
         }
 
         private CardInstanceId? GetAttachedHostId(CardInstanceId cardId)
@@ -162,7 +165,9 @@ namespace Munchkin.Application.Match
                 return false;
             if (_handoff != null && _handoff.GetControl(sender) != SeatControl.ConnectedHuman)
                 return false;
-            return ApplySeatCommand(sender, command);
+            bool result = ApplySeatCommand(sender, command);
+            ProcessAutoHoards();
+            return result;
         }
 
         private bool ApplySeatCommand(PlayerId sender, MatchCommand command)
@@ -171,7 +176,11 @@ namespace Munchkin.Application.Match
                 return false;
             if (IsTreasureDrawPending && command.Kind is not (MatchCommandKind.ResolveTreasureDraw or
                 MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
-            if (IsOrcCursePending && command.Kind is not (MatchCommandKind.ResolveOrcCurse or
+            if (IsOrcCursePending && command.Kind is not (MatchCommandKind.ResolveOrcCurse or MatchCommandKind.PlaySpecialCard or
+                MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
+            if (_pendingExtraSplit != null && command.Kind is not (MatchCommandKind.ProposeExtraTreasureSplit or MatchCommandKind.RespondExtraTreasureSplit or
+                MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
+            if (_pendingThiefRoll != null && command.Kind is not (MatchCommandKind.ResolveThiefRoll or
                 MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
             if (IsMapDecisionPending && command.Kind is not (MatchCommandKind.ApplyMapOrder or
                 MatchCommandKind.CancelMapOrder or MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
@@ -236,7 +245,13 @@ namespace Munchkin.Application.Match
                     return command.Target.HasValue && TryProposeTrade(sender, command.Target.Value, command.Card, command.OtherCard);
                 case MatchCommandKind.RespondTrade:
                     return TryRespondTrade(sender, command.Value == 1);
-                case MatchCommandKind.ResolveDoor: return TryResolveRevealedDoor(sender);
+                case MatchCommandKind.ResolveDoor: return TryResolveRevealedDoor(sender, command.Card);
+                case MatchCommandKind.ProposeExtraTreasureSplit:
+                    return TryProposeExtraTreasureSplit(sender, command.Value, (int)command.Seed);
+                case MatchCommandKind.RespondExtraTreasureSplit:
+                    return TryRespondExtraTreasureSplit(sender, command.Value == 1, (int)command.Seed);
+                case MatchCommandKind.ResolveThiefRoll:
+                    return TryResolveThiefRoll(sender, command.Card, command.Value, (int)command.Seed);
                 case MatchCommandKind.LookForTrouble: return TryLookForTrouble(sender, command.Card);
                 case MatchCommandKind.LootRoom: return TryLootTheRoom(sender);
                 case MatchCommandKind.EndTurn: return TryEndTurn(sender);

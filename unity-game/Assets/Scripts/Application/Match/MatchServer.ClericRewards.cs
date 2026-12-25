@@ -34,10 +34,7 @@ namespace Munchkin.Application.Match
             return null;
         }
 
-        private bool CanResurrectTreasure(PlayerId actor) =>
-            _characters.TryGetValue(actor, out var character) && character.IsCleric &&
-            !IsAwaitingRespawn(actor) && ResurrectionTreasure() != null &&
-            _deck.Cards.Any(card => card.OwnerId == actor && card.Zone == CardZone.InHand);
+        private bool CanResurrectTreasure(PlayerId actor) => false;
 
         internal PendingTreasureDrawState CreatePendingTreasureDrawState()
         {

@@ -364,11 +364,13 @@ namespace Munchkin.Tests.EditMode.Match
             Assert.That(server.TryApplyCommand(actor, new MatchCommand(MatchCommandKind.PlaySpecialCard, hoard.Id)), Is.True);
             Assert.That(deck.Cards.Count(c => c.OwnerId == actor && c.Zone == CardZone.InHand), Is.EqualTo(handBefore - 1 + 3));
 
-            // Wand of Dowsing (retrieve hoard from discard)
+            // Wand of Dowsing (retrieve hoard from discard -> Zula! auto-plays and draws 3 closed treasures)
+            int handBeforeWand = deck.Cards.Count(c => c.OwnerId == actor && c.Zone == CardZone.InHand);
             CardInstance wand = deck.Cards.First(c => c.Definition.CardId == "base_wand_of_dowsing");
             ForceZone(deck, wand, CardZone.InHand, actor);
             Assert.That(server.TryApplyCommand(actor, new MatchCommand(MatchCommandKind.PlaySpecialCard, wand.Id, hoard.Id)), Is.True);
-            Assert.That(hoard.Zone, Is.EqualTo(CardZone.InHand));
+            Assert.That(hoard.Zone, Is.EqualTo(CardZone.InDiscard));
+            Assert.That(deck.Cards.Count(c => c.OwnerId == actor && c.Zone == CardZone.InHand), Is.EqualTo(handBeforeWand + 3));
 
             // Wishing Ring (clear active curse)
             var chickenSet = (HashSet<PlayerId>)typeof(MatchServer).GetField("_chickenOnHead", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(server);

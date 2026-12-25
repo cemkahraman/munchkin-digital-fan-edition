@@ -49,7 +49,6 @@ namespace Munchkin.Tests.EditMode.Match
                 foreach (var seat in Server.Lobby.Seats)
                     Assert.That(Server.TrySetPreparationReady(seat.Id, true), Is.True);
                 var turn = (TurnStateMachine)typeof(MatchServer).GetField("_turn", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Server);
-                // Reward settlement is isolated from combat strength; all hands and discard piles remain real.
                 typeof(TurnStateMachine).GetField("<Phase>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
                     .SetValue(turn, TurnPhase.CombatSubflow);
             }
@@ -70,8 +69,6 @@ namespace Munchkin.Tests.EditMode.Match
             }
 
             internal int HandCount(PlayerId seat) => Deck.Cards.Count(c => c.OwnerId == seat && c.Zone == CardZone.InHand);
-            internal CardInstance Cost(PlayerId seat) => Deck.Cards.First(c => c.OwnerId == seat && c.Zone == CardZone.InHand);
-            internal PendingTreasureDrawState Pending => Server.CreateClientState(Owner).PendingTreasureDraw;
 
             internal bool Queue(int ownerCount, int helperCount = 0, bool finishCombat = true)
             {
@@ -96,146 +93,53 @@ namespace Munchkin.Tests.EditMode.Match
         }
 
         [Test]
-        public void ClericChoosesTopDiscardWithOwnHandCostThenCanDrawTheNextRewardNormally()
+        public void ClericResurrectionIsDisabledForTreasureRewardsAndDrawsDirectly()
         {
-            using var fixture = new Fixture();
-            var topFirst = fixture.DiscardTreasures(2);
-            int handBefore = fixture.HandCount(Owner);
-            Assert.That(fixture.Queue(2), Is.True);
-            var pending = fixture.Pending;
-            Assert.That(pending.Recipient, Is.EqualTo(Owner));
-            Assert.That(pending.Remaining, Is.EqualTo(2));
-            Assert.That(pending.CanResurrect, Is.True);
-            Assert.That(pending.ResurrectCard.Value.Id, Is.EqualTo(topFirst[0].Id));
-            var payment = fixture.Cost(Owner);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, payment.Id, pending.Revision), Is.True);
-            Assert.That(payment.Zone, Is.EqualTo(CardZone.InDiscard));
-            Assert.That(topFirst[0].Zone, Is.EqualTo(CardZone.InHand));
-            Assert.That(topFirst[0].OwnerId, Is.EqualTo(Owner));
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(handBefore));
-            pending = fixture.Pending;
-            Assert.That(pending.Remaining, Is.EqualTo(1));
-            Assert.That(pending.ResurrectCard.Value.Id, Is.EqualTo(topFirst[1].Id));
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, revision: pending.Revision), Is.True);
-            Assert.That(fixture.Server.IsTreasureDrawPending, Is.False);
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(handBefore + 1));
-            Assert.That(fixture.Server.CurrentTurnPhase, Is.EqualTo(TurnPhase.PostActionAndTradeGate));
-            Assert.That(fixture.Server.ActionNotice, Does.Contain(topFirst[0].Definition.TitleTr));
+            using var f = new Fixture(ownerCleric: true);
+            var discard = f.DiscardTreasures(2);
+            int before = f.HandCount(Owner);
+            Assert.That(f.Queue(2, 0, finishCombat: true), Is.False);
+            Assert.That(f.Server.IsTreasureDrawPending, Is.False);
+            Assert.That(f.HandCount(Owner), Is.EqualTo(before + 2));
+            Assert.That(discard[0].Zone, Is.EqualTo(CardZone.InDiscard));
+            Assert.That(f.Server.CurrentTurnPhase, Is.EqualTo(TurnPhase.PostActionAndTradeGate));
         }
 
         [Test]
-        public void ResurrectionCostsNeverBecomeResurrectionCandidatesInTheSameRewardBatch()
+        public void OwnerAndClericHelperBothReceiveExactTreasureCountsWithoutPause()
         {
-            using var fixture = new Fixture();
-            var original = fixture.DiscardTreasures(1).Single();
-            var payment = fixture.Cost(Owner);
-            int before = fixture.HandCount(Owner);
-            Assert.That(fixture.Queue(3), Is.True);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, payment.Id, fixture.Pending.Revision), Is.True);
-            Assert.That(original.OwnerId, Is.EqualTo(Owner));
-            Assert.That(payment.Zone, Is.EqualTo(CardZone.InDiscard));
-            Assert.That(fixture.Server.IsTreasureDrawPending, Is.False,
-                "Once the original discard snapshot is exhausted, the remaining rewards are ordinary draws.");
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(before + 2));
-            Assert.That(fixture.Deck.ReadDiscard(payment.DeckType).Any(c => c.Id == payment.Id), Is.True);
+            using var f = new Fixture(ownerCleric: false, helperCleric: true);
+            var discard = f.DiscardTreasures(2);
+            int ownerBefore = f.HandCount(Owner);
+            int helperBefore = f.HandCount(Helper);
+            Assert.That(f.Queue(2, 1, finishCombat: true), Is.False);
+            Assert.That(f.Server.IsTreasureDrawPending, Is.False);
+            Assert.That(f.HandCount(Owner), Is.EqualTo(ownerBefore + 2));
+            Assert.That(f.HandCount(Helper), Is.EqualTo(helperBefore + 1));
+            Assert.That(discard[0].Zone, Is.EqualTo(CardZone.InDiscard));
+            Assert.That(f.Server.CurrentTurnPhase, Is.EqualTo(TurnPhase.PostActionAndTradeGate));
         }
 
         [Test]
-        public void OwnerCompletesAllRewardChoicesBeforeTheClericHelperReceivesAChoice()
+        public void MidFightRewardDoesNotFinishRemainingCombat()
         {
-            using var fixture = new Fixture(helperCleric: true);
-            var top = fixture.DiscardTreasures(3)[0];
-            int ownerBefore = fixture.HandCount(Owner), helperBefore = fixture.HandCount(Helper);
-            Assert.That(fixture.Queue(2, 1), Is.True);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Helper, revision: fixture.Pending.Revision), Is.False);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, revision: fixture.Pending.Revision), Is.True);
-            Assert.That(fixture.Pending.Recipient, Is.EqualTo(Owner));
-            Assert.That(fixture.Pending.Remaining, Is.EqualTo(1));
-            Assert.That(fixture.HandCount(Helper), Is.EqualTo(helperBefore));
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, revision: fixture.Pending.Revision), Is.True);
-            Assert.That(fixture.Pending.Recipient, Is.EqualTo(Helper));
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(ownerBefore + 2));
-            var payment = fixture.Cost(Helper);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Helper, payment.Id, fixture.Pending.Revision), Is.True);
-            Assert.That(top.OwnerId, Is.EqualTo(Helper));
-            Assert.That(fixture.HandCount(Helper), Is.EqualTo(helperBefore));
-            Assert.That(fixture.Server.IsTreasureDrawPending, Is.False);
+            using var f = new Fixture(ownerCleric: true);
+            f.DiscardTreasures(1);
+            int before = f.HandCount(Owner);
+            Assert.That(f.Queue(1, 0, finishCombat: false), Is.False);
+            Assert.That(f.HandCount(Owner), Is.EqualTo(before + 1));
+            Assert.That(f.Server.CurrentTurnPhase, Is.EqualTo(TurnPhase.CombatSubflow));
         }
 
         [Test]
-        public void WrongActorWrongCostAndStaleRevisionCannotPayOrReceiveTwice()
+        public void ClericBotReceivesOrdinaryTreasureRewardsWithoutPendingChoice()
         {
-            using var fixture = new Fixture();
-            var top = fixture.DiscardTreasures(2)[0];
-            var payment = fixture.Cost(Owner);
-            var foreignPayment = fixture.Cost(Observer);
-            Assert.That(fixture.Queue(2), Is.True);
-            int revision = fixture.Pending.Revision;
-            int before = fixture.HandCount(Owner);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Helper, payment.Id, revision), Is.False);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, foreignPayment.Id, revision), Is.False);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, payment.Id, revision - 1), Is.False);
-            Assert.That(payment.Zone, Is.EqualTo(CardZone.InHand));
-            Assert.That(top.Zone, Is.EqualTo(CardZone.InDiscard));
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(before));
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, payment.Id, revision), Is.True);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, payment.Id, revision), Is.False);
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(before));
-            Assert.That(fixture.Pending.Revision, Is.GreaterThan(revision));
-        }
-
-        [Test]
-        public void OrdinaryOwnersDrawFirstAndOnlyThenDoesTheClericHelperChoose()
-        {
-            using var fixture = new Fixture(ownerCleric: false, helperCleric: true);
-            fixture.DiscardTreasures(1);
-            int before = fixture.HandCount(Owner), helperBefore = fixture.HandCount(Helper);
-            Assert.That(fixture.Queue(3, 1), Is.True);
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(before + 3));
-            Assert.That(fixture.HandCount(Helper), Is.EqualTo(helperBefore));
-            Assert.That(fixture.Pending.Recipient, Is.EqualTo(Helper));
-        }
-
-        [Test]
-        public void ClericBotDriverTakesOrdinaryRewardsThroughTwoCommittedDecisionsWithoutConsumingTheDiscard()
-        {
-            using var fixture = new Fixture(ownerCleric: false, helperCleric: true, helperBot: true);
-            var discard = fixture.DiscardTreasures(1).Single();
-            int before = fixture.HandCount(Owner), botBefore = fixture.HandCount(Helper);
-            Assert.That(fixture.Queue(2, 2), Is.True);
-            Assert.That(fixture.Pending.Recipient, Is.EqualTo(Helper));
-            Assert.That(fixture.Server.TryStepLocalBot(), Is.True);
-            Assert.That(fixture.Pending.Remaining, Is.EqualTo(1));
-            Assert.That(fixture.Server.TryStepLocalBot(), Is.True);
-            Assert.That(fixture.Server.IsTreasureDrawPending, Is.False);
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(before + 2));
-            Assert.That(fixture.HandCount(Helper), Is.EqualTo(botBefore + 2));
-            Assert.That(discard.Zone, Is.EqualTo(CardZone.InDiscard));
-        }
-
-        [Test]
-        public void EmptyDiscardNeverOpensAnUnanswerableClericChoice()
-        {
-            using var fixture = new Fixture(helperCleric: true);
-            int before = fixture.HandCount(Owner), helperBefore = fixture.HandCount(Helper);
-            Assert.That(fixture.Deck.ReadDiscard(CardDeckType.Treasure), Is.Empty);
-            Assert.That(fixture.Queue(2, 1), Is.False);
-            Assert.That(fixture.Pending, Is.Null);
-            Assert.That(fixture.HandCount(Owner), Is.EqualTo(before + 2));
-            Assert.That(fixture.HandCount(Helper), Is.EqualTo(helperBefore + 1));
-            Assert.That(fixture.Server.CurrentTurnPhase, Is.EqualTo(TurnPhase.PostActionAndTradeGate));
-        }
-
-        [Test]
-        public void MidFightRewardChoiceDoesNotFinishTheRemainingCombat()
-        {
-            using var fixture = new Fixture();
-            fixture.DiscardTreasures(1);
-            Assert.That(fixture.Queue(1, finishCombat: false), Is.True);
-            Assert.That(fixture.Server.TryResolveTreasureDraw(Owner, revision: fixture.Pending.Revision), Is.True);
-            Assert.That(fixture.Pending, Is.Null);
-            Assert.That(fixture.Server.CurrentTurnPhase, Is.EqualTo(TurnPhase.CombatSubflow));
-            Assert.That(fixture.Server.IsCombatChoicePending, Is.False);
+            using var f = new Fixture(ownerCleric: false, helperCleric: true, helperBot: true);
+            var discard = f.DiscardTreasures(1);
+            int helperBefore = f.HandCount(Helper);
+            Assert.That(f.Queue(0, 2, finishCombat: true), Is.False);
+            Assert.That(f.HandCount(Helper), Is.EqualTo(helperBefore + 2));
+            Assert.That(discard[0].Zone, Is.EqualTo(CardZone.InDiscard));
         }
     }
 }

@@ -176,6 +176,10 @@ namespace Munchkin.Core.Turn
         public bool TryFinishCombat() =>
             Phase == TurnPhase.CombatSubflow && Transition(TurnPhase.PostActionAndTradeGate);
 
+        /// <summary>Returns to LookForTrouble/LootTheRoom when a kick-door monster did not pursue.</summary>
+        public bool TryReturnToLootOrTroubleFromCombat() =>
+            Phase == TurnPhase.CombatSubflow && Transition(TurnPhase.LookForTroubleOrLootTheRoom);
+
         /// <summary>Opens the death-looting subflow during combat.</summary>
         public bool TryBeginDeathLooting() => Transition(TurnPhase.DeathLooting);
 
