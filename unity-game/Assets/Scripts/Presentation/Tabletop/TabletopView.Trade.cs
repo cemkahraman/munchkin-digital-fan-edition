@@ -32,7 +32,8 @@ namespace Munchkin.Presentation.Tabletop
         }
 
         private static bool IsLiveTradePhase(TurnPhase phase) => phase is TurnPhase.StartOfTurnPrep or
-            TurnPhase.KickOpenTheDoor or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate;
+            TurnPhase.KickOpenTheDoor or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate or
+            TurnPhase.Charity or TurnPhase.TurnEndAutosave;
 
         private void OpenLiveTradePicker()
         {
@@ -52,7 +53,6 @@ namespace Munchkin.Presentation.Tabletop
                 {
                     if (_commands.TrySend(new MatchCommand(MatchCommandKind.BeginTrade, target: target)))
                     {
-                        _tradePickerOpen = false;
                         _liveTradeFingerprint = null;
                     }
                 }));
@@ -245,7 +245,12 @@ namespace Munchkin.Presentation.Tabletop
             frame.style.borderTopWidth = frame.style.borderBottomWidth = frame.style.borderLeftWidth = frame.style.borderRightWidth = selected ? 3 : 1;
             Color borderColor = selected ? new Color(1f, 0.84f, 0.25f) : new Color(0.45f, 0.36f, 0.22f, 0.8f);
             frame.style.borderTopColor = frame.style.borderBottomColor = frame.style.borderLeftColor = frame.style.borderRightColor = borderColor;
+            string restrictions = UsageRestrictionsText(def);
+            frame.tooltip = (def?.TitleTr ?? card.CardId) + "\n" + (def?.DescriptionTr ?? "") +
+                (restrictions.Length > 0 ? "\n" + restrictions : "");
             PopulatePhysicalCard(frame, def, card.CardId, 11f, 9f, 8.5f);
+            frame.RegisterCallback<PointerEnterEvent>(_ => { ShowHover(card); _hover.BringToFront(); });
+            frame.RegisterCallback<PointerLeaveEvent>(_ => _hover.style.display = DisplayStyle.None);
             if (interactive && onToggle != null)
             {
                 frame.RegisterCallback<ClickEvent>(_ => onToggle());

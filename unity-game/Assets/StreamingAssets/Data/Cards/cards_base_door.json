@@ -426,7 +426,7 @@
       "category": "curse",
       "title_tr": "Lanet! Irkınızı Değiştirin",
       "english_title": "CHANGE RACE",
-      "description_tr": "Atıktaki en yakın ırk, mevcut ırkının yerini alır. Şu anda bir ırkın yoksa bu lanetin bir etkisi olmaz.",
+      "description_tr": "Atıktaki en yakın ırk, mevcut ırkının yerini alır. Iskartada ırk yoksa mevcut ırk(lar)ını kaybedersin. Şu anda bir ırkın yoksa bu lanetin bir etkisi olmaz.",
       "source_csv_ids": [
         "2cdcfcbf-228b-46b9-851e-6d5ba05f8300"
       ],
@@ -474,7 +474,7 @@
       "category": "curse",
       "title_tr": "Lanet! Sınıfınızı Değiştirin",
       "english_title": "CHANGE CLASS",
-      "description_tr": "Atıktaki en yakın sınıf, mevcut sınıfının yerini alır. Şu anda bir sınıfın yoksa bu lanetin bir etkisi olmaz.",
+      "description_tr": "Atıktaki en yakın sınıf, mevcut sınıfının yerini alır. Iskartada sınıf yoksa mevcut sınıf(lar)ını kaybedersin. Şu anda bir sınıfın yoksa bu lanetin bir etkisi olmaz.",
       "source_csv_ids": [
         "51ae062a-ebff-11ec-8ea0-0242ac120002"
       ],
@@ -728,7 +728,7 @@
       "slot": "none",
       "overlay_slot": "none",
       "hand_slot_delta": 0,
-      "is_big": true,
+      "is_big": false,
       "counts_toward_big_limit": true,
       "usable_from_backpack": false,
       "bonus": {
@@ -1006,7 +1006,7 @@
       "category": "curse",
       "title_tr": "Lanet! İki Kart Kaybedin",
       "english_title": "LOSE TWO CARDS",
-      "description_tr": "Sıra düzeninde iki yanındaki oyuncu elinden birer kart alır.",
+      "description_tr": "Önce solundaki, ardından sağındaki oyuncu elinden birer kart çeker.",
       "source_csv_ids": [
         "be74d2ee-5455-425d-93ea-dbb443ea778a"
       ],
@@ -2096,7 +2096,7 @@
       "category": "monster",
       "title_tr": "Sigortacı",
       "english_title": "INSURANCE SALESMAN",
-      "description_tr": "Seviye katkısını devre dışı bırakır. Yakalanırsan 1.000 altınlık eşya, bu kadarın yoksa tüm eşyalarını kaybedersin.",
+      "description_tr": "Seviye katkısını devre dışı bırakır. Yakalanırsan 1.000 altınlık eşya, bu kadarın yoksa oyundaki ve elindeki bütün kartlarını kaybedersin.",
       "source_csv_ids": [
         "af48c486-1888-4e7e-ad55-0b48d227af3c"
       ],
@@ -3165,14 +3165,7 @@
       "bonus": {
         "base_bonus": 0,
         "bonus_combine_mode": "sum",
-        "conditional_bonuses": [
-          {
-            "condition_type": "race",
-            "condition_value": "elf",
-            "delta": -4,
-            "notes": "Elf'e karşı -4; 4 ve altı Elfleri de kovalar"
-          }
-        ]
+        "conditional_bonuses": []
       },
       "restrictions": {
         "allowed_classes": [],
@@ -3906,7 +3899,7 @@
       "category": "monster",
       "title_tr": "Kanatlı Hippo",
       "english_title": "HIPPOGRIFF",
-      "description_tr": "Seviye 3 ve altını kovalamaz. Kendi turundaki zafer ek seviye verir. Yakalanırsan diğer oyuncular eşyalarını alabilir.",
+      "description_tr": "Seviye 3 ve altını kovalamaz. Yakalanırsan diğer oyuncular eşyalarını alabilir.",
       "source_csv_ids": [
         "8ab95f50-2c7a-4e6b-ae43-51a51b64b5d3"
       ],

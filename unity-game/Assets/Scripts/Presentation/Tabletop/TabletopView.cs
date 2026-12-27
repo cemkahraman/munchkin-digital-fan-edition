@@ -38,6 +38,7 @@ namespace Munchkin.Presentation.Tabletop
         private readonly EventSubscription _subscription;
         private readonly Dictionary<CardInstanceId, MatchCardSelection> _distribution = new Dictionary<CardInstanceId, MatchCardSelection>();
         private readonly HashSet<CardInstanceId> _sellSelection = new HashSet<CardInstanceId>();
+        private bool _postActionCharityMode;
         private readonly VisualElement _menuPopup;
         private ClientMatchState _state;
         private Button _confirm;
@@ -165,9 +166,11 @@ namespace Munchkin.Presentation.Tabletop
             {
                 _distribution.Clear();
                 _sellSelection.Clear();
+                _postActionCharityMode = false;
             }
             _state = state;
             UpdateLiveTradeUi(state);
+            UpdateDeathLootUi(state);
             UpdateClericRewardUi(state);
             UpdateOrcCurseUi(state);
             UpdateExtraTreasureUi(state);
@@ -198,7 +201,7 @@ namespace Munchkin.Presentation.Tabletop
                 string.Join(",", state.View.Cards.Select(c => c.Id.Value + ":" + c.Zone + ":" + c.OwnerId?.Value + ":" + c.Cursed + c.Cheated + c.HirelingCarried)) + "/" +
                 string.Join(",", state.Seats.Select(s => s.Id.Value + ":" + s.Control + ":" + s.HasTakeoverVote + ":" + s.Ready + ":" + s.Gender + ":" + s.HalflingSaleAvailable + ":" + s.Level + ":" + s.GearBonus + ":" + (int)s.ActiveCurses + ":" + state.View.HandCounts.GetValueOrDefault(s.Id) + ":" + state.View.HandDoorCounts.GetValueOrDefault(s.Id) + ":" + state.View.HandTreasureCounts.GetValueOrDefault(s.Id))) + "/" +
                 (state.Combat?.EscapingPlayer?.Value.ToString() ?? "") + ":" + state.Combat?.EscapeIndex + ":" + state.Combat?.Die + ":" + state.Combat?.EscapeModifier + ":" + state.Combat?.EscapeRollSucceeded + "/" +
-                state.CharityExcess + "/" +
+                state.CharityExcess + "/" + _postActionCharityMode + "/" +
                 string.Join(",", state.Piles.Select(p => p.Kind + ":" + p.Remaining + ":" + p.Discarded + ":" + p.Shuffle)) + "/" +
                 string.Join("-", _sellSelection.OrderBy(id => id.Value).Select(id => id.Value)) + "/" +
                 (state.Movements.Count == 0 ? 0 : state.Movements[state.Movements.Count - 1].Sequence);
@@ -228,6 +231,9 @@ namespace Munchkin.Presentation.Tabletop
             _publicCards.Clear();
             _piles.Clear();
             var ownHand = state.View.Cards.Where(c => c.Zone == CardZone.InHand && c.OwnerId == state.View.Viewer).ToArray();
+            int postActionExcess = ownTurn && state.Phase == TurnPhase.PostActionAndTradeGate
+                ? ComputePostActionExcess(state, ownHand) : 0;
+            if (postActionExcess == 0) _postActionCharityMode = false;
             if (_distribution.Count > 0)
             {
                 var handIds = new HashSet<CardInstanceId>(ownHand.Select(c => c.Id));
@@ -259,19 +265,21 @@ namespace Munchkin.Presentation.Tabletop
                 row.style.left = new Length(fanCenter, LengthUnit.Pixel);
                 row.style.marginLeft = centered * spacing - 82;
                 row.style.top = 6 + Math.Abs(centered) * 2.5f;
-                row.style.rotate = new Rotate(Angle.Degrees(angle));
+                var fanVisual = row.Q(className: "fan-card-visual");
+                if (fanVisual != null) fanVisual.style.rotate = new Rotate(Angle.Degrees(angle));
                 row.RegisterCallback<PointerEnterEvent>(_ => Raise(row, card, angle, true));
                 row.RegisterCallback<PointerLeaveEvent>(_ => Raise(row, card, angle, false));
                 row.RegisterCallback<FocusInEvent>(_ => Raise(row, card, angle, true));
                 row.RegisterCallback<FocusOutEvent>(_ => Raise(row, card, angle, false));
-                if (state.CharityExcess > 0 && ownTurn)
+                VisualElement cardActionHost = fanVisual ?? row;
+                if ((state.CharityExcess > 0 || (postActionExcess > 0 && _postActionCharityMode)) && ownTurn)
                     AddRecipient(row, card, state);
                 else if (preparing)
                 {
                     var actions = new VisualElement();
                     actions.AddToClassList("fan-card-actions");
                     AddPreparationCardActions(actions, card, state);
-                    if (actions.childCount > 0) row.Add(actions);
+                    if (actions.childCount > 0) cardActionHost.Add(actions);
                 }
                 else if (ownTurn && state.Phase is TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor
                              or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate)
@@ -338,7 +346,7 @@ namespace Munchkin.Presentation.Tabletop
                             _definition(c)?.SpecialHandlerId == "hireling"))
                         AddButton(actions, "table_assign_hireling", () => Send(MatchCommandKind.AssignHirelingItem, card.Id));
                     AddPaket21CombatActions(actions, card, def, state);
-                    if (actions.childCount > 0) row.Add(actions);
+                    if (actions.childCount > 0) cardActionHost.Add(actions);
                 }
                 else if (state.Phase == TurnPhase.CombatSubflow && state.Combat != null &&
                          state.Combat.Stage is CombatStage.Decision or CombatStage.VictoryWindow)
@@ -522,6 +530,42 @@ namespace Munchkin.Presentation.Tabletop
                     }
                 }
             }
+            bool inCombatPhase = state.Phase == TurnPhase.CombatSubflow;
+            _publicCards.parent?.EnableInClassList("combat-encounter", inCombatPhase);
+            var nonOwnedTableCards = state.View.Cards.Where(c => c.Zone is CardZone.InCombat or CardZone.RevealedOnTable or CardZone.Resolving).ToArray();
+            if (inCombatPhase)
+            {
+                var playerBonuses = nonOwnedTableCards.Where(c => c.Zone == CardZone.InCombat &&
+                    _definition(c)?.Category != CardCategory.Monster && c.OwnerId.HasValue).ToArray();
+                var monsters = nonOwnedTableCards.Where(c => c.Zone == CardZone.InCombat &&
+                    _definition(c)?.Category == CardCategory.Monster).ToArray();
+                var monsterBonuses = nonOwnedTableCards.Where(c => c.Zone == CardZone.InCombat &&
+                    _definition(c)?.Category != CardCategory.Monster && !c.OwnerId.HasValue).ToArray();
+                var otherRevealed = nonOwnedTableCards.Where(c => c.Zone != CardZone.InCombat).ToArray();
+
+                var battlefield = new VisualElement { name = "combat-battlefield" };
+                battlefield.AddToClassList("combat-battlefield");
+                if (playerBonuses.Length > 0)
+                    battlefield.Add(BuildCombatBonusColumn("combat-player-bonuses", "Oyuncu +", playerBonuses, isPlayer: true));
+                var monstersRow = new VisualElement { name = "combat-monsters-row" };
+                monstersRow.AddToClassList("combat-monsters-row");
+                if (monsters.Length >= 2) monstersRow.AddToClassList("combat-monsters-multi");
+                foreach (var m in monsters)
+                {
+                    var mRow = CardRow(monstersRow, m);
+                    mRow.AddToClassList("encounter-card");
+                    if (monsters.Length >= 2) mRow.AddToClassList("encounter-card-compact");
+                }
+                battlefield.Add(monstersRow);
+                if (monsterBonuses.Length > 0)
+                    battlefield.Add(BuildCombatBonusColumn("combat-monster-bonuses", "Canavar +", monsterBonuses, isPlayer: false));
+                _publicCards.Add(battlefield);
+                foreach (var rev in otherRevealed)
+                {
+                    var revRow = CardRow(_publicCards, rev);
+                    revRow.AddToClassList("encounter-card");
+                }
+            }
             foreach (VisibleCard card in state.View.Cards.Where(c => c.Zone is CardZone.Equipped or CardZone.InBackpack or
                          CardZone.InCombat or CardZone.RevealedOnTable or CardZone.Resolving))
             {
@@ -547,6 +591,7 @@ namespace Munchkin.Presentation.Tabletop
                         AddButton(row, "table_equip", () => Send(MatchCommandKind.Equip, card.Id));
                     continue;
                 }
+                if (inCombatPhase) continue;
                 var encounterRow = CardRow(_publicCards, card);
                 encounterRow.AddToClassList("encounter-card");
                 if (state.Phase == TurnPhase.DeathLooting && card.Zone == CardZone.RevealedOnTable &&
@@ -591,6 +636,36 @@ namespace Munchkin.Presentation.Tabletop
             if (_inventoryCards != null && _inventoryCards.Any(old => !state.View.Cards.Any(card =>
                     card.Id == old.Id && card.Zone == old.Zone && card.OwnerId == old.OwnerId))) CloseDetail();
             if (preparing) AddPreparationControls(state);
+            if (state.Phase == TurnPhase.KickOpenTheDoor && !ownTurn)
+            {
+                var revealed = state.View.Cards.FirstOrDefault(c => c.Zone == CardZone.RevealedOnTable);
+                var revDef = revealed.Id.Value != 0 ? _definition(revealed) : null;
+                if (revDef != null && (revDef.CardId == "db_new_edition_rules" || revDef.SpecialHandlerId == "curse_new_edition_rules"))
+                {
+                    var doorRing = ownHand.FirstOrDefault(c => _definition(c)?.SpecialHandlerId == "cancel_any_curse");
+                    if (doorRing.Id.Value != 0)
+                    {
+                        _actions.Add(new Button(() =>
+                        {
+                            GameAudio.Play(SoundEffect.CardPlay);
+                            _commands.TrySend(new MatchCommand(MatchCommandKind.PlaySpecialCard, doorRing.Id));
+                        }) { name = "door-cancel-wishing-ring", text = "Dilek Yüzüğü ile İptal Et" });
+                    }
+                    bool isViewerOrc = state.View.Cards.Any(c =>
+                        c.OwnerId == state.View.Viewer && c.Zone == CardZone.Equipped &&
+                        _definition(c)?.SpecialHandlerId == "race_orc");
+                    int viewerLv = state.Seats.FirstOrDefault(s => s.Id == state.View.Viewer)?.Level ?? 1;
+                    if (isViewerOrc && viewerLv > 1)
+                    {
+                        _actions.Add(new Button(() =>
+                        {
+                            GameAudio.Play(SoundEffect.CardPlay);
+                            _commands.TrySend(new MatchCommand(MatchCommandKind.UseClassAbility,
+                                value: (int)ClassAbilityKind.OrcSacrificeLevel));
+                        }) { name = "orc-cancel-curse", text = _text.Get("p22_orc_cancel_curse") });
+                    }
+                }
+            }
             if (ownTurn)
             {
                 switch (state.Phase)
@@ -643,7 +718,51 @@ namespace Munchkin.Presentation.Tabletop
                         AddInlineSellControls(state);
                         break;
                     case TurnPhase.PostActionAndTradeGate:
-                        Action("end_turn", MatchCommandKind.EndTurn);
+                        if (postActionExcess > 0)
+                        {
+                            if (_postActionCharityMode)
+                            {
+                                _confirm = AddButton(_actions, "submit_charity", () =>
+                                {
+                                    if (_commands.TrySend(new MatchCommand(MatchCommandKind.Charity, cards: _distribution.Values)))
+                                    {
+                                        _postActionCharityMode = false;
+                                        _distribution.Clear();
+                                    }
+                                });
+                                _actions.Add(new Button(() =>
+                                {
+                                    _postActionCharityMode = false;
+                                    _distribution.Clear();
+                                    _fingerprint = null;
+                                    Render(_state);
+                                }) { name = "cancel_post_charity", text = "İptal" });
+                                UpdateChoiceCount();
+                            }
+                            else
+                            {
+                                var donateBtn = new Button(() =>
+                                {
+                                    GameAudio.Play(SoundEffect.UiClick);
+                                    _postActionCharityMode = true;
+                                    _distribution.Clear();
+                                    _fingerprint = null;
+                                    Render(_state);
+                                }) { name = "open_post_charity", text = $"Bağış Yap ({postActionExcess} fazla)" };
+                                _actions.Add(donateBtn);
+                            }
+                        }
+                        var endTurnBtn = new Button(() => Send(MatchCommandKind.EndTurn))
+                        {
+                            name = "end_turn",
+                            text = _text.Get("end_turn")
+                        };
+                        if (postActionExcess > 0)
+                        {
+                            endTurnBtn.SetEnabled(false);
+                            endTurnBtn.tooltip = "Önce elindeki fazla kartları oyna, sat veya bağışla (5 / Cüce 6 kart sınırı).";
+                        }
+                        _actions.Add(endTurnBtn);
                         AddInlineSellControls(state);
                         break;
                     case TurnPhase.CombatSubflow:
@@ -1262,6 +1381,21 @@ namespace Munchkin.Presentation.Tabletop
             head.AddToClassList("seat-head");
             var portraitWrap = new VisualElement { pickingMode = PickingMode.Ignore };
             portraitWrap.AddToClassList("seat-portrait-wrap");
+            if (active)
+            {
+                var glowTex = TableArt.CombatTexture("Glow_Yellow");
+                if (glowTex != null)
+                {
+                    var glow = new VisualElement { pickingMode = PickingMode.Ignore };
+                    glow.AddToClassList("seat-portrait-glow");
+                    glow.style.backgroundImage = new StyleBackground(glowTex);
+                    portraitWrap.Add(glow);
+                }
+                var banner = new Label(offset == 0 ? "★ SIRA SENDE" : "★ SIRA ONDA") { pickingMode = PickingMode.Ignore };
+                banner.AddToClassList("active-turn-banner");
+                if (TableArt.TitleFont != null) banner.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
+                pod.Add(banner);
+            }
             var portrait = TableArt.Avatar(seat.Avatar);
             portrait.AddToClassList("portrait");
             portrait.EnableInClassList("active-portrait", active);
@@ -1401,6 +1535,27 @@ namespace Munchkin.Presentation.Tabletop
             _seats.Add(pod);
         }
 
+        private VisualElement BuildCombatBonusColumn(string name, string headerText, VisibleCard[] cards, bool isPlayer)
+        {
+            var col = new VisualElement { name = name };
+            col.AddToClassList("combat-bonus-col");
+            col.AddToClassList(isPlayer ? "combat-player-bonuses" : "combat-monster-bonuses");
+            var header = new Label($"{headerText} ({cards.Length})") { enableRichText = false, pickingMode = PickingMode.Ignore };
+            header.AddToClassList("combat-bonus-header");
+            if (TableArt.TitleFont != null) header.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
+            col.Add(header);
+            var stack = new VisualElement();
+            stack.AddToClassList("combat-bonus-stack");
+            for (int i = 0; i < cards.Length; i++)
+            {
+                var cardRow = CardRow(stack, cards[i]);
+                cardRow.AddToClassList("combat-bonus-card");
+                if (i > 0) cardRow.AddToClassList("combat-bonus-card-stacked");
+            }
+            col.Add(stack);
+            return col;
+        }
+
         private VisualElement InventoryTile(VisualElement parent, VisibleCard card)
         {
             var row = new VisualElement { name = "card-" + card.Id.Value };
@@ -1483,6 +1638,13 @@ namespace Munchkin.Presentation.Tabletop
         {
             var row = new VisualElement { name = "card-" + card.Id.Value };
             row.AddToClassList("table-card");
+            VisualElement cardHost = row;
+            if (isFan)
+            {
+                cardHost = new VisualElement();
+                cardHost.AddToClassList("fan-card-visual");
+                row.Add(cardHost);
+            }
             CardDefinition definition = _definition(card);
             var face = new Button(() => Inspect(card)) { name = "inspect-" + card.Id.Value };
             face.AddToClassList("card-face");
@@ -1496,7 +1658,7 @@ namespace Munchkin.Presentation.Tabletop
                 var highlight = new VisualElement { pickingMode = PickingMode.Ignore };
                 highlight.AddToClassList("card-highlight");
                 highlight.style.backgroundImage = new StyleBackground(highlightTex);
-                row.Add(highlight);
+                cardHost.Add(highlight);
             }
 
             PopulatePhysicalCard(face, definition, card.CardId, isFan ? FitTitleFont((definition?.TitleTr ?? card.CardId).Length) : 10f,
@@ -1511,12 +1673,12 @@ namespace Munchkin.Presentation.Tabletop
                 face.RegisterCallback<FocusInEvent>(_ => ShowHover(card));
                 face.RegisterCallback<FocusOutEvent>(_ => _hover.style.display = DisplayStyle.None);
             }
-            row.Add(face);
+            cardHost.Add(face);
             if (card.Cursed || card.Cheated || card.HirelingCarried)
             {
                 var badge = new Label(card.Cursed ? "Lanetli" : card.Cheated ? "Hile" : "Hamal");
                 badge.AddToClassList("card-badge");
-                row.Add(badge);
+                cardHost.Add(badge);
             }
             parent.Add(row);
             return row;
@@ -1604,7 +1766,8 @@ namespace Munchkin.Presentation.Tabletop
         private void Raise(VisualElement row, VisibleCard card, float angle, bool raised)
         {
             row.EnableInClassList("raised", raised);
-            row.style.rotate = new Rotate(Angle.Degrees(raised ? 0 : angle));
+            var fanVisual = row.Q(className: "fan-card-visual") ?? row;
+            fanVisual.style.rotate = new Rotate(Angle.Degrees(raised ? 0 : angle));
             if (raised) { row.BringToFront(); ShowHover(card); }
             else
             {
@@ -2732,13 +2895,26 @@ namespace Munchkin.Presentation.Tabletop
             ClientSeatState viewerSeat = state.Seats.FirstOrDefault(s => s.Id == state.View.Viewer);
             if (viewerSeat == null || viewerSeat.Dead) return;
             bool canTrade = state.Phase is TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor or
-                TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate;
+                TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate or
+                TurnPhase.Charity or TurnPhase.TurnEndAutosave;
+            bool blockedByPostCombatHandLimit = state.ActivePlayer == state.View.Viewer &&
+                state.Phase == TurnPhase.PostActionAndTradeGate &&
+                ComputePostActionExcess(state, ownHand) > 0;
+            bool blockedByActiveCharity = state.ActivePlayer == state.View.Viewer && state.Phase == TurnPhase.Charity;
             if (canTrade && state.Seats.Any(seat => !seat.Dead && seat.Id != state.View.Viewer))
-                _actions.Add(new Button(() =>
+            {
+                var tradeBtn = new Button(() =>
                 {
                     GameAudio.Play(SoundEffect.UiClick);
                     OpenLiveTradePicker();
-                }) { name = "action-trade", text = _text.Get("p23g_trade_btn") });
+                }) { name = "action-trade", text = _text.Get("p23g_trade_btn") };
+                if (blockedByPostCombatHandLimit || blockedByActiveCharity)
+                {
+                    tradeBtn.SetEnabled(false);
+                    tradeBtn.tooltip = "Önce elindeki fazla kartları bağışlamalısın (5 / Cüce 6 kart sınırı).";
+                }
+                _actions.Add(tradeBtn);
+            }
 
             bool isThief = state.View.Cards.Any(c =>
                 c.OwnerId == state.View.Viewer && c.Zone == CardZone.Equipped &&
@@ -3084,7 +3260,106 @@ namespace Munchkin.Presentation.Tabletop
             _detail.style.display = DisplayStyle.Flex;
         }
 
-        private void OpenCurseTargetModal(VisibleCard curseCard) => OpenPlayerCurseTargetPicker(curseCard);
+        private VisualElement _deathLootOverlay;
+        private string _deathLootFingerprint;
+
+        private void UpdateDeathLootUi(ClientMatchState state)
+        {
+            if (state == null || state.Phase != TurnPhase.DeathLooting)
+            {
+                _deathLootFingerprint = null;
+                if (_deathLootOverlay != null) _deathLootOverlay.style.display = DisplayStyle.None;
+                return;
+            }
+            var pool = state.View.Cards.Where(c => c.Zone == CardZone.RevealedOnTable).ToArray();
+            string fp = (state.DeathLootVictim?.Value ?? 0) + "/" + (state.DeathLootPicker?.Value ?? 0) + "/" +
+                string.Join(",", pool.Select(c => c.Id.Value + ":" + c.DeckType)) + "/" +
+                string.Join(",", state.Seats.Select(s => s.Id.Value + ":" + s.Level + ":" + s.Dead));
+            if (fp == _deathLootFingerprint && _deathLootOverlay != null) return;
+            _deathLootFingerprint = fp;
+            if (_deathLootOverlay == null)
+            {
+                _deathLootOverlay = new VisualElement { name = "death-loot-overlay" };
+                _deathLootOverlay.AddToClassList("death-loot-overlay");
+                _mount.Add(_deathLootOverlay);
+            }
+            _deathLootOverlay.Clear();
+            string victimName = state.Seats.FirstOrDefault(s => s.Id == state.DeathLootVictim)?.Name ?? "Oyuncu";
+            bool isMyTurn = state.DeathLootPicker == state.View.Viewer;
+            var title = new Label($"Ölüm Yağması — {victimName}") { enableRichText = false };
+            title.AddToClassList("death-loot-title");
+            if (TableArt.TitleFont != null) title.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
+            _deathLootOverlay.Add(title);
+
+            var orderRow = new VisualElement();
+            orderRow.AddToClassList("death-loot-order");
+            var survivors = state.Seats.Where(s => !s.Dead).OrderByDescending(s => s.Level).ThenBy(s => s.Id.Value).ToArray();
+            foreach (var seat in survivors)
+            {
+                bool current = state.DeathLootPicker == seat.Id;
+                var chip = new Label($"{seat.Name} (Sv.{seat.Level})" + (current ? " · SEÇİYOR" : "")) { enableRichText = false };
+                chip.AddToClassList("death-loot-order-chip");
+                if (current) chip.AddToClassList("death-loot-order-current");
+                orderRow.Add(chip);
+            }
+            _deathLootOverlay.Add(orderRow);
+
+            var hint = new Label(isMyTurn
+                ? "Sıra sende! Aşağıdaki kartlardan (Kapı veya Hazine) 1 tanesini seçerek al."
+                : "Diğer oyuncular yüksek seviyeden düşüğe sırayla 1 kart seçiyor.") { enableRichText = false };
+            hint.AddToClassList("death-loot-hint");
+            _deathLootOverlay.Add(hint);
+
+            var scroll = new ScrollView();
+            scroll.style.flexGrow = 1;
+            scroll.contentContainer.AddToClassList("inventory-grid");
+            foreach (var card in pool)
+            {
+                var wrapper = new VisualElement { name = "loot-card-" + card.Id.Value };
+                wrapper.AddToClassList("death-loot-card");
+                var row = CardRow(wrapper, card);
+                var face = row.Q<Button>();
+                if (face != null)
+                {
+                    face.RegisterCallback<PointerEnterEvent>(_ => { ShowHover(card); _hover.BringToFront(); });
+                    face.RegisterCallback<PointerLeaveEvent>(_ => _hover.style.display = DisplayStyle.None);
+                }
+                string deckLabel = card.DeckType == CardDeckType.Door ? "Kapı" : "Hazine";
+                var deckLbl = new Label(deckLabel) { enableRichText = false };
+                deckLbl.AddToClassList("death-loot-deck-tag");
+                wrapper.Add(deckLbl);
+                var takeBtn = new Button(() => Send(MatchCommandKind.TakeDeathLoot, card.Id))
+                {
+                    name = "loot-take-" + card.Id.Value,
+                    text = isMyTurn ? "Yağmala" : "Sıranı Bekle"
+                };
+                takeBtn.SetEnabled(isMyTurn);
+                StyleTableButton(takeBtn, "btn_Default_Gold_Large");
+                takeBtn.style.minHeight = 32;
+                takeBtn.style.fontSize = 14;
+                wrapper.Add(takeBtn);
+                scroll.Add(wrapper);
+            }
+            if (pool.Length == 0)
+                scroll.Add(new Label("Yağmalanacak kart kalmadı.") { enableRichText = false });
+            _deathLootOverlay.Add(scroll);
+            _deathLootOverlay.style.display = DisplayStyle.Flex;
+            _deathLootOverlay.BringToFront();
+            _hover.BringToFront();
+        }
+
+        private void OpenCurseTargetModal(VisibleCard curseCard)
+        {
+            if (_state == null) return;
+            CardDefinition def = _definition(curseCard);
+            if (def != null && (def.CardId == "db_new_edition_rules" || def.SpecialHandlerId == "curse_new_edition_rules"))
+            {
+                GameAudio.Play(SoundEffect.CardPlay);
+                _commands.TrySend(new MatchCommand(MatchCommandKind.PlayCurse, curseCard.Id, target: _state.View.Viewer));
+                return;
+            }
+            OpenPlayerCurseTargetPicker(curseCard);
+        }
 
         private void OpenGarageSaleModal(VisibleCard garageCard)
         {
@@ -3410,13 +3685,11 @@ namespace Munchkin.Presentation.Tabletop
                 stack.Add(header);
                 var stackCards = new VisualElement();
                 stackCards.AddToClassList("attached-stack-cards");
-                var hostRow = CardRow(stackCards, card);
-                hostRow.RegisterCallback<PointerEnterEvent>(_ => hostRow.BringToFront());
+                CardRow(stackCards, card);
                 foreach (VisibleCard child in children)
                 {
                     var childRow = CardRow(stackCards, child);
                     childRow.AddToClassList("attached-child-card");
-                    childRow.RegisterCallback<PointerEnterEvent>(_ => childRow.BringToFront());
                 }
                 stack.Add(stackCards);
                 scroll.Add(stack);
@@ -3710,10 +3983,32 @@ namespace Munchkin.Presentation.Tabletop
             }
         }
 
+        private int ComputePostActionExcess(ClientMatchState state, VisibleCard[] ownHand)
+        {
+            if (state == null || ownHand == null) return 0;
+            bool isDwarf = state.View.Cards.Any(c =>
+                c.OwnerId == state.View.Viewer && c.Zone == CardZone.Equipped &&
+                _definition(c)?.SpecialHandlerId == "race_dwarf");
+            return Math.Max(0, ownHand.Length - (isDwarf ? 6 : 5));
+        }
+
+        private int CurrentCharityRequiredCount(ClientMatchState state)
+        {
+            if (state == null) return 0;
+            if (state.CharityExcess > 0) return state.CharityExcess;
+            if (state.Phase == TurnPhase.PostActionAndTradeGate && state.ActivePlayer == state.View.Viewer)
+            {
+                var ownHand = state.View.Cards.Where(c => c.Zone == CardZone.InHand && c.OwnerId == state.View.Viewer).ToArray();
+                return ComputePostActionExcess(state, ownHand);
+            }
+            return 0;
+        }
+
         private void UpdateChoiceCount()
         {
-            _count.text = string.Format(_text.Get("table_distribution"), _distribution.Count, _state.CharityExcess);
-            _confirm?.SetEnabled(_distribution.Count == _state.CharityExcess && _state.CharityExcess > 0);
+            int required = CurrentCharityRequiredCount(_state);
+            _count.text = string.Format(_text.Get("table_distribution"), _distribution.Count, required);
+            _confirm?.SetEnabled(_distribution.Count == required && required > 0);
         }
 
         private void SendCombatCard(CardInstanceId card, int side)

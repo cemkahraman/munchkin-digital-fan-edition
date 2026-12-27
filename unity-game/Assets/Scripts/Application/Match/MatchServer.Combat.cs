@@ -156,7 +156,9 @@ namespace Munchkin.Application.Match
             if (HasActiveMonsterId("base_squidzilla"))
                 actorGear -= GetEquippedSlotBonus(actor.Id, d => d.SpecialHandlerId == "jam_and_flee_vs_squidzilla");
             int actorLevelContrib = HasActiveMonsterHandler("combat_no_level_gear_only") ? 0 : actor.Level;
-            int basePlayerPower = actorLevelContrib + actorGear + actor.ActiveCombatPenalty;
+            int squidzillaElfPenalty = HasActiveMonsterId("base_squidzilla") &&
+                actor.IsElf && !(actor.HasHalfBreed && actor.Races.Count == 1) ? 4 : 0;
+            int basePlayerPower = actorLevelContrib + actorGear + actor.ActiveCombatPenalty - squidzillaElfPenalty;
             bool winsTies = actor.Classes.Contains("warrior");
             if (_combatHelper.HasValue && _characters.TryGetValue(_combatHelper.Value, out CharacterState helper))
             {
@@ -168,7 +170,9 @@ namespace Munchkin.Application.Match
                 if (HasActiveMonsterId("base_squidzilla"))
                     helperGear -= GetEquippedSlotBonus(helper.Id, d => d.SpecialHandlerId == "jam_and_flee_vs_squidzilla");
                 int helperLevelContrib = HasActiveMonsterHandler("combat_no_level_gear_only") ? 0 : helper.Level;
-                basePlayerPower += helperLevelContrib + helperGear + helper.ActiveCombatPenalty;
+                int helperSquidzillaElfPenalty = HasActiveMonsterId("base_squidzilla") &&
+                    helper.IsElf && !(helper.HasHalfBreed && helper.Races.Count == 1) ? 4 : 0;
+                basePlayerPower += helperLevelContrib + helperGear + helper.ActiveCombatPenalty - helperSquidzillaElfPenalty;
                 winsTies |= helper.Classes.Contains("warrior");
             }
             int playerPower = (_combatDoublePlayer ? basePlayerPower * 2 : basePlayerPower) + _combatPlayerBonus;
@@ -663,7 +667,7 @@ namespace Munchkin.Application.Match
                 {
                     if (targetSide != 0)
                         return false;
-                    if (!_deck.TryMove(cardId, CardZone.InCombat, null))
+                    if (!_deck.TryMove(cardId, CardZone.InCombat, _combat.Owner))
                         return false;
                     int bonus = Math.Max(2, _characters.Values.Count(c => c.IsElf) * 2);
                     _combatPlayerBonus += bonus;
@@ -674,7 +678,7 @@ namespace Munchkin.Application.Match
                 {
                     if (targetSide is not (0 or 1))
                         return false;
-                    if (!_deck.TryMove(cardId, CardZone.InCombat, null))
+                    if (!_deck.TryMove(cardId, CardZone.InCombat, targetSide == 0 ? _combat.Owner : (PlayerId?)null))
                         return false;
                     if (targetSide == 0)
                     {
@@ -1793,11 +1797,18 @@ namespace Munchkin.Application.Match
                     ? $"Kötü sonuç (3872 Ork) — Zar {die}: seviye 1 altına düşemez."
                     : $"Kötü sonuç (3872 Ork) — Zar {die}: {lost} seviye kaybedildi ({prevLevel} → {owner.Level}).";
             }
-            string bad = (monster.MonsterData?.BadStuffTr ?? string.Empty).ToLowerInvariant();
+            string bad = (monster.MonsterData?.BadStuffTr ?? string.Empty).Replace("İ", "i").Replace("I", "ı").ToLowerInvariant();
             var context = new CharacterActionContext(owner.Id, TurnPhase.CombatSubflow);
-            if (bad.Contains("ölüm") || bad.Contains("ölür"))
+            if (monster.CardId == "base_unspeakably_awful_indescribable_horror" && owner.Classes.Contains("wizard"))
             {
-                bool noLoot = monster.Tags.NoCorpseLooting;
+                CardInstance wizard = _deck.Cards.FirstOrDefault(c => c.OwnerId == owner.Id &&
+                    c.Zone == CardZone.Equipped && c.Definition.SpecialHandlerId == "class_wizard");
+                if (wizard != null && TryApplyForcedIdentityLoss(owner.Id, wizard.Id))
+                    return "Kötü sonuç — Tarifsiz Korku: Büyücü sınıfını ıskartaya çıkararak ölümden kurtuldun!";
+            }
+            if (bad.Contains("ölüm") || bad.Contains("ölür") || bad.Contains("öldün"))
+            {
+                bool noLoot = monster.Tags.NoCorpseLooting || (monster.MonsterData?.NoCorpseLooting ?? false);
                 if (QueueOrResolveEscapeDeath(owner.Id, noLoot))
                     return noLoot
                         ? "Kötü sonuç — ÖLDÜN! (Ceset yağması yok)"
@@ -1805,6 +1816,107 @@ namespace Munchkin.Application.Match
                 int prev = owner.Level;
                 owner.SetResolvedLevel(Math.Max(1, owner.Level - 2));
                 return $"Kötü sonuç — Ağır darbe! Seviye {prev} → {owner.Level}.";
+            }
+            if (monster.CardId == "base_crabs")
+            {
+                var lost = new List<string>();
+                foreach (CardSlot slot in new[] { CardSlot.Armor, CardSlot.Footwear })
+                {
+                    CardInstance item = _deck.Cards.FirstOrDefault(c => c.OwnerId == owner.Id &&
+                        c.Zone == CardZone.Equipped && c.Definition.Category == CardCategory.Equipment && c.Definition.Slot == slot);
+                    if (item != null && _equipment.TryRemoveEquipped(owner, item.Id, in context, forced: true, forcedReason: CardZoneChangeReason.BadStuff))
+                        lost.Add(item.Definition.TitleTr);
+                }
+                return lost.Count > 0 ? $"Kötü sonuç — Yengeçler: {string.Join(", ", lost)} kaybedildi." : "Kötü sonuç — Yengeçler: kaybedilecek zırh/ayakkabı yoktu.";
+            }
+            if (monster.CardId == "base_face_sucker")
+            {
+                CardInstance head = _deck.Cards.FirstOrDefault(c => c.OwnerId == owner.Id &&
+                    c.Zone == CardZone.Equipped && c.Definition.Category == CardCategory.Equipment && c.Definition.Slot == CardSlot.Head);
+                string headMsg = head != null && _equipment.TryRemoveEquipped(owner, head.Id, in context, forced: true, forcedReason: CardZoneChangeReason.BadStuff)
+                    ? $"{head.Definition.TitleTr} ve " : "";
+                owner.SetResolvedLevel(Math.Max(1, owner.Level - 1));
+                return $"Kötü sonuç — Yüz Vantuzu: {headMsg}1 seviye kaybedildi.";
+            }
+            if (monster.CardId == "base_tongue_demon")
+            {
+                int loss = owner.IsElf ? 3 : 2;
+                int prev = owner.Level;
+                owner.SetResolvedLevel(Math.Max(1, owner.Level - loss));
+                return prev == owner.Level ? "Kötü sonuç — seviye 1 altına düşemez." : $"Kötü sonuç — Dilli Şeytan: {loss} seviye kaybedildi.";
+            }
+            if (monster.CardId == "base_gelatinous_octahedron")
+            {
+                CardInstance[] bigItems = _deck.Cards.Where(c => c.OwnerId == owner.Id &&
+                    c.Zone is (CardZone.Equipped or CardZone.InBackpack) && c.Definition.Category == CardCategory.Equipment && c.Definition.IsBig).ToArray();
+                foreach (CardInstance big in bigItems)
+                {
+                    if (big.Zone == CardZone.Equipped)
+                        _equipment.TryRemoveEquipped(owner, big.Id, in context, forced: true, forcedReason: CardZoneChangeReason.BadStuff);
+                    else
+                        _deck.TryMove(big.Id, CardZone.InDiscard, null, CardZoneChangeReason.BadStuff);
+                }
+                return $"Kötü sonuç — Sekizyüzlü Jöle: {bigItems.Length} büyük eşya kaybedildi.";
+            }
+            if (monster.CardId == "base_shrieking_geek")
+            {
+                CardInstance[] identities = _deck.Cards.Where(c => c.OwnerId == owner.Id &&
+                    c.Zone == CardZone.Equipped && c.Definition.Category is (CardCategory.Race or CardCategory.Class)).ToArray();
+                foreach (CardInstance idCard in identities)
+                    TryApplyForcedIdentityLoss(owner.Id, idCard.Id);
+                return $"Kötü sonuç — Çığırtkan İnek: {identities.Length} ırk/sınıf kartı kaybedildi.";
+            }
+            if (monster.CardId is "base_snails_on_speed" or "db_cat_girl")
+            {
+                _badStuffRollNonce++;
+                var rng = new SeededRng(_matchSeed ^ ((ulong)_badStuffRollNonce * 0x517CC1B727220A95UL) ^ (ulong)owner.Id.Value);
+                int die = rng.NextInt(6) + 1;
+                bool handOnly = monster.CardId == "db_cat_girl";
+                CardInstance[] pool = _deck.Cards.Where(c => c.OwnerId == owner.Id &&
+                    (c.Zone == CardZone.InHand || (!handOnly && c.Zone is (CardZone.Equipped or CardZone.InBackpack))))
+                    .Take(die).ToArray();
+                foreach (CardInstance card in pool)
+                {
+                    if (card.Zone == CardZone.Equipped)
+                        _equipment.TryRemoveEquipped(owner, card.Id, in context, forced: true, forcedReason: CardZoneChangeReason.BadStuff);
+                    else
+                        _deck.TryMove(card.Id, CardZone.InDiscard, null, CardZoneChangeReason.BadStuff);
+                }
+                return $"Kötü sonuç — {monster.TitleTr} (Zar {die}): {pool.Length} kart atıldı.";
+            }
+            if (monster.CardId == "db_teddy_bear")
+            {
+                CardInstance[] hand = _deck.Cards.Where(c => c.OwnerId == owner.Id && c.Zone == CardZone.InHand).ToArray();
+                foreach (CardInstance hc in hand)
+                    _deck.TryMove(hc.Id, CardZone.InDiscard, null, CardZoneChangeReason.BadStuff);
+                if (hand.Length > 1)
+                    _deck.Draw(CardDeckType.Treasure, owner.Id, 1);
+                return hand.Length > 1
+                    ? $"Kötü sonuç — Ponçik Ayıcık: {hand.Length} el kartı atıldı, 1 hazine çekildi."
+                    : $"Kötü sonuç — Ponçik Ayıcık: {hand.Length} el kartı atıldı.";
+            }
+            if (monster.CardId == "db_were_turtle")
+            {
+                CardInstance nonHuman = _deck.Cards.FirstOrDefault(c => c.OwnerId == owner.Id &&
+                    c.Zone == CardZone.Equipped && c.Definition.Category == CardCategory.Race);
+                if (nonHuman != null && TryApplyForcedIdentityLoss(owner.Id, nonHuman.Id))
+                    return $"Kötü sonuç — Terbiyeci Kaplumbağa: {nonHuman.Definition.TitleTr} ırkı kaybedildi.";
+                return "Kötü sonuç — Terbiyeci Kaplumbağa: insan dışı ırkın yoktu, etkilenmedin.";
+            }
+            if (monster.CardId == "db_thing_with_a_name_so_long_theres_no_room_for_a_picture_on_the_card")
+            {
+                CardInstance[] classItems = _deck.Cards.Where(c => c.OwnerId == owner.Id &&
+                    c.Zone == CardZone.Equipped && c.Definition.Restrictions != null &&
+                    c.Definition.Restrictions.AllowedClasses.Count > 0).ToArray();
+                foreach (CardInstance ci in classItems)
+                    _equipment.TryRemoveEquipped(owner, ci.Id, in context, forced: true, forcedReason: CardZoneChangeReason.BadStuff);
+                return $"Kötü sonuç — {monster.TitleTr}: {classItems.Length} sınıfına özel eşya kaybedildi.";
+            }
+            if (bad.Contains("3 seviye") || bad.Contains("üç seviye"))
+            {
+                int prev = owner.Level;
+                owner.SetResolvedLevel(Math.Max(1, owner.Level - 3));
+                return prev == owner.Level ? "Kötü sonuç — seviye 1 altına düşemez." : "Kötü sonuç — üç seviye kaybedildi.";
             }
             if (bad.Contains("2 seviye") || bad.Contains("iki seviye"))
             {
@@ -1909,11 +2021,26 @@ namespace Munchkin.Application.Match
                     return true;
                 case "lawyers_skip_thief_swap_2":
                     CardInstance[] hand = _deck.Cards.Where(c => c.OwnerId == owner.Id && c.Zone == CardZone.InHand).ToArray();
+                    var order = _seatOrder ?? Lobby.Seats.Select(s => s.Id).ToArray();
+                    int ownerIdx = Array.IndexOf(order, owner.Id);
                     int idx = 0;
-                    foreach (PlayerId other in _characters.Keys.Where(id => id != owner.Id))
-                        if (idx < hand.Length) _deck.TryMove(hand[idx++].Id, CardZone.InHand, other);
-                    for (; idx < hand.Length; idx++) _deck.TryMove(hand[idx].Id, CardZone.InDiscard, null);
-                    notice = "Kötü sonuç — Avukatlar: rakipler elinden kart aldı, kalanı atıldı.";
+                    if (ownerIdx >= 0 && order.Length > 1)
+                    {
+                        for (int step = 1; step < order.Length && idx < hand.Length; step++)
+                        {
+                            PlayerId other = order[(ownerIdx + step) % order.Length];
+                            if (other != owner.Id && !IsAwaitingRespawn(other))
+                                _deck.TryMove(hand[idx++].Id, CardZone.InHand, other, CardZoneChangeReason.BadStuff);
+                        }
+                    }
+                    else
+                    {
+                        foreach (PlayerId other in _characters.Keys.Where(id => id != owner.Id && !IsAwaitingRespawn(id)))
+                            if (idx < hand.Length) _deck.TryMove(hand[idx++].Id, CardZone.InHand, other, CardZoneChangeReason.BadStuff);
+                    }
+                    for (; idx < hand.Length; idx++)
+                        _deck.TryMove(hand[idx].Id, CardZone.InDiscard, null, CardZoneChangeReason.BadStuff);
+                    notice = "Kötü sonuç — Avukatlar: solundan başlayarak rakipler elinden 1'er kart aldı, kalanı ıskartaya atıldı.";
                     return true;
                 case "frost_giant_double_fire_items":
                     foreach (CardInstance fi in _deck.Cards.Where(c => c.OwnerId == owner.Id && c.Zone == CardZone.Equipped && c.Definition.Tags.IsFire).ToArray())

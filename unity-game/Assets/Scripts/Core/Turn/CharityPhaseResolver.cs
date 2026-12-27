@@ -58,7 +58,7 @@ namespace Munchkin.Core.Turn
         public static bool TryDistribute(ICardDeckEngine deck, ITurnStateMachine turn, PlayerId requester,
             bool isDwarf, IReadOnlyList<CharitySeat> seats, IReadOnlyList<CharityDistribution> distribution)
         {
-            if (turn.Phase != TurnPhase.Charity || turn.ActivePlayer != requester || seats == null || distribution == null)
+            if ((turn.Phase is not (TurnPhase.Charity or TurnPhase.PostActionAndTradeGate)) || turn.ActivePlayer != requester || seats == null || distribution == null)
                 return false;
             int excess = CountExcess(deck.Cards, requester, isDwarf);
             if (excess == 0 || distribution.Count != excess)

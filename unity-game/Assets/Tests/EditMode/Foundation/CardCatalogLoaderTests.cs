@@ -14,8 +14,8 @@ namespace Munchkin.Tests.EditMode.Foundation
         private const string Manifest = "catalog_manifest.json";
         private const string BaseDoor = "cards_base_door.json";
         private const string BaseTreasure = "cards_base_treasure.json";
-        private const string BaseHash = "a2d8019ea5f158574f6825c6fec4d69016c2f05ec24f7d1b5e88d7cfca6bd261";
-        private const string AllHash = "f237ba9aaf1976fc4d32ca3adfabb229601785158b91a909600e535e95691aee";
+        private const string BaseHash = "e79cfdcb92ba624a6dc22b201cd9f72b378fb526f45458920ddf071fa9bd9430";
+        private const string AllHash = "a821a396422b7f360aaa94c6ad1f47f8f42ace13f6d594e7deadf1ed4b2a21b7";
 
         [TestCase(false, 147, 73, 95, BaseHash)]
         [TestCase(true, 249, 117, 159, AllHash)]

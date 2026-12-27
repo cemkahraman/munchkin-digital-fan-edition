@@ -33,7 +33,7 @@
       "deck_type": "door",
       "unique_definitions": 75,
       "total_copies": 95,
-      "sha256": "28a6bfe5dd82ab039dd478110bc0d0d0161608a62f5fced73746564e97337a57"
+      "sha256": "2a3fbc74d5d15959c5f6e1ed764de7b261da3037a1f11d974e4d25a169f8a872"
     },
     {
       "file": "cards_deli_balta_treasure.json",
@@ -49,7 +49,7 @@
       "deck_type": "door",
       "unique_definitions": 59,
       "total_copies": 64,
-      "sha256": "982cad5e93e6827027b147c938c062604bacdd457d8ad3ea0f691c1cf71282b7"
+      "sha256": "159c511bd5c5f22bd707a96491207ce1d58554be5326a2c8d40eb4b04ae11b2a"
     }
   ]
 }

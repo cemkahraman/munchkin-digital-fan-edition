@@ -264,7 +264,7 @@
         "escape_modifier": 0,
         "cannot_run_away": false,
         "will_not_pursue_level_lte": null,
-        "bad_stuff_tr": "Yaşayan Ölü. Dilek Yüzüğü verirsen +3 bonus veren küçük eşyaya dönüşür.",
+        "bad_stuff_tr": "Sana mucuk çekti! İki seviye kaybedersin.",
         "no_corpse_looting": false,
         "transform_to_item": {
           "title_tr": "Gelmiş Gelmiş (Minik Dost)",
@@ -548,7 +548,7 @@
       "slot": "none",
       "overlay_slot": "none",
       "hand_slot_delta": 0,
-      "is_big": true,
+      "is_big": false,
       "counts_toward_big_limit": true,
       "usable_from_backpack": false,
       "bonus": {
@@ -932,7 +932,7 @@
       "slot": "none",
       "overlay_slot": "none",
       "hand_slot_delta": 0,
-      "is_big": true,
+      "is_big": false,
       "counts_toward_big_limit": true,
       "usable_from_backpack": false,
       "bonus": {
@@ -1955,7 +1955,7 @@
       "category": "monster",
       "title_tr": "Piñata",
       "english_title": "PIÑATA",
-      "description_tr": "Yenilince herkes bir açık hazine alır. Yakalanırsan sıradaki oyuncu atacağın bir eşyayı seçer.",
+      "description_tr": "Yenilince herkes bir açık hazine alır. Yakalanırsan solundaki oyuncu önündeki bir kartı seçip ıskartaya atar.",
       "source_csv_ids": [
         "7399b5c4-66d1-42e4-9fe4-182cd93c26a4"
       ],
@@ -2071,7 +2071,7 @@
       "category": "monster",
       "title_tr": "Kaçık Sincap",
       "english_title": "PSYCHO SQUIRREL",
-      "description_tr": "Kadın karakterlere ve çivili kasık zırhı giyenlere saldırmaz. Yakalanınca bir seviye kaybedersin.",
+      "description_tr": "Kadın karakterlere ve Takım Taklavat Koruyucu giyenlere saldırmaz. Yakalanınca bir seviye kaybedersin.",
       "source_csv_ids": [
         "52bf26e0-274a-4731-96c5-054a3046ec99"
       ],

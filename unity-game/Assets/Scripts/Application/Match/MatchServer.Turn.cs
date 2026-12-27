@@ -199,7 +199,8 @@ namespace Munchkin.Application.Match
         /// <summary>Validates and applies the active seat's complete Charity distribution.</summary>
         public bool TryDistributeCharity(PlayerId requester, IReadOnlyList<CharityDistribution> distribution)
         {
-            if (_turn?.Phase != TurnPhase.Charity || !CanControlSeat(requester) || _turn.ActivePlayer != requester ||
+            if (_turn == null || _turn.Phase is not (TurnPhase.Charity or TurnPhase.PostActionAndTradeGate) ||
+                !CanControlSeat(requester) || _turn.ActivePlayer != requester ||
                 distribution == null || (_tradeObligations != null && distribution.Any(entry =>
                     _tradeObligations.IsCardSoftLocked(entry.Card))))
                 return false;
@@ -207,6 +208,13 @@ namespace Munchkin.Application.Match
             bool isDwarf = _characters[requester].IsDwarf;
             var seats = _characters.Values.Select(character =>
                 new CharitySeat(character.Id, character.Level, IsAwaitingRespawn(character.Id))).ToArray();
+            if (_turn.Phase == TurnPhase.PostActionAndTradeGate)
+            {
+                bool distributed = CharityPhaseResolver.TryDistribute(_deck, _turn, requester, isDwarf, seats, distribution);
+                if (distributed)
+                    ActionNotice = $"{SeatDisplayName(requester)} elindeki fazla kartları bağışladı; artık takas yapabilir veya turunu bitirebilir.";
+                return RecordAcceptedAction(requester, distributed);
+            }
             return RecordAcceptedAction(requester,
                 CharityPhaseResolver.TryDistribute(_deck, _turn, requester, isDwarf, seats, distribution) &&
                 _turn.TryFinishCharity(requester, isDwarf));

@@ -154,13 +154,28 @@ namespace Munchkin.Application.Match
 
             if (!ValidateChosenCurseTarget(card.Definition, target, ref chosenTarget))
                 return false;
-            bool protectedTarget = requester != target &&
+            bool isGlobalFinalWeek = card.Definition.CardId == "db_new_edition_rules" ||
+                card.Definition.SpecialHandlerId == "curse_new_edition_rules";
+            bool protectedTarget = !isGlobalFinalWeek && requester != target &&
                 CurseOriginFilter.IsBlocked(CurseOrigin.PlayerPlayed, ActiveProtectionCards(target));
-            bool targetIsOrc = _characters[target].Races.Contains("orc") && _characters[target].Level > 1;
+            PlayerId orcOrTarget = target;
+            bool targetIsOrc;
+            if (isGlobalFinalWeek)
+            {
+                CharacterState affectedOrc = _characters.Values.FirstOrDefault(c =>
+                    !IsAwaitingRespawn(c.Id) && c.Races.Contains("orc") && c.Level > 1 &&
+                    (requester == c.Id || !CurseOriginFilter.IsBlocked(CurseOrigin.PlayerPlayed, ActiveProtectionCards(c.Id))));
+                targetIsOrc = affectedOrc != null;
+                if (affectedOrc != null) orcOrTarget = affectedOrc.Id;
+            }
+            else
+            {
+                targetIsOrc = _characters[target].Races.Contains("orc") && _characters[target].Level > 1;
+            }
             bool anyWishingRing = _deck.Cards.Any(c => c.Zone == CardZone.InHand && c.OwnerId.HasValue &&
                 !IsAwaitingRespawn(c.OwnerId.Value) && c.Definition.SpecialHandlerId == "cancel_any_curse");
             if (!protectedTarget && (targetIsOrc || anyWishingRing))
-                return BeginOrcCurse(requester, target, cardId, chosenTarget);
+                return BeginOrcCurse(requester, orcOrTarget, cardId, chosenTarget);
             if (!TryApplyCurseEffect(card, requester, target, out string notice, chosenTarget, CurseOrigin.PlayerPlayed))
             {
                 ActionNotice = card.Definition.TitleTr + " etkisi bu pakette desteklenmiyor.";
@@ -209,6 +224,26 @@ namespace Munchkin.Application.Match
             string targetName = SeatDisplayName(target);
             string title = def.TitleTr;
             var context = new CharacterActionContext(_turn.ActivePlayer, _turn.Phase);
+            if (def.CardId == "db_new_edition_rules" || def.SpecialHandlerId == "curse_new_edition_rules")
+            {
+                int affected = 0;
+                int blocked = 0;
+                foreach (CharacterState seat in _characters.Values.Where(c => !IsAwaitingRespawn(c.Id)).ToArray())
+                {
+                    if ((origin != CurseOrigin.PlayerPlayed || source != seat.Id) &&
+                        CurseOriginFilter.IsBlocked(origin, ActiveProtectionCards(seat.Id)))
+                    {
+                        blocked++;
+                        continue;
+                    }
+                    seat.SetResolvedLevel(Math.Max(1, seat.Level - 1));
+                    affected++;
+                }
+                notice = blocked > 0
+                    ? $"{title}: {affected} oyuncu 1 seviye kaybetti ({blocked} koruyucu eşya ile engelledi)."
+                    : $"{title}: Tüm canlı oyuncular ({affected}) 1 seviye kaybetti!";
+                return true;
+            }
             if ((origin != CurseOrigin.PlayerPlayed || source != target) &&
                 CurseOriginFilter.IsBlocked(origin, ActiveProtectionCards(target)))
             {

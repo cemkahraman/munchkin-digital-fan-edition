@@ -53,7 +53,22 @@
 
 .seat { position: absolute; width: 17.5%; height: 23.5%; translate: -50% -50%; padding: 5px 6px; background-color: rgba(54, 32, 18, 0.95); border-radius: 13px; border-width: 3.5px; border-bottom-width: 6px; border-color: rgb(24, 14, 8); }
 .seat.viewer-seat { width: 26.5%; height: 32%; }
-.active-seat { border-color: rgb(255, 208, 78); background-color: rgba(82, 46, 20, 0.97); }
+.active-seat { border-width: 4.5px; border-bottom-width: 7px; border-color: rgb(255, 218, 76); background-color: rgba(94, 52, 22, 0.98); }
+.active-seat .seat-head { background-color: rgba(255, 212, 108, 0.22); border-color: rgba(255, 214, 92, 0.72); }
+.active-turn-banner {
+    position: absolute;
+    right: 6px;
+    bottom: -11px;
+    padding: 1px 10px;
+    border-radius: 9px;
+    background-color: rgb(238, 178, 42);
+    border-width: 2px;
+    border-color: rgb(32, 16, 6);
+    color: rgb(32, 16, 6);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
 .seat-head { height: 46px; flex-direction: row; align-items: center; background-color: rgba(232, 196, 134, 0.14); border-radius: 8px; padding: 2px 6px; margin-bottom: 3px; border-width: 1.5px; border-color: rgba(214, 166, 86, 0.42); }
 .portrait { width: 40px; height: 40px; margin-right: 4px; border-radius: 8px; border-width: 0; background-color: rgba(0,0,0,0); }
 .active-portrait { border-width: 2px; border-color: rgb(255,218,111); }
@@ -62,12 +77,13 @@
 .seat-strength-badge { width: 34px; height: 40px; margin-left: 4px; -unity-background-scale-mode: scale-to-fit; align-items: center; justify-content: center; flex-shrink: 0; }
 .seat-strength-val { font-size: 14px; -unity-font-style: bold; color: rgb(255, 248, 228); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); margin-left: 4px; margin-bottom: 4px; -unity-text-align: middle-center; }
 .seat-head Label { font-size: 13px; white-space: nowrap; }
-.hidden-hand { margin-left: auto; align-items: flex-end; justify-content: center; padding-top: 1px; }
+.hidden-hand { margin-left: auto; align-items: flex-end; justify-content: center; padding-top: 1px; flex-shrink: 0; }
 .hidden-hand Label { font-size: 10px; margin-top: 1px; color: rgb(255, 224, 150); }
-.hand-split-row { flex-direction: row; align-items: center; justify-content: flex-end; }
-.hand-split-chip { flex-direction: row; align-items: center; height: 20px; margin-left: 4px; padding: 0 4px; border-radius: 5px; background-color: rgba(20, 11, 6, 0.72); border-width: 1px; border-color: rgba(196, 148, 74, 0.45); }
-.hand-split-icon { width: 11px; height: 15px; margin-right: 2px; -unity-background-scale-mode: scale-to-fit; }
-.hand-split-val { font-size: 11px; -unity-font-style: bold; color: rgb(255, 232, 178); }
+.hand-split-row { flex-direction: row; align-items: center; justify-content: flex-end; flex-shrink: 0; }
+.hand-split-chip { flex-direction: row; align-items: center; height: 22px; margin-left: 4px; padding: 0 5px; border-radius: 5px; background-color: rgba(20, 11, 6, 0.78); border-width: 1px; border-color: rgba(196, 148, 74, 0.5); flex-shrink: 0; }
+.hand-split-icon { width: 12px; height: 16px; margin-right: 3px; -unity-background-scale-mode: scale-to-fit; flex-shrink: 0; }
+.hand-split-val { font-size: 11px; -unity-font-style: bold; color: rgb(255, 232, 178); margin: 0; -unity-text-align: middle-center; flex-shrink: 0; }
+.seat-head .hand-split-val, .viewer-seat .seat-head .hand-split-val { font-size: 11px; margin-top: 0; -unity-text-align: middle-center; flex-shrink: 0; }
 .card-back { width: 18px; height: 28px; margin-left: -8px; position: absolute; left: -12px; top: 5px; }
 .rack { flex-grow: 1; min-height: 0; flex-direction: row; margin-top: 2px; }
 .inventory-group { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 2px; }
@@ -105,7 +121,7 @@
 .turn-stone { display: none; position: absolute; width: 20px; height: 20px; border-radius: 12px; border-width: 4px; border-color: rgb(255,229,139); background-color: rgb(237,157,36); translate: -50% 80px; transition-property: left, top; transition-duration: 0.35s; }
 
 /* Combat HUD */
-.combat-info { position: absolute; left: 26%; width: 48%; top: 24.2%; align-items: center; }
+.combat-info { position: absolute; left: 26%; width: 48%; top: 20.5%; align-items: center; }
 .combat-summary { display: none; }
 .combat-arena {
     flex-direction: row;
@@ -166,7 +182,7 @@
 .monster-special-badge Button:hover { background-color: rgb(255, 232, 172); }
 
 /* Piles */
-.piles { position: absolute; left: 26.8%; width: 46.4%; top: 47.0%; height: 236px; }
+.piles { position: absolute; left: 19.5%; width: 61%; top: 48.0%; height: 236px; }
 .pile-pair { position: absolute; flex-direction: row; top: 0; align-items: center; }
 .door-pair { left: 0; }
 .treasure-pair { right: 0; }
@@ -191,15 +207,47 @@
 .pile-card .card-description { font-size: 7.5px; }
 
 /* Center Encounter */
-.encounter { position: absolute; left: 40%; width: 20%; top: 49.0%; height: 214px; align-items: center; }
+.encounter { position: absolute; left: 40%; width: 20%; top: 52.8%; height: 222px; align-items: center; }
+.encounter.combat-encounter { left: 26%; width: 48%; top: 51.8%; height: 238px; }
 .encounter > .section-title { display: none; }
-.encounter > ScrollView { min-height: 0; max-width: 100%; }
-.encounter .unity-scroll-view__content-container { flex-direction: row; }
+.encounter > ScrollView { min-height: 0; max-width: 100%; width: 100%; }
+.encounter .unity-scroll-view__content-container { flex-direction: row; justify-content: center; align-items: flex-start; }
 .section-title { font-size: 17px; -unity-font-style: bold; color: rgb(255,218,157); -unity-text-align: middle-center; }
-.encounter-card { width: 130px; }
+.encounter-card { width: 130px; margin: 0 3px; }
 .encounter-card .card-face { height: 206px; }
+.encounter-card-compact { width: 108px; margin: 0 2px; }
+.encounter-card-compact .card-face { height: 172px; }
 .encounter-card .card-title { font-size: 9.5px; max-height: 26px; }
 .encounter-card .card-description { font-size: 7.5px; }
+
+/* 3-Zone Combat Battlefield */
+.combat-battlefield { flex-direction: row; align-items: flex-start; justify-content: center; width: 100%; }
+.combat-monsters-row { flex-direction: row; align-items: flex-start; justify-content: center; flex-wrap: nowrap; margin: 0 6px; }
+.combat-bonus-col {
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 6px 6px 6px;
+    border-radius: 10px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    min-width: 108px;
+}
+.combat-player-bonuses { background-color: rgba(34, 58, 28, 0.88); border-color: rgb(146, 208, 108); }
+.combat-monster-bonuses { background-color: rgba(78, 24, 20, 0.88); border-color: rgb(224, 96, 78); }
+.combat-bonus-header {
+    font-size: 11px;
+    -unity-font-style: bold;
+    color: rgb(255, 240, 198);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.95);
+    margin-bottom: 3px;
+    -unity-text-align: middle-center;
+}
+.combat-bonus-stack { flex-direction: column; align-items: center; }
+.combat-bonus-card { width: 96px; }
+.combat-bonus-card .card-face { height: 152px; padding: 6px 6px 5px 6px; }
+.combat-bonus-card .card-title { font-size: 8.5px; max-height: 22px; }
+.combat-bonus-card .card-description { font-size: 6.5px; }
+.combat-bonus-card-stacked { margin-top: -120px; }
 
 /* Hand & Fan */
 .hand-zone { height: 292px; flex-shrink: 0; }
@@ -283,7 +331,7 @@
     transition-property: opacity;
     transition-duration: 0.14s;
 }
-.raised > .card-highlight, .table-card:hover > .card-highlight { opacity: 0.9; }
+.raised .card-highlight, .table-card:hover .card-highlight { opacity: 0.9; }
 
 .card-top {
     flex-direction: row;
@@ -388,11 +436,15 @@
     padding: 1px 4px;
 }
 
-/* Fan Cards: rotate entire card (frame + art + text) together */
+/* Fan Cards: stationary hit-target row; animate inner visual so bottom hover never flickers */
 .fan-card {
     position: absolute;
     width: 164px;
     height: 286px;
+}
+.fan-card-visual {
+    width: 100%;
+    height: 100%;
     transform-origin: 50% 100%;
     transition-property: translate, rotate, scale;
     transition-duration: 0.16s;
@@ -402,11 +454,11 @@
     transition-property: translate;
     transition-duration: 0.16s;
 }
-.fan-card.sell-selected > .card-highlight {
+.fan-card.sell-selected .card-highlight {
     opacity: 1;
     -unity-background-image-tint-color: rgb(95, 235, 130);
 }
-.fan-card.raised {
+.fan-card.raised > .fan-card-visual {
     translate: 0 -46px;
     scale: 1.12 1.12;
 }
@@ -421,7 +473,7 @@
     transition-property: translate;
     transition-duration: 0.16s;
 }
-.fan-card.raised > .fan-card-actions {
+.fan-card.raised .fan-card-actions {
     display: flex;
     translate: 0 -8px;
 }
@@ -640,8 +692,8 @@
     margin: 0;
 }
 .inventory-detail .attached-stack-cards .attached-child-card {
-    margin-left: -10px;
-    margin-top: 14px;
+    margin-left: 8px;
+    margin-top: 10px;
 }
 
 .moving-card { position: absolute; width: 68px; height: 110px; transition-property: translate; transition-duration: 0.4s; background-color: rgba(0,0,0,0); -unity-background-scale-mode: scale-to-fit; }
@@ -650,11 +702,12 @@
     position: absolute;
     left: 6px;
     right: 6px;
-    top: -22px;
+    top: auto;
+    bottom: 100%;
+    margin-bottom: 3px;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    margin: 0;
     padding: 0 2px;
 }
 .seat-curse-chip {
@@ -696,3 +749,29 @@
 .restricted-equipment > .tile-face { border-bottom-width: 3px; border-bottom-color: rgb(232, 185, 76); }
 .item-target-modal { min-width: 520px; max-width: 90%; }
 .item-target-modal > Button { min-height: 38px; white-space: normal; }
+
+/* Death Looting Overlay */
+.death-loot-overlay {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 12%;
+    bottom: 12%;
+    padding: 20px 26px;
+    background-color: rgba(24, 14, 9, 0.96);
+    border-width: 4px;
+    border-color: rgb(214, 166, 86);
+    border-radius: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    display: none;
+}
+.death-loot-title { font-size: 26px; -unity-font-style: bold; color: rgb(255, 224, 150); -unity-text-align: middle-center; margin-bottom: 6px; }
+.death-loot-order { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-bottom: 6px; }
+.death-loot-order-chip { margin: 2px 6px; padding: 3px 10px; border-radius: 8px; background-color: rgba(62, 38, 22, 0.9); border-width: 1.5px; border-color: rgba(196, 148, 74, 0.5); font-size: 13px; color: rgb(245, 226, 186); }
+.death-loot-order-current { background-color: rgba(188, 128, 30, 0.95); border-color: rgb(255, 232, 138); color: rgb(32, 16, 6); -unity-font-style: bold; }
+.death-loot-hint { font-size: 14px; color: rgb(255, 234, 178); -unity-text-align: middle-center; margin-bottom: 10px; }
+.death-loot-card { width: 176px; margin: 6px; padding: 6px; border-radius: 8px; background-color: rgba(48, 28, 16, 0.92); border-width: 2px; border-color: rgba(196, 148, 74, 0.55); align-items: center; }
+.death-loot-card .table-card { width: 162px; margin: 0; }
+.death-loot-card .card-face { height: 244px; }
+.death-loot-deck-tag { font-size: 11px; -unity-font-style: bold; color: rgb(255, 218, 145); margin: 3px 0; }

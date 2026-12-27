@@ -12,7 +12,7 @@ namespace Munchkin.Application.Match
     {
         public const int MaxTradeOfferCards = 24;
         private const int MaxPendingTradeCards = 96;
-        private LiveTrade _liveTrade;
+        private readonly List<LiveTrade> _liveTrades = new List<LiveTrade>();
         private int _nextTradeSession;
         private long _nextTradeAgreement;
         private long _nextTradeDelivery;
@@ -39,10 +39,20 @@ namespace Munchkin.Application.Match
 
         private bool IsTradeWindow => _turn != null && !IsReconnectPaused &&
             _turn.Phase is TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor or
-                TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate;
+                TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate or
+                TurnPhase.Charity or TurnPhase.TurnEndAutosave;
 
-        private bool IsTradeParticipant(PlayerId actor) => _liveTrade != null &&
-            (actor == _liveTrade.From || actor == _liveTrade.To);
+        private bool IsBlockedByPostCombatHandLimit(PlayerId player) =>
+            _turn != null && _characters != null && _characters.ContainsKey(player) &&
+            _turn.ActivePlayer == player &&
+            (_turn.Phase == TurnPhase.Charity ||
+             (_turn.Phase == TurnPhase.PostActionAndTradeGate &&
+              Munchkin.Core.Turn.CharityPhaseResolver.CountExcess(_deck.Cards, player, _characters[player].IsDwarf) > 0));
+
+        private LiveTrade FindTradeFor(PlayerId actor) =>
+            _liveTrades.FirstOrDefault(t => t.From == actor || t.To == actor);
+
+        private bool IsTradeParticipant(PlayerId actor) => FindTradeFor(actor) != null;
 
         private bool IsPromisedTradeCard(CardInstanceId id) => _liveDeliveries.Any(delivery =>
             delivery.Status == TradeDeliveryStatus.Pending && delivery.Card.Id == id);
@@ -60,24 +70,35 @@ namespace Munchkin.Application.Match
 
         public bool TryBeginTrade(PlayerId actor, PlayerId target)
         {
-            if (!IsTradeWindow || _liveTrade != null || actor == target || !CanControlSeat(actor) ||
+            if (!IsTradeWindow || actor == target || !CanControlSeat(actor) ||
                 !CanControlSeat(target) || IsAwaitingRespawn(actor) || IsAwaitingRespawn(target)) return false;
-            _liveTrade = new LiveTrade { Id = checked(++_nextTradeSession), From = actor, To = target };
+            if (IsBlockedByPostCombatHandLimit(actor) || IsBlockedByPostCombatHandLimit(target))
+            {
+                ActionNotice = "Önce elindeki fazla kartları bağışlamalısın (5 / Cüce 6 kart sınırı).";
+                return false;
+            }
+            if (IsTradeParticipant(actor) || IsTradeParticipant(target))
+            {
+                ActionNotice = "Seçilen oyunculardan biri şu anda başka bir takas görüşmesinde.";
+                return false;
+            }
+            _liveTrades.Add(new LiveTrade { Id = checked(++_nextTradeSession), From = actor, To = target });
             ActionNotice = $"{SeatDisplayName(actor)}, {SeatDisplayName(target)} ile takas görüşmesi açtı.";
             return RecordAcceptedAction(actor, true);
         }
 
         public bool TryUpdateTradeOffer(PlayerId actor, int revision, IReadOnlyList<CardInstanceId> cards)
         {
-            if (!IsTradeWindow || !IsTradeParticipant(actor) || !CanControlSeat(actor) ||
-                revision != _liveTrade.Revision || cards == null || cards.Count > MaxTradeOfferCards ||
+            var trade = FindTradeFor(actor);
+            if (!IsTradeWindow || trade == null || !CanControlSeat(actor) ||
+                revision != trade.Revision || cards == null || cards.Count > MaxTradeOfferCards ||
                 cards.Distinct().Count() != cards.Count || cards.Any(id => !IsLiveTradeable(id, actor)) ||
                 !IsCompatibleTradeBundle(actor, cards)) return false;
-            if (actor == _liveTrade.From) _liveTrade.FromCards = cards.ToArray();
-            else _liveTrade.ToCards = cards.ToArray();
-            _liveTrade.Revision = checked(_liveTrade.Revision + 1);
-            _liveTrade.FromConfirmed = _liveTrade.ToConfirmed = false;
-            _liveTrade.Notice = "Teklif değişti. Her iki tarafın yeni teklifi onaylaması gerekiyor.";
+            if (actor == trade.From) trade.FromCards = cards.ToArray();
+            else trade.ToCards = cards.ToArray();
+            trade.Revision = checked(trade.Revision + 1);
+            trade.FromConfirmed = trade.ToConfirmed = false;
+            trade.Notice = "Teklif değişti. Her iki tarafın yeni teklifi onaylaması gerekiyor.";
             return RecordAcceptedAction(actor, true);
         }
 
@@ -100,32 +121,35 @@ namespace Munchkin.Application.Match
 
         public bool TryConfirmTrade(PlayerId actor, int revision)
         {
-            if (!IsTradeWindow || !IsTradeParticipant(actor) || !CanControlSeat(actor) ||
-                revision != _liveTrade.Revision || IsAwaitingRespawn(_liveTrade.From) || IsAwaitingRespawn(_liveTrade.To) ||
-                _liveTrade.FromCards.Length + _liveTrade.ToCards.Length == 0 ||
-                _liveTrade.FromCards.Any(id => !IsLiveTradeable(id, _liveTrade.From)) ||
-                _liveTrade.ToCards.Any(id => !IsLiveTradeable(id, _liveTrade.To)) ||
-                !IsCompatibleTradeBundle(_liveTrade.From, _liveTrade.FromCards) ||
-                !IsCompatibleTradeBundle(_liveTrade.To, _liveTrade.ToCards)) return false;
-            if (actor == _liveTrade.From) _liveTrade.FromConfirmed = true;
-            else _liveTrade.ToConfirmed = true;
-            if (!_liveTrade.FromConfirmed || !_liveTrade.ToConfirmed)
+            var trade = FindTradeFor(actor);
+            if (!IsTradeWindow || trade == null || !CanControlSeat(actor) ||
+                revision != trade.Revision || IsAwaitingRespawn(trade.From) || IsAwaitingRespawn(trade.To) ||
+                IsBlockedByPostCombatHandLimit(trade.From) || IsBlockedByPostCombatHandLimit(trade.To) ||
+                trade.FromCards.Length + trade.ToCards.Length == 0 ||
+                trade.FromCards.Any(id => !IsLiveTradeable(id, trade.From)) ||
+                trade.ToCards.Any(id => !IsLiveTradeable(id, trade.To)) ||
+                !IsCompatibleTradeBundle(trade.From, trade.FromCards) ||
+                !IsCompatibleTradeBundle(trade.To, trade.ToCards)) return false;
+            if (actor == trade.From) trade.FromConfirmed = true;
+            else trade.ToConfirmed = true;
+            if (!trade.FromConfirmed || !trade.ToConfirmed)
             {
-                _liveTrade.Notice = "Bir taraf onayladı; diğer tarafın aynı teklifi onaylaması bekleniyor.";
+                trade.Notice = "Bir taraf onayladı; diğer tarafın aynı teklifi onaylaması bekleniyor.";
                 return RecordAcceptedAction(actor, true);
             }
-            int count = _liveTrade.FromCards.Length + _liveTrade.ToCards.Length;
+            int count = trade.FromCards.Length + trade.ToCards.Length;
             if (_liveDeliveries.Count(d => d.Status == TradeDeliveryStatus.Pending) + count > MaxPendingTradeCards)
             {
-                _liveTrade.FromConfirmed = _liveTrade.ToConfirmed = false;
-                _liveTrade.Notice = "Bekleyen teslim sayısı dolu. Önce mevcut teslimler tamamlanmalı.";
+                trade.FromConfirmed = trade.ToConfirmed = false;
+                trade.Notice = "Bekleyen teslim sayısı dolu. Önce mevcut teslimler tamamlanmalı.";
                 return false;
             }
             long agreement = checked(++_nextTradeAgreement);
-            AddAgreedDeliveries(agreement, _liveTrade.From, _liveTrade.To, _liveTrade.FromCards);
-            AddAgreedDeliveries(agreement, _liveTrade.To, _liveTrade.From, _liveTrade.ToCards);
-            _liveTrade = null;
-            _pendingTrade = null;
+            AddAgreedDeliveries(agreement, trade.From, trade.To, trade.FromCards);
+            AddAgreedDeliveries(agreement, trade.To, trade.From, trade.ToCards);
+            _liveTrades.Remove(trade);
+            if (_pendingTrade != null && (_pendingTrade.From == trade.From || _pendingTrade.To == trade.From))
+                _pendingTrade = null;
             ActionNotice = "Takas anlaşması onaylandı. Her oyuncu kartlarını kendi turunda teslim eder.";
             ProcessTradeDeliveries(_turn.ActivePlayer);
             TrimTradeReceipts();
@@ -144,50 +168,67 @@ namespace Munchkin.Application.Match
 
         public bool TryRejectTrade(PlayerId actor, int revision)
         {
-            if (!IsTradeWindow || !IsTradeParticipant(actor) || !CanControlSeat(actor) || revision != _liveTrade.Revision) return false;
-            _liveTrade.FromConfirmed = _liveTrade.ToConfirmed = false;
-            _liveTrade.FromCards = _liveTrade.ToCards = Array.Empty<CardInstanceId>();
-            _liveTrade.Revision = checked(_liveTrade.Revision + 1);
-            _liveTrade.Notice = "Teklif reddedildi. Ekran açık; yeni kartlar seçerek görüşmeye devam edebilirsiniz.";
+            var trade = FindTradeFor(actor);
+            if (!IsTradeWindow || trade == null || !CanControlSeat(actor) || revision != trade.Revision) return false;
+            trade.FromConfirmed = trade.ToConfirmed = false;
+            trade.FromCards = trade.ToCards = Array.Empty<CardInstanceId>();
+            trade.Revision = checked(trade.Revision + 1);
+            trade.Notice = "Teklif reddedildi. Ekran açık; yeni kartlar seçerek görüşmeye devam edebilirsiniz.";
             return RecordAcceptedAction(actor, true);
         }
 
         public bool TryCancelTrade(PlayerId actor)
         {
-            if (!IsTradeParticipant(actor) || !CanControlSeat(actor)) return false;
-            _liveTrade = null; _pendingTrade = null;
+            var trade = FindTradeFor(actor);
+            if (trade == null || !CanControlSeat(actor)) return false;
+            _liveTrades.Remove(trade);
+            if (_pendingTrade != null && (_pendingTrade.From == trade.From || _pendingTrade.To == trade.From))
+                _pendingTrade = null;
             ActionNotice = "Takas görüşmesi kapatıldı. Onaylanmış teslimler bundan etkilenmez.";
             return RecordAcceptedAction(actor, true);
         }
 
         internal void OnTradePhaseChanged(TurnPhase phase)
         {
-            if (phase is TurnPhase.CombatSubflow or TurnPhase.DeathLooting or TurnPhase.Charity or TurnPhase.MatchWon)
-            { _liveTrade = null; _pendingTrade = null; }
+            if (phase is TurnPhase.CombatSubflow or TurnPhase.DeathLooting or TurnPhase.MatchWon)
+            {
+                _liveTrades.Clear();
+                _pendingTrade = null;
+            }
+            else if (phase == TurnPhase.Charity && _turn != null)
+            {
+                PlayerId active = _turn.ActivePlayer;
+                _liveTrades.RemoveAll(t => t.From == active || t.To == active);
+                if (_pendingTrade != null && (_pendingTrade.From == active || _pendingTrade.To == active))
+                    _pendingTrade = null;
+            }
         }
 
         internal void CancelTradeOnDisconnect(PlayerId player)
         {
-            if (IsTradeParticipant(player)) { _liveTrade = null; _pendingTrade = null; }
+            _liveTrades.RemoveAll(t => t.From == player || t.To == player);
+            if (_pendingTrade != null && (_pendingTrade.From == player || _pendingTrade.To == player))
+                _pendingTrade = null;
         }
 
         internal TradeSessionState CreateTradeSessionState(PlayerId recipient)
         {
-            if (_liveTrade == null) return null;
-            if (!IsTradeWindow) { _liveTrade = null; _pendingTrade = null; return null; }
-            if (!IsTradeParticipant(recipient)) return null;
+            if (_liveTrades.Count == 0) return null;
+            if (!IsTradeWindow) { _liveTrades.Clear(); _pendingTrade = null; return null; }
+            var trade = FindTradeFor(recipient);
+            if (trade == null) return null;
             // Lost/played offer cards revoke approval immediately, before a recipient can accept stale contents.
-            var from = _liveTrade.FromCards.Where(id => IsLiveTradeable(id, _liveTrade.From)).ToArray();
-            var to = _liveTrade.ToCards.Where(id => IsLiveTradeable(id, _liveTrade.To)).ToArray();
-            if (from.Length != _liveTrade.FromCards.Length || to.Length != _liveTrade.ToCards.Length)
+            var from = trade.FromCards.Where(id => IsLiveTradeable(id, trade.From)).ToArray();
+            var to = trade.ToCards.Where(id => IsLiveTradeable(id, trade.To)).ToArray();
+            if (from.Length != trade.FromCards.Length || to.Length != trade.ToCards.Length)
             {
-                _liveTrade.FromCards = from; _liveTrade.ToCards = to;
-                _liveTrade.FromConfirmed = _liveTrade.ToConfirmed = false;
-                _liveTrade.Revision = checked(_liveTrade.Revision + 1);
-                _liveTrade.Notice = "Bir teklif kartı değişti veya kayboldu. Teklif yeniden onaylanmalı.";
+                trade.FromCards = from; trade.ToCards = to;
+                trade.FromConfirmed = trade.ToConfirmed = false;
+                trade.Revision = checked(trade.Revision + 1);
+                trade.Notice = "Bir teklif kartı değişti veya kayboldu. Teklif yeniden onaylanmalı.";
             }
-            return new TradeSessionState(_liveTrade.Id, _liveTrade.Revision, _liveTrade.From, _liveTrade.To,
-                from.Select(TradeCardById), to.Select(TradeCardById), _liveTrade.FromConfirmed, _liveTrade.ToConfirmed, _liveTrade.Notice);
+            return new TradeSessionState(trade.Id, trade.Revision, trade.From, trade.To,
+                from.Select(TradeCardById), to.Select(TradeCardById), trade.FromConfirmed, trade.ToConfirmed, trade.Notice);
         }
 
         internal IReadOnlyList<TradeDeliveryState> CreateTradeDeliveries(PlayerId recipient) =>
@@ -259,35 +300,38 @@ namespace Munchkin.Application.Match
 
         public bool TryStepTradeBot()
         {
-            if (!IsTradeWindow || _liveTrade == null) return false;
-            foreach (var id in new[] { _liveTrade.From, _liveTrade.To })
+            if (!IsTradeWindow || _liveTrades.Count == 0) return false;
+            foreach (var trade in _liveTrades.ToArray())
             {
-                if (GetSeatControl(id) is not (SeatControl.PermanentBot or SeatControl.TempBotControlled)) continue;
-                bool confirmed = id == _liveTrade.From ? _liveTrade.FromConfirmed : _liveTrade.ToConfirmed;
-                if (confirmed) continue;
-                var gives = id == _liveTrade.From ? _liveTrade.FromCards : _liveTrade.ToCards;
-                var receives = id == _liveTrade.From ? _liveTrade.ToCards : _liveTrade.FromCards;
-                // A bot never reveals its whole hand. It may accept a gift or a non-losing selected offer.
-                int Score(CardInstanceId cardId)
+                foreach (var id in new[] { trade.From, trade.To })
                 {
-                    if (!_deck.TryGetCard(cardId, out var card)) return 0;
-                    int face = card.Definition.GoldValue ?? (card.Definition.Category == CardCategory.GoUpLevel ? 300 : 100);
-                    return Math.Max(1, face + card.Definition.Bonus.BaseBonus * 100);
+                    if (GetSeatControl(id) is not (SeatControl.PermanentBot or SeatControl.TempBotControlled)) continue;
+                    bool confirmed = id == trade.From ? trade.FromConfirmed : trade.ToConfirmed;
+                    if (confirmed) continue;
+                    var gives = id == trade.From ? trade.FromCards : trade.ToCards;
+                    var receives = id == trade.From ? trade.ToCards : trade.FromCards;
+                    // A bot never reveals its whole hand. It may accept a gift or a non-losing selected offer.
+                    int Score(CardInstanceId cardId)
+                    {
+                        if (!_deck.TryGetCard(cardId, out var card)) return 0;
+                        int face = card.Definition.GoldValue ?? (card.Definition.Category == CardCategory.GoUpLevel ? 300 : 100);
+                        return Math.Max(1, face + card.Definition.Bonus.BaseBonus * 100);
+                    }
+                    if (receives.Length == 0) continue;
+                    int receiveScore = receives.Sum(Score);
+                    if (gives.Length == 0)
+                    {
+                        var candidate = _deck.Cards.Where(card => IsLiveTradeable(card.Id, id) &&
+                                !_hirelings.IsCarried(card.Id) && !_cheats.IsCheated(card.Id) && Score(card.Id) <= receiveScore)
+                            .OrderBy(card => card.Zone == CardZone.Equipped ? 1 : 0)
+                            .ThenByDescending(card => Score(card.Id)).FirstOrDefault();
+                        if (candidate != null)
+                            return TryApplyBotCommand(id, new MatchCommand(MatchCommandKind.UpdateTradeOffer, value: trade.Revision,
+                                cards: new[] { new MatchCardSelection(candidate.Id) }));
+                    }
+                    if (receiveScore < gives.Sum(Score)) return TryApplyBotCommand(id, new MatchCommand(MatchCommandKind.RejectTrade, value: trade.Revision));
+                    return TryApplyBotCommand(id, new MatchCommand(MatchCommandKind.ConfirmTrade, value: trade.Revision));
                 }
-                if (receives.Length == 0) return false;
-                int receiveScore = receives.Sum(Score);
-                if (gives.Length == 0)
-                {
-                    var candidate = _deck.Cards.Where(card => IsLiveTradeable(card.Id, id) &&
-                            !_hirelings.IsCarried(card.Id) && !_cheats.IsCheated(card.Id) && Score(card.Id) <= receiveScore)
-                        .OrderBy(card => card.Zone == CardZone.Equipped ? 1 : 0)
-                        .ThenByDescending(card => Score(card.Id)).FirstOrDefault();
-                    if (candidate != null)
-                        return TryApplyBotCommand(id, new MatchCommand(MatchCommandKind.UpdateTradeOffer, value: _liveTrade.Revision,
-                            cards: new[] { new MatchCardSelection(candidate.Id) }));
-                }
-                if (receiveScore < gives.Sum(Score)) return TryApplyBotCommand(id, new MatchCommand(MatchCommandKind.RejectTrade, value: _liveTrade.Revision));
-                return TryApplyBotCommand(id, new MatchCommand(MatchCommandKind.ConfirmTrade, value: _liveTrade.Revision));
             }
             return false;
         }
@@ -301,17 +345,19 @@ namespace Munchkin.Application.Match
                 (requestedCard.Value != 0 && (!_deck.TryGetCard(requestedCard, out var requested) ||
                     requested.Zone is not (CardZone.Equipped or CardZone.InBackpack) ||
                     !IsLiveTradeable(requestedCard, to))) || !TryBeginTrade(from, to)) return false;
-            _liveTrade.FromCards = offeredCard.Value == 0 ? Array.Empty<CardInstanceId>() : new[] { offeredCard };
-            _liveTrade.ToCards = requestedCard.Value == 0 ? Array.Empty<CardInstanceId>() : new[] { requestedCard };
-            _liveTrade.FromConfirmed = true;
+            var trade = FindTradeFor(from);
+            trade.FromCards = offeredCard.Value == 0 ? Array.Empty<CardInstanceId>() : new[] { offeredCard };
+            trade.ToCards = requestedCard.Value == 0 ? Array.Empty<CardInstanceId>() : new[] { requestedCard };
+            trade.FromConfirmed = true;
             _pendingTrade = new PendingTradeOffer(from, to, offeredCard, requestedCard);
             return true;
         }
 
         private bool TryRespondTrade(PlayerId responder, bool accept)
         {
-            if (_liveTrade == null || !IsTradeParticipant(responder)) return false;
-            return accept ? TryConfirmTrade(responder, _liveTrade.Revision) : TryCancelTrade(responder);
+            var trade = FindTradeFor(responder);
+            if (trade == null) return false;
+            return accept ? TryConfirmTrade(responder, trade.Revision) : TryCancelTrade(responder);
         }
 
         private bool TransferTableItemToBackpack(CardInstanceId cardId, PlayerId fromOwner, PlayerId toOwner, CardZoneChangeReason reason)
@@ -399,7 +445,7 @@ namespace Munchkin.Application.Match
             if (stream.Position != stream.Length || pending.Count > MaxPendingTradeCards) throw new ArgumentException("Invalid trade snapshot tail.");
             if (!apply) return;
             _nextTradeSession = session; _nextTradeAgreement = agreement; _nextTradeDelivery = next;
-            _liveTrade = null; _pendingTrade = null; _liveDeliveries.Clear(); _liveDeliveries.AddRange(entries);
+            _liveTrades.Clear(); _pendingTrade = null; _liveDeliveries.Clear(); _liveDeliveries.AddRange(entries);
         }
     }
 }
