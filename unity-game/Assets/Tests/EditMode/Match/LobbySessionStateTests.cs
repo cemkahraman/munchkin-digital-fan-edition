@@ -114,7 +114,7 @@ namespace Munchkin.Tests.EditMode.Match
             Ready(server.Lobby, Host);
             Assert.That(server.Lobby.TryAddBot(Host, Guest, "Fox", LobbyGender.Female, 3), Is.True);
             Assert.That(server.Lobby.TryAddBot(Host, Other, "Lynx", LobbyGender.Male, 4), Is.True);
-            Assert.That(server.Lobby.TrySetAvatar(Host, 9), Is.False);
+            Assert.That(server.Lobby.TrySetAvatar(Host, ClientSeatState.AvatarCount), Is.False);
             Assert.That(server.TryStartPrepared(Host, 11), Is.True);
             Assert.That(server.ActiveTurnPlayer, Is.Not.EqualTo(Host));
             for (int step = 0; step < 24 && server.TryStepLocalBot(); step++) { }

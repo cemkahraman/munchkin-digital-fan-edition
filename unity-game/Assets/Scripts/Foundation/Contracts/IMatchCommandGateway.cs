@@ -142,7 +142,7 @@ namespace Munchkin.Foundation.Contracts
         public ActiveCurseFlags ActiveCurses { get; }
         public bool HalflingSaleAvailable { get; }
         public bool HasTakeoverVote { get; }
-        public const int AvatarCount = 6;
+        public const int AvatarCount = 20;
     }
 
     public sealed class PendingExtraTreasureSplitState

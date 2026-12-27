@@ -22,6 +22,7 @@ namespace Munchkin.Presentation.Lobby
         private bool _includeDeliBalta;
         private BotDifficulty _botDifficulty = BotDifficulty.Medium;
         private VisualElement _infoOverlay;
+        private VisualElement _pickerOverlay;
 
         private static readonly (string Title, string Body, string[] ArtIds)[] Lessons =
         {
@@ -335,8 +336,10 @@ namespace Munchkin.Presentation.Lobby
         {
             var panel = new VisualElement();
             panel.AddToClassList("slate-panel");
+            AvatarPickerModal.ApplyMainPromptFrame(panel);
             var tab = new VisualElement { pickingMode = PickingMode.Ignore };
             tab.AddToClassList("parchment-tab");
+            AvatarPickerModal.ApplyHeaderDefaultFrame(tab);
             var tabLbl = new Label(_text.Get(tabKey)) { pickingMode = PickingMode.Ignore };
             tabLbl.AddToClassList("parchment-tab-label");
             ApplyTitleFont(tabLbl);
@@ -347,6 +350,23 @@ namespace Munchkin.Presentation.Lobby
             return panel;
         }
 
+        private static Button SeatIconButton(string name, string iconTexName, Action click, string tooltip = null)
+        {
+            var btn = new Button(() => { GameAudio.Play(SoundEffect.UiClick); click?.Invoke(); }) { name = name, text = "" };
+            btn.AddToClassList("seat-mini-btn");
+            if (!string.IsNullOrEmpty(tooltip)) btn.tooltip = tooltip;
+            var bg = TableArt.MenuTexture("button_Default_Icon");
+            if (bg != null) btn.style.backgroundImage = new StyleBackground(bg);
+            var iconTex = TableArt.MenuTexture(iconTexName);
+            if (iconTex != null)
+            {
+                var img = new Image { image = iconTex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                img.AddToClassList("seat-mini-icon");
+                btn.Add(img);
+            }
+            return btn;
+        }
+
         private void ShowSetup()
         {
             SetBackdrop("backdrop_SinglePlayer_Extended");
@@ -354,24 +374,27 @@ namespace Munchkin.Presentation.Lobby
             var screen = new VisualElement();
             screen.AddToClassList("sub-screen");
 
-            // Top-left back arrow + ribbon header (matches Munchkin Digital reference)
+            // Top-left seamless ribbon with back arrow overlapping its left end
             var topBar = new VisualElement();
             topBar.AddToClassList("setup-top-bar");
-            var back = new Button(() => { GameAudio.Play(SoundEffect.UiClick); ShowHome(); }) { name = "back_home" };
-            back.AddToClassList("setup-back-arrow");
-            var backTex = TableArt.MenuTexture("btn_Default_Back_Normal");
-            if (backTex != null) back.style.backgroundImage = new StyleBackground(backTex);
-            topBar.Add(back);
+            var ribbonWrap = new VisualElement();
+            ribbonWrap.AddToClassList("setup-ribbon-wrap");
             var ribbon = new VisualElement { pickingMode = PickingMode.Ignore };
             ribbon.AddToClassList("setup-ribbon");
-            var ribbonTex = TableArt.MenuTexture("header_LandingPage");
+            var ribbonTex = TableArt.MenuTexture("Frame_header_Main") ?? TableArt.MenuTexture("header_LandingPage");
             if (ribbonTex != null) ribbon.style.backgroundImage = new StyleBackground(ribbonTex);
             var titleLbl = new Label(_text.Get("local_game")) { pickingMode = PickingMode.Ignore };
             titleLbl.AddToClassList("home-title");
             titleLbl.style.fontSize = 48f;
             ApplyTitleFont(titleLbl);
             ribbon.Add(titleLbl);
-            topBar.Add(ribbon);
+            ribbonWrap.Add(ribbon);
+            var back = new Button(() => { GameAudio.Play(SoundEffect.UiClick); ShowHome(); }) { name = "back_home" };
+            back.AddToClassList("setup-back-arrow");
+            var backTex = TableArt.MenuTexture("btn_Default_Back_Normal");
+            if (backTex != null) back.style.backgroundImage = new StyleBackground(backTex);
+            ribbonWrap.Add(back);
+            topBar.Add(ribbonWrap);
             screen.Add(topBar);
 
             var grid = new VisualElement();
@@ -391,45 +414,82 @@ namespace Munchkin.Presentation.Lobby
             nameRow.Add(nameField);
             playersBody.Add(nameRow);
 
+            var circleTex = TableArt.MenuTexture("Frame_IconCircleBase");
+            var crtTex = TableArt.MenuTexture("Frame_Player_AI");
+
             var seats = new VisualElement { name = "local-seats" };
             seats.AddToClassList("munchkin-seats-grid");
             for (int i = 0; i < _count; i++)
             {
                 int slot = i;
+                bool isHuman = i == 0;
                 var card = new VisualElement();
                 card.AddToClassList("munchkin-seat-card");
-                card.AddToClassList(i == 0 ? "human-seat" : "bot-seat");
+                card.AddToClassList(isHuman ? "human-seat" : "bot-seat");
+
+                var stage = new VisualElement();
+                stage.AddToClassList("seat-portrait-stage");
+
+                if (isHuman)
+                {
+                    var medallion = new VisualElement { pickingMode = PickingMode.Ignore };
+                    medallion.AddToClassList("seat-medallion-frame");
+                    if (circleTex != null)
+                    {
+                        medallion.style.backgroundImage = new StyleBackground(circleTex);
+                        medallion.style.unityBackgroundImageTintColor = AvatarPickerModal.MedallionTint(_avatars[i]);
+                    }
+                    else
+                    {
+                        medallion.style.backgroundColor = AvatarPickerModal.MedallionTint(_avatars[i]);
+                    }
+                    var portrait = TableArt.Avatar(_avatars[i]);
+                    portrait.AddToClassList("seat-portrait-img");
+                    medallion.Add(portrait);
+                    stage.Add(medallion);
+                }
+                else
+                {
+                    var crt = new VisualElement { pickingMode = PickingMode.Ignore };
+                    crt.AddToClassList("seat-crt-frame");
+                    if (crtTex != null) crt.style.backgroundImage = new StyleBackground(crtTex);
+                    var crtScreen = new VisualElement { pickingMode = PickingMode.Ignore };
+                    crtScreen.AddToClassList("seat-crt-screen");
+                    var portrait = TableArt.Avatar(_avatars[i]);
+                    portrait.AddToClassList("seat-portrait-img-crt");
+                    crtScreen.Add(portrait);
+                    crt.Add(crtScreen);
+                    stage.Add(crt);
+                }
 
                 var topIcons = new VisualElement();
                 topIcons.AddToClassList("seat-top-icons");
-                int g = i == 0 ? _gender : _seatGenders[i];
-                var genderBtn = new Button(() =>
-                {
-                    GameAudio.Play(SoundEffect.UiClick);
-                    if (slot == 0) _gender = _gender == 0 ? 1 : 0;
-                    else _seatGenders[slot] = _seatGenders[slot] == 0 ? 1 : 0;
-                    ShowSetup();
-                }) { name = "gender-seat-" + i, text = _text.Get(g == 0 ? "setup_gender_female_short" : "setup_gender_male_short") };
-                genderBtn.AddToClassList("seat-mini-btn");
+                int g = isHuman ? _gender : _seatGenders[i];
+                var genderBtn = SeatIconButton(
+                    "gender-seat-" + i,
+                    g == 0 ? "Icon_Female" : "Icon_Male",
+                    () =>
+                    {
+                        if (slot == 0) _gender = _gender == 0 ? 1 : 0;
+                        else _seatGenders[slot] = _seatGenders[slot] == 0 ? 1 : 0;
+                        ShowSetup();
+                    });
                 topIcons.Add(genderBtn);
 
-                var editBtn = new Button(() => { GameAudio.Play(SoundEffect.UiClick); ShowPicker(slot); })
-                {
-                    name = "edit-seat-" + i,
-                    text = "✎"
-                };
-                editBtn.AddToClassList("seat-mini-btn");
-                editBtn.tooltip = _text.Get("choose_avatar");
+                var editBtn = SeatIconButton(
+                    "edit-seat-" + i,
+                    "Icon_Edit",
+                    () => ShowPicker(slot),
+                    _text.Get("choose_avatar"));
                 topIcons.Add(editBtn);
-                card.Add(topIcons);
-
-                var portrait = TableArt.Avatar(_avatars[i]);
-                portrait.AddToClassList("seat-portrait-img");
-                card.Add(portrait);
+                stage.Add(topIcons);
+                card.Add(stage);
 
                 var plank = new VisualElement { pickingMode = PickingMode.Ignore };
                 plank.AddToClassList("seat-name-plank");
-                var roleLabel = new Label(i == 0 ? _text.Get("local_self") : _text.Get("local_bot") + " " + i) { pickingMode = PickingMode.Ignore };
+                AvatarPickerModal.ApplyNameBannerFrame(plank);
+                var roleLabel = new Label(isHuman ? _text.Get("local_self") : _text.Get("local_bot") + " " + i) { pickingMode = PickingMode.Ignore };
+                roleLabel.AddToClassList("seat-name-label");
                 ApplyTitleFont(roleLabel);
                 plank.Add(roleLabel);
                 card.Add(plank);
@@ -488,7 +548,7 @@ namespace Munchkin.Presentation.Lobby
             leftCol.Add(setsPanel);
             grid.Add(leftCol);
 
-            // RIGHT COLUMN: Settings (AI Difficulty ONLY — no Variants, no Timers) + Create Game
+            // RIGHT COLUMN: Settings (AI Difficulty medallions) + Create Game
             var rightCol = new VisualElement();
             rightCol.AddToClassList("setup-right-col");
 
@@ -496,25 +556,67 @@ namespace Munchkin.Presentation.Lobby
             settingsPanel.style.flexGrow = 1;
             var diffHeading = new Label(string.Format(_text.Get("setup_ai_difficulty_fmt"), DiffLabel(_botDifficulty))) { name = "ai-diff-heading" };
             diffHeading.AddToClassList("ai-diff-heading");
+            AvatarPickerModal.ApplySubHeaderFrame(diffHeading);
             ApplyTitleFont(diffHeading);
             settingsBody.Add(diffHeading);
+
+            var starburstTex = TableArt.MenuTexture("icon_Starburst");
+            var purpleCircleTex = TableArt.MenuTexture("Frame_Item_Round_Purple");
 
             var diffRow = new VisualElement();
             diffRow.AddToClassList("ai-diff-row");
             foreach (var d in new[] { BotDifficulty.Easy, BotDifficulty.Medium, BotDifficulty.Hard })
             {
                 var chosen = d;
+                bool active = _botDifficulty == d;
                 string btnName = d == BotDifficulty.Easy ? "ai-diff-easy" : d == BotDifficulty.Medium ? "ai-diff-medium" : "ai-diff-hard";
+                string iconName = d == BotDifficulty.Easy ? "Icon_Difficulty_Easy" : d == BotDifficulty.Medium ? "Icon_Difficulty_Normal" : "Icon_Difficulty_Hard";
+
+                var col = new VisualElement();
+                col.AddToClassList("ai-diff-col");
+
                 var dBtn = new Button(() =>
                 {
                     GameAudio.Play(SoundEffect.UiClick);
                     _botDifficulty = chosen;
                     ShowSetup();
-                }) { name = btnName, text = DiffLabel(d) };
+                }) { name = btnName, text = "" };
                 dBtn.AddToClassList("ai-diff-btn");
-                dBtn.EnableInClassList("ai-diff-active", _botDifficulty == d);
-                if (TableArt.TitleFont != null) dBtn.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
-                diffRow.Add(dBtn);
+                dBtn.EnableInClassList("ai-diff-active", active);
+
+                if (active && starburstTex != null)
+                {
+                    var burst = new VisualElement { pickingMode = PickingMode.Ignore };
+                    burst.AddToClassList("ai-diff-starburst");
+                    burst.style.backgroundImage = new StyleBackground(starburstTex);
+                    burst.style.unityBackgroundImageTintColor = new Color(1f, 0.78f, 0.16f);
+                    dBtn.Add(burst);
+                }
+
+                if (purpleCircleTex != null)
+                {
+                    var circle = new VisualElement { pickingMode = PickingMode.Ignore };
+                    circle.AddToClassList("ai-diff-circle");
+                    circle.style.backgroundImage = new StyleBackground(purpleCircleTex);
+                    dBtn.Add(circle);
+                }
+
+                var dIconTex = TableArt.MenuTexture(iconName);
+                if (dIconTex != null)
+                {
+                    var dImg = new Image { image = dIconTex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
+                    dImg.AddToClassList("ai-diff-icon");
+                    dBtn.Add(dImg);
+                }
+
+                col.Add(dBtn);
+
+                var dLabel = new Label(DiffLabel(d)) { pickingMode = PickingMode.Ignore };
+                dLabel.AddToClassList("ai-diff-label");
+                ApplyTitleFont(dLabel);
+                col.Add(dLabel);
+
+                diffRow.Add(col);
             }
             settingsBody.Add(diffRow);
             rightCol.Add(settingsPanel);
@@ -534,42 +636,33 @@ namespace Munchkin.Presentation.Lobby
 
             grid.Add(rightCol);
             screen.Add(grid);
+
+            _pickerOverlay = new VisualElement { name = "local-picker-mount" };
+            _pickerOverlay.style.position = Position.Absolute;
+            _pickerOverlay.style.left = 0;
+            _pickerOverlay.style.right = 0;
+            _pickerOverlay.style.top = 0;
+            _pickerOverlay.style.bottom = 0;
+            _pickerOverlay.style.display = DisplayStyle.None;
+            screen.Add(_pickerOverlay);
+
             _root.Add(screen);
         }
 
         private void ShowPicker(int slot)
         {
-            SetBackdrop("backdrop_SinglePlayer_Extended");
-            _root.Clear();
-            var screen = new VisualElement();
-            screen.AddToClassList("sub-screen");
-            screen.Add(TopRibbon("PORTRE SEÇ", 62f));
-
-            var panel = new VisualElement();
-            panel.AddToClassList("dungeon-panel");
-            panel.AddToClassList("sub-panel");
-
-            var grid = new VisualElement();
-            grid.AddToClassList("setup-seats");
-            for (int i = 0; i < ClientSeatState.AvatarCount; i++)
+            if (_pickerOverlay == null)
             {
-                int avatar = i;
-                var option = new Button(() => { _avatars[slot] = avatar; ShowSetup(); }) { name = "avatar-" + avatar };
-                option.AddToClassList("setup-seat");
-                option.EnableInClassList("selected-avatar", avatar == _avatars[slot]);
-                option.Add(TableArt.Avatar(avatar));
-                var nameLabel = new Label(_text.Get("avatar_" + avatar));
-                ApplyTitleFont(nameLabel);
-                option.Add(nameLabel);
-                grid.Add(option);
+                ShowSetup();
+                return;
             }
-            panel.Add(grid);
-            screen.Add(panel);
-
-            var back = WoodMenuButton("back_setup", ShowSetup, "btn_LandingPage_04", "btn_Default_Back_Normal", isQuit: true);
-            back.AddToClassList("sub-back-btn");
-            screen.Add(back);
-            _root.Add(screen);
+            _pickerOverlay.Clear();
+            _pickerOverlay.Add(AvatarPickerModal.Build(
+                _text,
+                _avatars[slot],
+                chosen => { _avatars[slot] = chosen; ShowSetup(); },
+                () => { _pickerOverlay.Clear(); _pickerOverlay.style.display = DisplayStyle.None; }));
+            _pickerOverlay.style.display = DisplayStyle.Flex;
         }
     }
 }

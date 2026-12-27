@@ -15,7 +15,21 @@ namespace Munchkin.Presentation.Artwork
             "Avatars/Avatar_C_MorwenGreenfoot_Avatar",
             "Avatars/Avatar_C_OttoOrcington_Avatar",
             "Avatars/Avatar_R_FredFlametoe_Avatar",
-            "Avatars/Avatar_U_SallySwording_Avatar"
+            "Avatars/Avatar_U_SallySwording_Avatar",
+            "Avatars/Avatar_BrunhildeBattleaxe_Avatar",
+            "Avatars/Avatar_ValorieValkyrie_Avatar",
+            "Avatars/Avatar_Goblin_Avatar",
+            "Avatars/Avatar_GromHairyfoot_Avatar",
+            "Avatars/Avatar_KashaTheChopper_Avatar",
+            "Avatars/Avatar_WizbangWondermix_Avatar",
+            "Avatars/Avatar_R_MrBones_Avatar",
+            "Avatars/Avatar_L_PlutoniumDragon_Avatar",
+            "Avatars/Avatar_L_Bullrog_Avatar",
+            "Avatars/Avatar_R_LargeAngryChicken_Avatar",
+            "Avatars/Avatar_U_WannabeeVampire_Avatar",
+            "Avatars/Avatar_R_CarolCatsuit_Avatar",
+            "Avatars/Avatar_DoctorFunkystein_Avatar",
+            "Avatars/Avatar_PoofTheDragon_Avatar"
         };
 
         private static Texture2D _atlas;

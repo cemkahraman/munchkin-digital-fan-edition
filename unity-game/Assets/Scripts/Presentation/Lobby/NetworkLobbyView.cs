@@ -40,10 +40,15 @@ namespace Munchkin.Presentation.Lobby
         private bool _chatOpen;
         private Button _back;
         private bool _local;
-        private readonly DropdownField _avatar;
+        private int _selectedAvatar;
+        private readonly VisualElement _avatarPreviewMedallion;
+        private readonly Image _avatarPreviewImg;
+        private readonly Label _avatarPreviewName;
+        private readonly VisualElement _pickerOverlay;
         private readonly Button _deliBaltaBtn;
         private bool _deliBaltaSelected;
         private readonly VisualElement _topBar;
+        private readonly VisualElement _ribbonWrap;
         private readonly Label _commandError;
         private IVisualElementScheduledItem _hideCommandError;
 
@@ -64,16 +69,19 @@ namespace Munchkin.Presentation.Lobby
 
             _topBar = new VisualElement();
             _topBar.AddToClassList("setup-top-bar");
+            _ribbonWrap = new VisualElement();
+            _ribbonWrap.AddToClassList("setup-ribbon-wrap");
             var ribbon = new VisualElement { pickingMode = PickingMode.Ignore };
             ribbon.AddToClassList("setup-ribbon");
-            var bannerTex = TableArt.MenuTexture("header_LandingPage");
+            var bannerTex = TableArt.MenuTexture("Frame_header_Main") ?? TableArt.MenuTexture("header_LandingPage");
             if (bannerTex != null) ribbon.style.backgroundImage = new StyleBackground(bannerTex);
             var header = new Label(text.Get("online_game")) { pickingMode = PickingMode.Ignore };
             header.AddToClassList("home-title");
             header.style.fontSize = 46f;
             if (TableArt.TitleFont != null) header.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
             ribbon.Add(header);
-            _topBar.Add(ribbon);
+            _ribbonWrap.Add(ribbon);
+            _topBar.Add(_ribbonWrap);
             var subtitleWrap = new VisualElement();
             subtitleWrap.AddToClassList("lobby-subtitle-wrap");
             var sub = new Label(text.Get("lobby_title"));
@@ -140,56 +148,64 @@ namespace Munchkin.Presentation.Lobby
             leftCol.Add(setsPanel);
             grid.Add(leftCol);
 
-            // RIGHT COLUMN: Settings (Connection & Profile — NO Variants, NO Timers) + Start Match
+            // RIGHT COLUMN: Settings (scrollable Connection & Profile) + Disconnect / Start footer
             var rightCol = new VisualElement();
             rightCol.AddToClassList("setup-right-col");
 
             var settingsPanel = BuildSlatePanel("setup_settings_tab", out var settingsBody);
-            settingsPanel.style.flexGrow = 1;
+            settingsPanel.AddToClassList("online-settings-panel");
+            settingsBody.style.flexGrow = 1;
+            settingsBody.style.minHeight = 0;
+
+            var settingsScroll = new ScrollView(ScrollViewMode.Vertical);
+            settingsScroll.AddToClassList("online-settings-scroll");
+            settingsBody.Add(settingsScroll);
 
             _connection = new VisualElement();
             _connection.AddToClassList("setup-online-card");
 
             var relayTitle = new Label(text.Get("relay_section_title"));
             relayTitle.AddToClassList("ai-diff-heading");
+            AvatarPickerModal.ApplySubHeaderFrame(relayTitle);
             _connection.Add(relayTitle);
 
             var relayCodeInput = new TextField(text.Get("relay_code_input")) { name = "relay-code-input", maxLength = 12 };
             _connection.Add(relayCodeInput);
             var relayButtons = new VisualElement();
             relayButtons.AddToClassList("row");
-            relayButtons.Add(HandDrawnButton("relay-host", HostRelayAsync, "btn_Default_Gold_Large", darkText: true));
-            relayButtons.Add(HandDrawnButton("relay-join", () => JoinRelayAsync(relayCodeInput.value), "btn_Default_Blue", darkText: false));
+            var relayHostBtn = HandDrawnButton("relay-host", HostRelayAsync, "btn_Default_Gold_Large", darkText: true);
+            relayHostBtn.AddToClassList("munchkin-btn-compact");
+            var relayJoinBtn = HandDrawnButton("relay-join", () => JoinRelayAsync(relayCodeInput.value), "btn_Default_Blue", darkText: false);
+            relayJoinBtn.AddToClassList("munchkin-btn-compact");
+            relayButtons.Add(relayHostBtn);
+            relayButtons.Add(relayJoinBtn);
             _connection.Add(relayButtons);
 
             var connTitle = new Label(text.Get("setup_online_connection"));
             connTitle.AddToClassList("ai-diff-heading");
-            connTitle.style.marginTop = 10;
+            connTitle.style.marginTop = 8;
+            AvatarPickerModal.ApplySubHeaderFrame(connTitle);
             _connection.Add(connTitle);
 
             string[] detectedIps = DetectLocalIpv4Addresses();
             string primaryIp = detectedIps.Length > 0 ? detectedIps[0] : "127.0.0.1";
             var localIpRow = new VisualElement { name = "local-ip-row" };
-            localIpRow.style.flexDirection = FlexDirection.Row;
-            localIpRow.style.alignItems = Align.Center;
-            localIpRow.style.justifyContent = Justify.SpaceBetween;
-            localIpRow.style.marginLeft = 6;
-            localIpRow.style.marginRight = 6;
-            localIpRow.style.marginBottom = 4;
+            localIpRow.AddToClassList("online-local-ip-row");
             var localIpLabel = new Label(string.Format(text.Get("local_ip_label"), string.Join(" · ", detectedIps)))
             {
                 name = "local-ip-label"
             };
             localIpLabel.style.color = new UnityEngine.Color(0.65f, 1f, 0.72f);
-            localIpLabel.style.fontSize = 14;
+            localIpLabel.style.fontSize = 13;
             localIpLabel.style.whiteSpace = WhiteSpace.Normal;
             localIpLabel.style.flexShrink = 1;
             localIpRow.Add(localIpLabel);
             var copyBtn = new Button { name = "copy-local-ip", text = text.Get("copy_ip") };
-            copyBtn.style.minHeight = 28;
+            copyBtn.style.minHeight = 26;
             copyBtn.style.paddingLeft = 10;
             copyBtn.style.paddingRight = 10;
-            copyBtn.style.fontSize = 13;
+            copyBtn.style.fontSize = 12;
+            copyBtn.style.flexShrink = 0;
             copyBtn.clicked += () =>
             {
                 GameAudio.Play(SoundEffect.UiClick);
@@ -206,21 +222,26 @@ namespace Munchkin.Presentation.Lobby
             _connection.Add(port);
             var buttons = new VisualElement();
             buttons.AddToClassList("row");
-            buttons.Add(HandDrawnButton("host", () => Connect(true, "0.0.0.0", port.value), "btn_Default_Gold_Large", darkText: true));
-            buttons.Add(HandDrawnButton("join", () => Connect(false, address.value, port.value), "btn_Default_Blue", darkText: false));
+            var hostBtn = HandDrawnButton("host", () => Connect(true, "0.0.0.0", port.value), "btn_Default_Gold_Large", darkText: true);
+            hostBtn.AddToClassList("munchkin-btn-compact");
+            var joinBtn = HandDrawnButton("join", () => Connect(false, address.value, port.value), "btn_Default_Blue", darkText: false);
+            joinBtn.AddToClassList("munchkin-btn-compact");
+            buttons.Add(hostBtn);
+            buttons.Add(joinBtn);
             _connection.Add(buttons);
-            settingsBody.Add(_connection);
+            settingsScroll.Add(_connection);
 
             _relayCodeRow = new VisualElement { name = "relay-code-row" };
             _relayCodeRow.style.flexDirection = FlexDirection.Row;
             _relayCodeRow.style.alignItems = Align.Center;
             _relayCodeRow.style.justifyContent = Justify.SpaceBetween;
-            _relayCodeRow.style.marginTop = 6;
-            _relayCodeRow.style.marginBottom = 4;
+            _relayCodeRow.style.marginTop = 4;
+            _relayCodeRow.style.marginBottom = 6;
             _relayCodeRow.style.paddingLeft = 10;
             _relayCodeRow.style.paddingRight = 10;
             _relayCodeRow.style.paddingTop = 6;
             _relayCodeRow.style.paddingBottom = 6;
+            _relayCodeRow.style.flexShrink = 0;
             _relayCodeRow.style.backgroundColor = new UnityEngine.Color(0.12f, 0.22f, 0.14f, 0.85f);
             _relayCodeRow.style.borderTopLeftRadius = _relayCodeRow.style.borderTopRightRadius =
                 _relayCodeRow.style.borderBottomLeftRadius = _relayCodeRow.style.borderBottomRightRadius = 6;
@@ -242,45 +263,75 @@ namespace Munchkin.Presentation.Lobby
                 copyCodeBtn.schedule.Execute(() => copyCodeBtn.text = text.Get("relay_copy_code")).StartingIn(1500);
             };
             _relayCodeRow.Add(copyCodeBtn);
-            settingsBody.Add(_relayCodeRow);
+            settingsScroll.Add(_relayCodeRow);
 
             var profile = new VisualElement();
             profile.AddToClassList("setup-online-card");
             var profTitle = new Label(text.Get("setup_online_profile"));
             profTitle.AddToClassList("ai-diff-heading");
+            AvatarPickerModal.ApplySubHeaderFrame(profTitle);
             profile.Add(profTitle);
             _name = new TextField(text.Get("player_name")) { name = "player-name", value = "", maxLength = 32 };
             _gender = new DropdownField(text.Get("gender"), new System.Collections.Generic.List<string>
                 { text.Get("gender_female"), text.Get("gender_male") }, 0);
             profile.Add(_name);
             profile.Add(_gender);
-            _avatar = new DropdownField(text.Get("choose_avatar"),
-                Enumerable.Range(0, ClientSeatState.AvatarCount).Select(i => text.Get("avatar_" + i)).ToList(), 0);
-            _avatar.RegisterValueChangedCallback(e =>
-                _commands.TrySend(new MatchCommand(MatchCommandKind.SetAvatar, value: _avatar.index)));
-            profile.Add(_avatar);
+
+            var avatarRow = new VisualElement { name = "online-avatar-row" };
+            avatarRow.AddToClassList("online-avatar-row");
+            var avatarPreviewWrap = new VisualElement();
+            avatarPreviewWrap.AddToClassList("online-avatar-preview-wrap");
+            _avatarPreviewMedallion = new VisualElement { pickingMode = PickingMode.Ignore };
+            _avatarPreviewMedallion.AddToClassList("online-avatar-medallion");
+            var circleTex = TableArt.MenuTexture("Frame_IconCircleBase");
+            if (circleTex != null) _avatarPreviewMedallion.style.backgroundImage = new StyleBackground(circleTex);
+            _avatarPreviewImg = TableArt.Avatar(0);
+            _avatarPreviewImg.AddToClassList("online-avatar-preview-img");
+            _avatarPreviewMedallion.Add(_avatarPreviewImg);
+            avatarPreviewWrap.Add(_avatarPreviewMedallion);
+            _avatarPreviewName = new Label { name = "online-avatar-name" };
+            _avatarPreviewName.AddToClassList("online-avatar-name");
+            if (TableArt.TitleFont != null) _avatarPreviewName.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
+            avatarPreviewWrap.Add(_avatarPreviewName);
+            avatarRow.Add(avatarPreviewWrap);
+            UpdateAvatarPreview(0);
+
+            var chooseAvatarBtn = HandDrawnButton("choose_avatar", OpenAvatarPicker, "btn_Default_Blue", darkText: false);
+            chooseAvatarBtn.name = "choose-avatar-btn";
+            chooseAvatarBtn.AddToClassList("munchkin-btn-compact");
+            chooseAvatarBtn.style.flexGrow = 0;
+            chooseAvatarBtn.style.minWidth = 128;
+            avatarRow.Add(chooseAvatarBtn);
+            profile.Add(avatarRow);
 
             var profileBtns = new VisualElement();
             profileBtns.AddToClassList("row");
-            profileBtns.AddToClassList("lobby-btn-wrap");
-            profileBtns.Add(HandDrawnButton("save_profile", () =>
+            var saveBtn = HandDrawnButton("save_profile", () =>
                 _commands.TrySend(new MatchCommand(MatchCommandKind.SetProfile,
-                    text: _name.value.Trim(), value: _gender.index + 1)), "btn_Default_Gold_Large", darkText: true));
+                    text: _name.value.Trim(), value: _gender.index + 1)), "btn_Default_Gold_Large", darkText: true);
+            saveBtn.AddToClassList("munchkin-btn-compact");
+            profileBtns.Add(saveBtn);
             _ready = HandDrawnButton("ready", () =>
             {
                 ClientSeatState local = _state?.Seats.FirstOrDefault(seat => seat.Id == _state.View.Viewer);
                 _commands.TrySend(new MatchCommand(MatchCommandKind.SetReady, value: local?.Ready == true ? 0 : 1));
             }, "btn_Default_Blue", darkText: false);
+            _ready.AddToClassList("munchkin-btn-compact");
             profileBtns.Add(_ready);
-            profileBtns.Add(HandDrawnButton("disconnect", sessions.Disconnect, "btn_Default_Red", darkText: false));
             profile.Add(profileBtns);
-            settingsBody.Add(profile);
+            settingsScroll.Add(profile);
             rightCol.Add(settingsPanel);
 
+            var footerActions = new VisualElement();
+            footerActions.AddToClassList("online-footer-actions");
+            var disconnectBtn = HandDrawnButton("disconnect", sessions.Disconnect, "btn_Default_Red", darkText: false);
+            disconnectBtn.AddToClassList("online-disconnect-btn");
+            footerActions.Add(disconnectBtn);
             _start = HandDrawnButton("start_match", () =>
                 _commands.TrySend(new MatchCommand(MatchCommandKind.StartMatch, seed: (ulong)DateTime.UtcNow.Ticks)), "btn_Default_Green_Large", darkText: true);
             _start.AddToClassList("setup-create-btn");
-            rightCol.Add(_start);
+            footerActions.Add(_start);
+            rightCol.Add(footerActions);
 
             grid.Add(rightCol);
             _setup.Add(grid);
@@ -335,18 +386,68 @@ namespace Munchkin.Presentation.Lobby
             _commandError.AddToClassList("command-error");
             _commandError.style.display = DisplayStyle.None;
             root.Add(_commandError);
+
+            _pickerOverlay = new VisualElement { name = "online-picker-mount" };
+            _pickerOverlay.style.position = Position.Absolute;
+            _pickerOverlay.style.left = 0;
+            _pickerOverlay.style.right = 0;
+            _pickerOverlay.style.top = 0;
+            _pickerOverlay.style.bottom = 0;
+            _pickerOverlay.style.display = DisplayStyle.None;
+            root.Add(_pickerOverlay);
+
             _stateSubscription = events.Subscribe<ClientMatchStateChangedEvent>(OnState);
             _messageSubscription = events.Subscribe<MatchMessageReceivedEvent>(OnMessage);
             _errorSubscription = events.Subscribe<MatchCommandRejectedEvent>(OnError);
             SetConnectionStatus("status_offline");
         }
 
+        private void UpdateAvatarPreview(int avatarIndex)
+        {
+            _selectedAvatar = avatarIndex;
+            if (_avatarPreviewImg != null)
+                _avatarPreviewImg.image = TableArt.AvatarTexture(avatarIndex);
+            if (_avatarPreviewMedallion != null)
+            {
+                if (TableArt.MenuTexture("Frame_IconCircleBase") != null)
+                    _avatarPreviewMedallion.style.unityBackgroundImageTintColor = AvatarPickerModal.MedallionTint(avatarIndex);
+                else
+                    _avatarPreviewMedallion.style.backgroundColor = AvatarPickerModal.MedallionTint(avatarIndex);
+            }
+            if (_avatarPreviewName != null)
+                _avatarPreviewName.text = _text.Get("avatar_" + avatarIndex);
+        }
+
+        private void OpenAvatarPicker()
+        {
+            if (_pickerOverlay == null) return;
+            _pickerOverlay.Clear();
+            _pickerOverlay.Add(AvatarPickerModal.Build(
+                _text,
+                _selectedAvatar,
+                chosen =>
+                {
+                    UpdateAvatarPreview(chosen);
+                    _commands.TrySend(new MatchCommand(MatchCommandKind.SetAvatar, value: chosen));
+                    _pickerOverlay.Clear();
+                    _pickerOverlay.style.display = DisplayStyle.None;
+                },
+                () =>
+                {
+                    _pickerOverlay.Clear();
+                    _pickerOverlay.style.display = DisplayStyle.None;
+                }));
+            _pickerOverlay.style.display = DisplayStyle.Flex;
+        }
+
         private VisualElement BuildSlatePanel(string tabKey, out VisualElement body)
         {
             var panel = new VisualElement();
             panel.AddToClassList("slate-panel");
+            AvatarPickerModal.ApplyMainPromptFrame(panel);
             var tab = new VisualElement { pickingMode = PickingMode.Ignore };
             tab.AddToClassList("parchment-tab");
+            AvatarPickerModal.ApplyHeaderDefaultFrame(tab);
             var tabLbl = new Label(_text.Get(tabKey)) { pickingMode = PickingMode.Ignore };
             tabLbl.AddToClassList("parchment-tab-label");
             if (TableArt.TitleFont != null) tabLbl.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
@@ -364,7 +465,7 @@ namespace Munchkin.Presentation.Lobby
             var arrow = TableArt.MenuTexture("btn_Default_Back_Normal");
             if (arrow != null) btn.style.backgroundImage = new StyleBackground(arrow);
             _back = btn;
-            _topBar.Insert(0, _back);
+            _ribbonWrap.Add(_back);
         }
 
         public void SetLocal(bool local)
@@ -495,25 +596,63 @@ namespace Munchkin.Presentation.Lobby
             _status.text = _text.Get(_local ? "local_game" : "status_connected");
             _back?.SetEnabled(false);
             var self = _state.Seats.First(s => s.Id == _state.View.Viewer);
-            _avatar.SetValueWithoutNotify(_text.Get("avatar_" + self.Avatar));
+            UpdateAvatarPreview(self.Avatar);
             _connection.SetEnabled(false);
             _players.Clear();
+            var circleTex = TableArt.MenuTexture("Frame_IconCircleBase");
+            var crtTex = TableArt.MenuTexture("Frame_Player_AI");
             foreach (ClientSeatState seat in _state.Seats)
             {
                 var card = new VisualElement();
                 card.AddToClassList("munchkin-seat-card");
                 card.AddToClassList(seat.IsBot ? "bot-seat" : "human-seat");
-                var image = TableArt.Avatar(seat.Avatar);
-                image.AddToClassList("seat-portrait-img");
-                card.Add(image);
+
+                var stage = new VisualElement { pickingMode = PickingMode.Ignore };
+                stage.AddToClassList("seat-portrait-stage");
+                if (seat.IsBot)
+                {
+                    var crt = new VisualElement { pickingMode = PickingMode.Ignore };
+                    crt.AddToClassList("seat-crt-frame");
+                    if (crtTex != null) crt.style.backgroundImage = new StyleBackground(crtTex);
+                    var crtScreen = new VisualElement { pickingMode = PickingMode.Ignore };
+                    crtScreen.AddToClassList("seat-crt-screen");
+                    var image = TableArt.Avatar(seat.Avatar);
+                    image.AddToClassList("seat-portrait-img-crt");
+                    crtScreen.Add(image);
+                    crt.Add(crtScreen);
+                    stage.Add(crt);
+                }
+                else
+                {
+                    var medallion = new VisualElement { pickingMode = PickingMode.Ignore };
+                    medallion.AddToClassList("seat-medallion-frame");
+                    if (circleTex != null)
+                    {
+                        medallion.style.backgroundImage = new StyleBackground(circleTex);
+                        medallion.style.unityBackgroundImageTintColor = AvatarPickerModal.MedallionTint(seat.Avatar);
+                    }
+                    else
+                    {
+                        medallion.style.backgroundColor = AvatarPickerModal.MedallionTint(seat.Avatar);
+                    }
+                    var image = TableArt.Avatar(seat.Avatar);
+                    image.AddToClassList("seat-portrait-img");
+                    medallion.Add(image);
+                    stage.Add(medallion);
+                }
+                card.Add(stage);
+
                 var plank = new VisualElement { pickingMode = PickingMode.Ignore };
                 plank.AddToClassList("seat-name-plank");
-                var nameLbl = new Label(seat.Name) { enableRichText = false };
+                AvatarPickerModal.ApplyNameBannerFrame(plank);
+                var nameLbl = new Label(seat.Name) { enableRichText = false, pickingMode = PickingMode.Ignore };
+                nameLbl.AddToClassList("seat-name-label");
                 if (TableArt.TitleFont != null) nameLbl.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
                 plank.Add(nameLbl);
                 card.Add(plank);
+
                 var rdy = new Label(_text.Get(seat.Ready ? "ready" : "not_ready"));
-                rdy.style.marginTop = 4;
+                rdy.AddToClassList("seat-ready-badge");
                 rdy.style.color = seat.Ready ? new UnityEngine.Color(0.55f, 1f, 0.55f) : new UnityEngine.Color(1f, 0.85f, 0.45f);
                 card.Add(rdy);
                 _players.Add(card);
