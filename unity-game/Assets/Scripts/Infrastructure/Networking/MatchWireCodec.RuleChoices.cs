@@ -63,12 +63,31 @@ namespace Munchkin.Infrastructure.Networking
                 writer.Write((byte)Math.Clamp(thief.Die, 1, 6));
                 writer.Write(thief.Revision);
             }
+            var generosity = state.PendingGenerosity;
+            writer.Write(generosity != null);
+            if (generosity != null)
+            {
+                if (!seats.Contains(generosity.Target) || generosity.Revision < 1 ||
+                    generosity.RemainingOpponents.Count < 1 || generosity.RemainingOpponents.Count > seats.Count)
+                    throw new InvalidDataException("Invalid Generosity curse decision.");
+                WriteSeat(writer, generosity.Target, seats);
+                writer.Write((byte)generosity.RemainingOpponents.Count);
+                foreach (var opp in generosity.RemainingOpponents)
+                {
+                    if (!seats.Contains(opp))
+                        throw new InvalidDataException("Invalid Generosity opponent seat.");
+                    WriteSeat(writer, opp, seats);
+                }
+                writer.Write(generosity.Revision);
+                writer.Write(generosity.OrderConfirmed);
+            }
         }
 
         private static void ReadRuleChoices(BinaryReader reader, IReadOnlyList<PlayerId> seats,
             out PendingTreasureDrawState treasure, out PendingOrcCurseState curse,
             out PlayerId? deathLootPicker, out PlayerId? deathLootVictim,
-            out PendingExtraTreasureSplitState extraSplit, out PendingThiefRollState thiefRoll)
+            out PendingExtraTreasureSplitState extraSplit, out PendingThiefRollState thiefRoll,
+            out PendingGenerosityState generosity)
         {
             treasure = null;
             curse = null;
@@ -76,6 +95,7 @@ namespace Munchkin.Infrastructure.Networking
             deathLootVictim = null;
             extraSplit = null;
             thiefRoll = null;
+            generosity = null;
             if (reader.ReadBoolean())
             {
                 var recipient = ReadSeat(reader, seats);
@@ -132,6 +152,26 @@ namespace Munchkin.Infrastructure.Networking
                 if (!thief.HasValue || !victim.HasValue || item.Value == 0 || die < 1 || die > 6 || revision < 1)
                     throw new InvalidDataException("Invalid thief roll.");
                 thiefRoll = new PendingThiefRollState(thief.Value, victim.Value, item, itemCardId, die, revision);
+            }
+            if (reader.ReadBoolean())
+            {
+                var target = ReadSeat(reader, seats);
+                int count = reader.ReadByte();
+                if (!target.HasValue || count < 1 || count > seats.Count)
+                    throw new InvalidDataException("Invalid Generosity curse decision.");
+                var remaining = new PlayerId[count];
+                for (int i = 0; i < count; i++)
+                {
+                    var opp = ReadSeat(reader, seats);
+                    if (!opp.HasValue)
+                        throw new InvalidDataException("Invalid Generosity opponent seat.");
+                    remaining[i] = opp.Value;
+                }
+                int revision = reader.ReadInt32();
+                if (revision < 1)
+                    throw new InvalidDataException("Invalid Generosity curse revision.");
+                bool orderConfirmed = reader.ReadBoolean();
+                generosity = new PendingGenerosityState(target.Value, remaining, revision, orderConfirmed);
             }
         }
     }

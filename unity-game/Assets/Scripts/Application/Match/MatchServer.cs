@@ -145,7 +145,7 @@ namespace Munchkin.Application.Match
                 CreateTradeSessionState(recipient), CreateTradeDeliveries(recipient),
                 CreatePendingTreasureDrawState(), CreatePendingOrcCurseState(recipient),
                 _deathLooting?.CurrentPicker, _deathLooting?.CurrentVictim,
-                _pendingExtraSplit, _pendingThiefRoll);
+                _pendingExtraSplit, _pendingThiefRoll, CreatePendingGenerosityState());
         }
 
         private CardInstanceId? GetAttachedHostId(CardInstanceId cardId)
@@ -177,6 +177,8 @@ namespace Munchkin.Application.Match
             if (IsTreasureDrawPending && command.Kind is not (MatchCommandKind.ResolveTreasureDraw or
                 MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
             if (IsOrcCursePending && command.Kind is not (MatchCommandKind.ResolveOrcCurse or MatchCommandKind.PlaySpecialCard or
+                MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
+            if (IsGenerosityPending && command.Kind is not (MatchCommandKind.ResolveGenerosity or
                 MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
             if (_pendingExtraSplit != null && command.Kind is not (MatchCommandKind.ProposeExtraTreasureSplit or MatchCommandKind.RespondExtraTreasureSplit or
                 MatchCommandKind.VoteForBot or MatchCommandKind.Chat or MatchCommandKind.Emote)) return false;
@@ -234,6 +236,22 @@ namespace Munchkin.Application.Match
                 case MatchCommandKind.ResolveOrcCurse:
                     return command.Value is 0 or 1 && command.Seed <= int.MaxValue &&
                         TryResolveOrcCurse(sender, command.Value == 1, (int)command.Seed);
+                case MatchCommandKind.ResolveGenerosity:
+                    if (command.Seed > int.MaxValue) return false;
+                    if (command.Value == 1)
+                    {
+                        if (string.IsNullOrWhiteSpace(command.Text)) return false;
+                        var parts = command.Text.Split(',');
+                        var ordered = new System.Collections.Generic.List<PlayerId>(parts.Length);
+                        for (int i = 0; i < parts.Length; i++)
+                        {
+                            if (!int.TryParse(parts[i], out int rawId) || rawId <= 0) return false;
+                            ordered.Add(new PlayerId(rawId));
+                        }
+                        return TryConfirmGenerosityOrder(sender, ordered, (int)command.Seed);
+                    }
+                    return command.Target.HasValue &&
+                        TryResolveGenerosity(sender, command.Card, command.Target.Value, (int)command.Seed);
                 case MatchCommandKind.BeginTrade:
                     return command.Target.HasValue && TryBeginTrade(sender, command.Target.Value);
                 case MatchCommandKind.UpdateTradeOffer:

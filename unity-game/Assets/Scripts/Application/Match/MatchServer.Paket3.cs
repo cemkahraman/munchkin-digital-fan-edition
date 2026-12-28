@@ -437,32 +437,7 @@ namespace Munchkin.Application.Match
             }
             if (def.CardId == "db_generosity")
             {
-                var opponents = _characters.Values.Where(c => c.Id != target && !IsAwaitingRespawn(c.Id))
-                    .OrderBy(c => c.Id.Value).ToArray();
-                int given = 0;
-                foreach (CharacterState opp in opponents)
-                {
-                    CardInstance item = _deck.Cards.Where(c => c.OwnerId == target &&
-                            c.Zone is CardZone.Equipped or CardZone.InBackpack &&
-                            c.Definition.Category == CardCategory.Equipment)
-                        .OrderBy(c => c.Id.Value).FirstOrDefault();
-                    if (item != null && _deck.TryMove(item.Id, CardZone.InBackpack, opp.Id))
-                    {
-                        given++;
-                    }
-                    else
-                    {
-                        var handTake = _deck.Cards.Where(c => c.OwnerId == target && c.Zone == CardZone.InHand)
-                            .OrderBy(c => c.Id.Value).Take(2).ToArray();
-                        foreach (CardInstance hc in handTake)
-                        {
-                            if (_deck.TryMove(hc.Id, CardZone.InHand, opp.Id))
-                                given++;
-                        }
-                    }
-                }
-                notice = $"{targetName} üzerinde {title}: Rakiplere {given} kart verildi.";
-                return true;
+                return BeginGenerosityCurse(target, title, targetName, out notice);
             }
             if (def.CardId == "db_necrophobia" || def.SpecialHandlerId == "curse_necrophobia")
             {

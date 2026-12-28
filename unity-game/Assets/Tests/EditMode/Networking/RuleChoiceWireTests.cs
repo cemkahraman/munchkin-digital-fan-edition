@@ -73,5 +73,51 @@ namespace Munchkin.Tests.EditMode.Networking
             Assert.That(copy.Value, Is.EqualTo(1));
             Assert.That(copy.Seed, Is.EqualTo(25));
         }
+
+        [Test]
+        public void GenerosityChoicePreservesTargetRemainingOpponentsOrderFlagAndRevision()
+        {
+            var seats = new[] {
+                new ClientSeatState(A, "A", false, 1, true, 3, 0, false, 0),
+                new ClientSeatState(B, "B", false, 2, true, 3, 0, false, 0),
+                new ClientSeatState(C, "C", false, 1, true, 3, 0, false, 0)
+            };
+            var view = new ClientViewState(A, Array.Empty<VisibleCard>(),
+                new Dictionary<PlayerId, int> { [A] = 3, [B] = 3, [C] = 3 }, Array.Empty<VisibleCard>());
+            var pendingStage1 = new PendingGenerosityState(A, new[] { C, B }, 12, orderConfirmed: false);
+            var state1 = new ClientMatchState(view, seats, TurnPhase.StartOfTurnPrep, A, 2, 0, 0,
+                pendingGenerosity: pendingStage1);
+
+            Assert.That(MatchWireCodec.TryReadState(MatchWireCodec.WriteState(state1), out var copy1), Is.True);
+            Assert.That(copy1.PendingGenerosity, Is.Not.Null);
+            Assert.That(copy1.PendingGenerosity.Target, Is.EqualTo(A));
+            Assert.That(copy1.PendingGenerosity.RemainingOpponents, Is.EqualTo(new[] { C, B }));
+            Assert.That(copy1.PendingGenerosity.Revision, Is.EqualTo(12));
+            Assert.That(copy1.PendingGenerosity.OrderConfirmed, Is.False);
+
+            var pendingStage2 = new PendingGenerosityState(A, new[] { C, B }, 13, orderConfirmed: true);
+            var state2 = new ClientMatchState(view, seats, TurnPhase.StartOfTurnPrep, A, 2, 0, 0,
+                pendingGenerosity: pendingStage2);
+            Assert.That(MatchWireCodec.TryReadState(MatchWireCodec.WriteState(state2), out var copy2), Is.True);
+            Assert.That(copy2.PendingGenerosity.OrderConfirmed, Is.True);
+            Assert.That(state2.WithClocks(5000, 4000).PendingGenerosity, Is.SameAs(pendingStage2));
+
+            var seatIds = new[] { A, B, C };
+            var orderCmd = new MatchCommand(MatchCommandKind.ResolveGenerosity, value: 1, seed: 12, text: "3,2");
+            Assert.That(MatchWireCodec.TryReadCommand(MatchWireCodec.WriteCommand(orderCmd, 1, seatIds), seatIds,
+                out var orderCopy, out _), Is.True);
+            Assert.That(orderCopy.Kind, Is.EqualTo(MatchCommandKind.ResolveGenerosity));
+            Assert.That(orderCopy.Value, Is.EqualTo(1));
+            Assert.That(orderCopy.Text, Is.EqualTo("3,2"));
+            Assert.That(orderCopy.Seed, Is.EqualTo(12));
+
+            var itemCmd = new MatchCommand(MatchCommandKind.ResolveGenerosity, new CardInstanceId(44), target: C, value: 0, seed: 13);
+            Assert.That(MatchWireCodec.TryReadCommand(MatchWireCodec.WriteCommand(itemCmd, 2, seatIds), seatIds,
+                out var itemCopy, out _), Is.True);
+            Assert.That(itemCopy.Kind, Is.EqualTo(MatchCommandKind.ResolveGenerosity));
+            Assert.That(itemCopy.Card.Value, Is.EqualTo(44));
+            Assert.That(itemCopy.Target, Is.EqualTo(C));
+            Assert.That(itemCopy.Seed, Is.EqualTo(13));
+        }
     }
 }

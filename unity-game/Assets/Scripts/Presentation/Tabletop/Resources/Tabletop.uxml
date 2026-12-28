@@ -5,6 +5,7 @@
         <ui:VisualElement class="table-head">
             <ui:Label name="turn" class="turn-title" />
             <ui:Label name="phase" class="phase" />
+            <ui:VisualElement name="phase-ribbon" class="phase-ribbon" picking-mode="Ignore" />
             <ui:VisualElement name="turn-actions" class="turn-actions" />
             <ui:Button name="table-settings" class="table-settings-icon" />
         </ui:VisualElement>
@@ -18,6 +19,7 @@
             <ui:VisualElement class="combat-info" picking-mode="Ignore">
                 <ui:Label name="combat-summary" class="combat-summary" />
                 <ui:VisualElement name="combat-arena" class="combat-arena" picking-mode="Ignore" />
+                <ui:VisualElement name="combat-fuse-wrap" class="combat-fuse-wrap" picking-mode="Ignore" />
                 <ui:VisualElement name="dice-panel" class="dice-panel" picking-mode="Ignore" />
                 <ui:Label name="combat-notice" class="combat-notice" />
                 <ui:VisualElement name="monster-special-badge" class="monster-special-badge" />
@@ -28,6 +30,7 @@
                 <ui:ScrollView name="public-cards" mode="Horizontal" />
             </ui:VisualElement>
             <ui:VisualElement name="turn-stone" class="turn-stone" picking-mode="Ignore" />
+            <ui:VisualElement name="pass-bell-wrap" class="pass-bell-wrap" />
         </ui:VisualElement>
         <ui:VisualElement class="hand-zone" picking-mode="Ignore">
             <ui:Label name="hand-heading" class="section-title hand-heading" picking-mode="Ignore" />

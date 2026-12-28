@@ -37,10 +37,25 @@ namespace Munchkin.Presentation.Artwork
         private static Font _titleFont;
         private static Texture2D _doorParchmentTex;
         private static Texture2D _treasureParchmentTex;
+        private static Texture2D _cardSheenTex;
 
         public static Font TitleFont => _titleFont != null ? _titleFont : (_titleFont = Resources.Load<Font>("Fonts/CaslonAntique-Bold"));
 
         public static Texture2D Environment => LoadTex("TavernTable");
+
+        public static Texture2D PlaymatEnvironment => TabletopPlaymatGenerator.GetOrCreate(Environment);
+
+        public static Texture2D SeatTexture(string name) => LoadTex("Seats/" + name);
+
+        public static Texture2D SlotSilhouetteTexture(CardSlot slot) => slot switch
+        {
+            CardSlot.Head => CardIcon("Icon_Helmet"),
+            CardSlot.Armor => CardIcon("Icon_Armor"),
+            CardSlot.Footwear => CardIcon("Icon_Foot"),
+            CardSlot.Hand1 => CardIcon("icon_Hand"),
+            CardSlot.Hand2 => CardIcon("Icon_TwoHandedItem"),
+            _ => CardIcon("Icon_Strength_Small")
+        };
 
         public static Texture2D LoadTex(string resourcePath)
         {
@@ -56,9 +71,40 @@ namespace Munchkin.Presentation.Artwork
         {
             if (def?.DeckType == CardDeckType.Treasure)
                 return _treasureParchmentTex != null ? _treasureParchmentTex :
-                    (_treasureParchmentTex = CreatePhysicalCardTexture(new Color32(236, 206, 152, 255)));
+                    (_treasureParchmentTex = CreatePhysicalCardTexture(new Color32(242, 218, 172, 255)));
             return _doorParchmentTex != null ? _doorParchmentTex :
-                (_doorParchmentTex = CreatePhysicalCardTexture(new Color32(232, 218, 192, 255)));
+                (_doorParchmentTex = CreatePhysicalCardTexture(new Color32(238, 226, 202, 255)));
+        }
+
+        public static Texture2D CardSheenTexture => _cardSheenTex != null ? _cardSheenTex : (_cardSheenTex = CreateCardSheenTexture());
+
+        private static Texture2D CreateCardSheenTexture()
+        {
+            const int size = 64;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, mipChain: false)
+            {
+                name = "CardRadialSheen",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            var pixels = new Color32[size * size];
+            float cx = (size - 1) * 0.42f;
+            float cy = (size - 1) * 0.62f;
+            float maxR = size * 0.68f;
+            for (int y = 0; y < size; y++)
+            {
+                float dy = y - cy;
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = x - cx;
+                    float t = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) / maxR);
+                    byte a = (byte)Mathf.RoundToInt(t * t * 44f);
+                    pixels[y * size + x] = new Color32(255, 249, 226, a);
+                }
+            }
+            tex.SetPixels32(pixels);
+            tex.Apply(updateMipmaps: false, makeNoLongerReadable: true);
+            return tex;
         }
 
         private static Texture2D CreatePhysicalCardTexture(Color32 innerColor)
@@ -93,7 +139,7 @@ namespace Munchkin.Presentation.Artwork
                     {
                         // Subtle warm paper grain matching physical Munchkin cards
                         int hash = (x * 374761393 + y * 668265263) ^ (x * y);
-                        int jitter = ((hash & 7) - 3);
+                        int jitter = ((hash & 3) - 1);
                         byte r = (byte)Mathf.Clamp(innerColor.r + jitter, 0, 255);
                         byte g = (byte)Mathf.Clamp(innerColor.g + jitter, 0, 255);
                         byte b = (byte)Mathf.Clamp(innerColor.b + jitter - 1, 0, 255);
@@ -102,7 +148,7 @@ namespace Munchkin.Presentation.Artwork
                 }
             }
             tex.SetPixels32(pixels);
-            tex.Apply();
+            tex.Apply(updateMipmaps: false, makeNoLongerReadable: true);
             return tex;
         }
 

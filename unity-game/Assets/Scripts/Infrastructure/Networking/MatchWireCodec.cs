@@ -261,13 +261,15 @@ namespace Munchkin.Infrastructure.Networking
                 }
                 ReadLiveTrade(reader, ids, viewer, out var tradeSession, out var tradeDeliveries);
                 ReadRuleChoices(reader, ids, out var pendingTreasureDraw, out var pendingOrcCurse,
-                    out var deathLootPicker, out var deathLootVictim, out var pendingExtraSplit, out var pendingThiefRoll);
+                    out var deathLootPicker, out var deathLootVictim, out var pendingExtraSplit, out var pendingThiefRoll,
+                    out var pendingGenerosity);
                 if (stream.Position != stream.Length || cards.Any(card => card.Zone == CardZone.InDeck ||
                     (card.Zone == CardZone.InHand && card.OwnerId != viewer)) || peek.Count > 3)
                     return false;
                 state = new ClientMatchState(new ClientViewState(viewer, cards, handCounts, peek, doorCounts, treasureCounts), seats, phase, active,
                     turn, reaction, escape, excess, combat, piles, notice, movements, pendingTrade, tradeSession, tradeDeliveries,
-                    pendingTreasureDraw, pendingOrcCurse, deathLootPicker, deathLootVictim, pendingExtraSplit, pendingThiefRoll);
+                    pendingTreasureDraw, pendingOrcCurse, deathLootPicker, deathLootVictim, pendingExtraSplit, pendingThiefRoll,
+                    pendingGenerosity);
                 return true;
             }
             catch (InvalidDataException) { return false; }

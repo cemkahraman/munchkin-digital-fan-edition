@@ -15,7 +15,8 @@ namespace Munchkin.Foundation.Contracts
         RespondCombatVictory, PlayGoUpLevel, ModifyEscapeDie, PlayGarageSale, ClericResurrect, PlaySpecialCard,
         ProposeTrade, RespondTrade, BeginTrade, UpdateTradeOffer, ConfirmTrade, RejectTrade, CancelTrade, ResolveTreasureDraw, ResolveOrcCurse,
         OpenMapPreview, ApplyMapOrder, CancelMapOrder,
-        ProposeExtraTreasureSplit, RespondExtraTreasureSplit, ResolveThiefRoll
+        ProposeExtraTreasureSplit, RespondExtraTreasureSplit, ResolveThiefRoll,
+        ResolveGenerosity
     }
 
     public enum ClassAbilityKind : byte
@@ -200,7 +201,8 @@ namespace Munchkin.Foundation.Contracts
             TradeSessionState tradeSession = null, IEnumerable<TradeDeliveryState> tradeDeliveries = null,
             PendingTreasureDrawState pendingTreasureDraw = null, PendingOrcCurseState pendingOrcCurse = null,
             PlayerId? deathLootPicker = null, PlayerId? deathLootVictim = null,
-            PendingExtraTreasureSplitState pendingExtraSplit = null, PendingThiefRollState pendingThiefRoll = null)
+            PendingExtraTreasureSplitState pendingExtraSplit = null, PendingThiefRollState pendingThiefRoll = null,
+            PendingGenerosityState pendingGenerosity = null)
         {
             View = view ?? throw new ArgumentNullException(nameof(view));
             Seats = Array.AsReadOnly(seats.ToArray());
@@ -223,6 +225,7 @@ namespace Munchkin.Foundation.Contracts
             DeathLootVictim = deathLootVictim;
             PendingExtraSplit = pendingExtraSplit;
             PendingThiefRoll = pendingThiefRoll;
+            PendingGenerosity = pendingGenerosity;
         }
         public ClientViewState View { get; }
         public IReadOnlyList<ClientSeatState> Seats { get; }
@@ -241,7 +244,7 @@ namespace Munchkin.Foundation.Contracts
         public ClientMatchState WithClocks(long reactionRemaining, long escapeRemaining) =>
             new ClientMatchState(View, Seats, Phase, ActivePlayer, TurnNumber, reactionRemaining, escapeRemaining,
                 CharityExcess, Combat, Piles, Notice, Movements, PendingTrade, TradeSession, TradeDeliveries,
-                PendingTreasureDraw, PendingOrcCurse, DeathLootPicker, DeathLootVictim, PendingExtraSplit, PendingThiefRoll);
+                PendingTreasureDraw, PendingOrcCurse, DeathLootPicker, DeathLootVictim, PendingExtraSplit, PendingThiefRoll, PendingGenerosity);
 
         public PendingTreasureDrawState PendingTreasureDraw { get; }
         public PendingOrcCurseState PendingOrcCurse { get; }
@@ -251,6 +254,7 @@ namespace Munchkin.Foundation.Contracts
         public PlayerId? DeathLootVictim { get; }
         public PendingExtraTreasureSplitState PendingExtraSplit { get; }
         public PendingThiefRollState PendingThiefRoll { get; }
+        public PendingGenerosityState PendingGenerosity { get; }
     }
 
     public readonly struct ClientMatchStateChangedEvent

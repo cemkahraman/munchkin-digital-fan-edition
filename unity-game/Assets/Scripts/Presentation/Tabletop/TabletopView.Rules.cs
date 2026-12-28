@@ -10,11 +10,168 @@ namespace Munchkin.Presentation.Tabletop
     public sealed partial class TabletopView
     {
         private int _shownOrcCurseRevision;
+        private int _shownGenerosityRevision;
+        private readonly List<PlayerId> _generosityDraftOrder = new List<PlayerId>();
 
         private void ResetOrcCurseUi()
         {
             _shownOrcCurseRevision = 0;
             if (_detail.Q("orc-curse-choice") != null) CloseDetail();
+        }
+
+        private void ResetGenerosityUi()
+        {
+            _shownGenerosityRevision = 0;
+            _generosityDraftOrder.Clear();
+            if (_detail.Q("generosity-choice") != null) CloseDetail();
+        }
+
+        private void UpdateGenerosityUi(ClientMatchState state)
+        {
+            var pending = state.PendingGenerosity;
+            if (pending == null)
+            {
+                if (_shownGenerosityRevision != 0 && _detail.Q("generosity-choice") != null) CloseDetail();
+                _shownGenerosityRevision = 0;
+                _generosityDraftOrder.Clear();
+                return;
+            }
+            if (_shownGenerosityRevision == pending.Revision && _detail.Q("generosity-choice") != null) return;
+            _shownGenerosityRevision = pending.Revision;
+            _inventoryCards = null;
+            _inspected = null;
+            _hover.style.display = DisplayStyle.None;
+            _detail.Clear();
+            var page = new VisualElement { name = "generosity-choice" };
+            page.AddToClassList("detail-page");
+            string targetName = state.Seats.FirstOrDefault(s => s.Id == pending.Target)?.Name ?? "Oyuncu";
+
+            if (state.View.Viewer != pending.Target)
+            {
+                page.Add(new Label("Lanet! Cömertlik — " + targetName) { enableRichText = false });
+                if (!pending.OrderConfirmed)
+                    page.Add(new Label(targetName + " rakiplerin sırasını belirliyor...") { enableRichText = false });
+                else
+                {
+                    string nextName = state.Seats.FirstOrDefault(s => s.Id == pending.RemainingOpponents[0])?.Name ?? "Rakip";
+                    page.Add(new Label(targetName + " " + nextName + " oyuncusu için eşya seçiyor (" + pending.RemainingOpponents.Count + " rakip kaldı).") { enableRichText = false });
+                }
+            }
+            else if (!pending.OrderConfirmed)
+            {
+                _generosityDraftOrder.Clear();
+                foreach (var oppId in pending.RemainingOpponents) _generosityDraftOrder.Add(oppId);
+
+                page.Add(new Label("Lanet! Cömertlik — 1. Adım: Sıra Belirle") { enableRichText = false });
+                page.Add(new Label("Hangi sırayla eşya vereceğini seç (eşya yetmezse kalanlar elinden 2 rastgele kart çeker).") { enableRichText = false });
+
+                var orderList = new VisualElement { name = "generosity-order-list" };
+                orderList.style.marginTop = 6;
+                orderList.style.marginBottom = 8;
+
+                void RebuildOrderRows()
+                {
+                    orderList.Clear();
+                    for (int i = 0; i < _generosityDraftOrder.Count; i++)
+                    {
+                        int idx = i;
+                        PlayerId oppId = _generosityDraftOrder[i];
+                        var oppSeat = state.Seats.FirstOrDefault(s => s.Id == oppId);
+                        var row = new VisualElement { name = "generosity-order-row-" + oppId.Value };
+                        row.style.flexDirection = FlexDirection.Row;
+                        row.style.alignItems = Align.Center;
+                        row.style.justifyContent = Justify.SpaceBetween;
+                        row.style.marginBottom = 4;
+
+                        var lbl = new Label($"{i + 1}. {oppSeat?.Name ?? "Rakip"} (Sv. {oppSeat?.Level ?? 1})") { enableRichText = false };
+                        lbl.style.color = new Color(1f, 0.92f, 0.72f);
+                        lbl.style.flexGrow = 1;
+                        row.Add(lbl);
+
+                        var upBtn = new Button(() =>
+                        {
+                            if (idx <= 0) return;
+                            var tmp = _generosityDraftOrder[idx - 1];
+                            _generosityDraftOrder[idx - 1] = _generosityDraftOrder[idx];
+                            _generosityDraftOrder[idx] = tmp;
+                            RebuildOrderRows();
+                        }) { name = "generosity-up-" + oppId.Value, text = "▲" };
+                        upBtn.SetEnabled(i > 0);
+                        StyleTableButton(upBtn, "btn_Default_Gold_Large");
+                        upBtn.style.minWidth = 44;
+                        row.Add(upBtn);
+
+                        var downBtn = new Button(() =>
+                        {
+                            if (idx >= _generosityDraftOrder.Count - 1) return;
+                            var tmp = _generosityDraftOrder[idx + 1];
+                            _generosityDraftOrder[idx + 1] = _generosityDraftOrder[idx];
+                            _generosityDraftOrder[idx] = tmp;
+                            RebuildOrderRows();
+                        }) { name = "generosity-down-" + oppId.Value, text = "▼" };
+                        downBtn.SetEnabled(i < _generosityDraftOrder.Count - 1);
+                        StyleTableButton(downBtn, "btn_Default_Gold_Large");
+                        downBtn.style.minWidth = 44;
+                        row.Add(downBtn);
+
+                        orderList.Add(row);
+                    }
+                }
+
+                RebuildOrderRows();
+                page.Add(orderList);
+
+                var confirmBtn = new Button(() =>
+                {
+                    GameAudio.Play(SoundEffect.UiClick);
+                    string orderText = string.Join(",", _generosityDraftOrder.Select(id => id.Value));
+                    _commands.TrySend(new MatchCommand(MatchCommandKind.ResolveGenerosity,
+                        value: 1, seed: (ulong)pending.Revision, text: orderText));
+                }) { name = "generosity-confirm-order", text = "Sırayı Onayla" };
+                StyleTableButton(confirmBtn, "btn_Default_Green_Large", lightText: true);
+                page.Add(confirmBtn);
+            }
+            else
+            {
+                PlayerId currentOpp = pending.RemainingOpponents[0];
+                string currentOppName = state.Seats.FirstOrDefault(s => s.Id == currentOpp)?.Name ?? "Rakip";
+                page.Add(new Label("Lanet! Cömertlik — 2. Adım: Eşya Seçimi") { enableRichText = false });
+
+                var orderStrip = string.Join(" → ", pending.RemainingOpponents.Select((id, idx) =>
+                {
+                    string n = state.Seats.FirstOrDefault(s => s.Id == id)?.Name ?? "Rakip";
+                    return idx == 0 ? $"▶ {n} (Sıradaki)" : n;
+                }));
+                page.Add(new Label(orderStrip) { enableRichText = false });
+                page.Add(new Label(currentOppName + " oyuncusuna vereceğin oyundaki eşyayı seç:") { enableRichText = false });
+
+                var list = new ScrollView { name = "generosity-items" };
+                var eligible = state.View.Cards.Where(c =>
+                    c.OwnerId == pending.Target &&
+                    c.Zone is CardZone.Equipped or CardZone.InBackpack &&
+                    !c.Cursed &&
+                    _definition(c) is CardDefinition d &&
+                    (d.Category == CardCategory.Equipment || (d.Category == CardCategory.OneShot && d.GoldValue.HasValue)))
+                    .OrderBy(c => c.Id.Value).ToArray();
+                foreach (var item in eligible)
+                {
+                    var capturedItem = item;
+                    var def = _definition(item);
+                    string zoneLabel = item.Zone == CardZone.Equipped ? "Kuşanılı" : "Çanta";
+                    string goldLabel = (def?.GoldValue ?? 0) > 0 ? def.GoldValue.Value + " Altın" : "Değersiz";
+                    var itemBtn = new Button(() =>
+                    {
+                        GameAudio.Play(SoundEffect.CardPlay);
+                        _commands.TrySend(new MatchCommand(MatchCommandKind.ResolveGenerosity,
+                            capturedItem.Id, target: currentOpp, value: 0, seed: (ulong)pending.Revision));
+                    }) { name = "generosity-item-" + capturedItem.Id.Value, text = (def?.TitleTr ?? capturedItem.CardId) + " · " + zoneLabel + " · " + goldLabel };
+                    StyleTableButton(itemBtn, "btn_Default_Gold_Large");
+                    list.Add(itemBtn);
+                }
+                page.Add(list);
+            }
+            _detail.Add(page);
+            _detail.style.display = DisplayStyle.Flex;
         }
 
         private void OpenRingCursePicker(VisibleCard ring)

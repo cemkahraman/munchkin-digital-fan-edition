@@ -23,6 +23,7 @@ namespace Munchkin.Application.Match
             if (IsOrcCursePending && IsBotControlled(_pendingOrcCurse.Target))
                 return TryApplyBotCommand(_pendingOrcCurse.Target, new MatchCommand(MatchCommandKind.ResolveOrcCurse,
                     value: 0, seed: (ulong)_pendingOrcCurse.Revision));
+            if (AdvancePendingGenerosity()) return true;
             if (OpenTreasureActor is PlayerId recipient && IsBotControlled(recipient))
                 return TryApplyBotCommand(recipient, new MatchCommand(MatchCommandKind.ResolveTreasureDraw,
                     value: _openTreasureRevision));

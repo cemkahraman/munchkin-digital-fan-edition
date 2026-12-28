@@ -26,7 +26,9 @@ namespace Munchkin.Presentation.Tabletop
         private readonly VisualElement _combatArena;
         private readonly VisualElement _dicePanel;
         private readonly VisualElement _monsterSpecialBadge;
+        private readonly DiceTray3DRenderer _diceTray3D = new DiceTray3DRenderer();
         private string _lastAnimatedDiceKey;
+        private string _renderedDiceDomKey;
         private IVisualElementScheduledItem _resizeRender;
         private IVisualElementScheduledItem _diceAnim;
         private IVisualElementScheduledItem _torchAnim;
@@ -46,7 +48,144 @@ namespace Munchkin.Presentation.Tabletop
         private readonly VisualElement _settingsHost;
         private CardInstanceId? _inspected;
         private VisibleCard[] _inventoryCards;
-        private string _fingerprint;
+        private VisualElement _raisedFanRow;
+        private ulong _fingerprintHash;
+        private bool _hasFingerprint;
+        private static readonly System.Globalization.CultureInfo TrCulture = new System.Globalization.CultureInfo("tr-TR");
+        private static Font _cachedTitleFont;
+        private static FontDefinition _cachedTitleFontDef;
+        private static bool _hasCachedTitleFont;
+
+        private static FontDefinition GetTitleFontDef()
+        {
+            Font f = TableArt.TitleFont;
+            if (!_hasCachedTitleFont || _cachedTitleFont != f)
+            {
+                _cachedTitleFont = f;
+                _cachedTitleFontDef = f != null ? FontDefinition.FromFont(f) : default;
+                _hasCachedTitleFont = f != null;
+            }
+            return _cachedTitleFontDef;
+        }
+
+        private static void FnvMix(ref ulong h, int value)
+        {
+            unchecked
+            {
+                h = (h ^ (uint)value) * 1099511628211UL;
+            }
+        }
+
+        private static void FnvMix(ref ulong h, long value)
+        {
+            unchecked
+            {
+                h = (h ^ (ulong)value) * 1099511628211UL;
+            }
+        }
+
+        private static void FnvMix(ref ulong h, string value)
+        {
+            if (string.IsNullOrEmpty(value)) { FnvMix(ref h, 0); return; }
+            for (int i = 0; i < value.Length; i++)
+                FnvMix(ref h, (int)value[i]);
+        }
+
+        private ulong ComputeRenderFingerprint(ClientMatchState state, bool isCompact720)
+        {
+            ulong h = 14695981039346656037UL;
+            FnvMix(ref h, state.TurnNumber);
+            FnvMix(ref h, (int)state.Phase);
+            FnvMix(ref h, state.ActivePlayer?.Value ?? 0);
+            FnvMix(ref h, state.View.Viewer.Value);
+            FnvMix(ref h, isCompact720 ? 1 : 0);
+            FnvMix(ref h, state.CharityExcess);
+            FnvMix(ref h, _postActionCharityMode ? 1 : 0);
+            FnvMix(ref h, state.Notice);
+            FnvMix(ref h, state.PendingOrcCurse?.Revision ?? 0);
+            FnvMix(ref h, state.PendingGenerosity?.Revision ?? 0);
+            FnvMix(ref h, state.PendingExtraSplit?.Revision ?? 0);
+            FnvMix(ref h, state.PendingThiefRoll?.Revision ?? 0);
+            FnvMix(ref h, state.DeathLootPicker?.Value ?? 0);
+            FnvMix(ref h, state.DeathLootVictim?.Value ?? 0);
+
+            var combat = state.Combat;
+            if (combat != null)
+            {
+                FnvMix(ref h, 1);
+                FnvMix(ref h, (int)combat.Stage);
+                FnvMix(ref h, combat.PlayerPower);
+                FnvMix(ref h, combat.MonsterPower);
+                FnvMix(ref h, combat.Helper?.Value ?? 0);
+                FnvMix(ref h, combat.PendingHelper?.Value ?? 0);
+                FnvMix(ref h, combat.HelperTreasureShare);
+                FnvMix(ref h, combat.PendingTreasureOffer);
+                FnvMix(ref h, combat.VictoryPassedMask);
+                FnvMix(ref h, combat.HelpRequested ? 1 : 0);
+                FnvMix(ref h, combat.EscapingPlayer?.Value ?? 0);
+                FnvMix(ref h, combat.EscapeIndex);
+                FnvMix(ref h, combat.Die);
+                FnvMix(ref h, combat.EscapeModifier);
+                FnvMix(ref h, combat.EscapeRollSucceeded ? 1 : 0);
+                var offers = combat.HelpOffers;
+                FnvMix(ref h, offers.Count);
+                for (int i = 0; i < offers.Count; i++)
+                {
+                    FnvMix(ref h, offers[i].Bidder.Value);
+                    FnvMix(ref h, offers[i].RequestedTreasures);
+                }
+            }
+            else FnvMix(ref h, 0);
+
+            var cards = state.View.Cards;
+            FnvMix(ref h, cards.Count);
+            for (int i = 0; i < cards.Count; i++)
+            {
+                var c = cards[i];
+                FnvMix(ref h, c.Id.Value);
+                FnvMix(ref h, (int)c.Zone);
+                FnvMix(ref h, c.OwnerId?.Value ?? 0);
+                FnvMix(ref h, (c.Cursed ? 1 : 0) | (c.Cheated ? 2 : 0) | (c.HirelingCarried ? 4 : 0));
+            }
+
+            var seats = state.Seats;
+            FnvMix(ref h, seats.Count);
+            for (int i = 0; i < seats.Count; i++)
+            {
+                var s = seats[i];
+                FnvMix(ref h, s.Id.Value);
+                FnvMix(ref h, s.Control);
+                FnvMix(ref h, (s.HasTakeoverVote ? 1 : 0) | (s.Ready ? 2 : 0) | (s.HalflingSaleAvailable ? 4 : 0) | (s.Dead ? 8 : 0));
+                FnvMix(ref h, s.Gender);
+                FnvMix(ref h, s.Level);
+                FnvMix(ref h, s.GearBonus);
+                FnvMix(ref h, (int)s.ActiveCurses);
+                FnvMix(ref h, state.View.HandCounts.TryGetValue(s.Id, out int hc) ? hc : 0);
+                FnvMix(ref h, state.View.HandDoorCounts.TryGetValue(s.Id, out int dc) ? dc : 0);
+                FnvMix(ref h, state.View.HandTreasureCounts.TryGetValue(s.Id, out int tc) ? tc : 0);
+            }
+
+            var piles = state.Piles;
+            FnvMix(ref h, piles.Count);
+            for (int i = 0; i < piles.Count; i++)
+            {
+                var p = piles[i];
+                FnvMix(ref h, (int)p.Kind);
+                FnvMix(ref h, p.Remaining);
+                FnvMix(ref h, p.Discarded);
+                FnvMix(ref h, p.Shuffle);
+            }
+
+            FnvMix(ref h, _sellSelection.Count);
+            int selXor = 0;
+            foreach (var id in _sellSelection) selXor ^= unchecked(id.Value * (int)2654435761u);
+            FnvMix(ref h, selXor);
+
+            FnvMix(ref h, state.Movements.Count == 0 ? 0L : state.Movements[state.Movements.Count - 1].Sequence);
+            return h;
+        }
+
+        private void InvalidateFingerprint() => _hasFingerprint = false;
         private long _lastMovement;
 
         public TabletopView(VisualElement mount, VisualTreeAsset template, IMatchCommandGateway commands,
@@ -59,8 +198,10 @@ namespace Munchkin.Presentation.Tabletop
             _disconnect = disconnect;
             template.CloneTree(mount);
             var surface = mount.Q("table-surface");
-            surface.style.backgroundImage = new StyleBackground(TableArt.Environment);
+            surface.style.backgroundImage = new StyleBackground(TableArt.PlaymatEnvironment);
             AttachCornerTorches(surface);
+            InitPlaymatHud(mount);
+            InitJuiceAndFuse(mount);
             _hand = mount.Q("hand");
             _publicCards = mount.Q<ScrollView>("public-cards");
             _publicCards.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
@@ -141,7 +282,7 @@ namespace Munchkin.Presentation.Tabletop
             _resizeRender = _mount.schedule.Execute(() =>
             {
                 if (_state == null) return;
-                _fingerprint = null;
+                InvalidateFingerprint();
                 Render(_state);
             });
         }
@@ -173,12 +314,14 @@ namespace Munchkin.Presentation.Tabletop
             UpdateDeathLootUi(state);
             UpdateClericRewardUi(state);
             UpdateOrcCurseUi(state);
+            UpdateGenerosityUi(state);
             UpdateExtraTreasureUi(state);
             UpdateThiefRollUi(state);
             UpdateActionLog(state);
             RenderDeckDecisions(state);
             if (previous != null)
             {
+                MaybePlayDoorKickBurst(previous, state);
                 if (previous.Phase != TurnPhase.CombatSubflow && state.Phase == TurnPhase.CombatSubflow)
                     GameAudio.Play(SoundEffect.CombatStart);
                 else if (state.ActivePlayer == state.View.Viewer && previous.ActivePlayer != state.View.Viewer)
@@ -192,21 +335,16 @@ namespace Munchkin.Presentation.Tabletop
                     else if (currSeat.Level < prevSeat.Level) GameAudio.Play(SoundEffect.BadStuff);
                 }
             }
+            float resolvedW = _mount.resolvedStyle.width;
+            float resolvedH = _mount.resolvedStyle.height;
+            bool isCompact720 = (resolvedH > 0f && resolvedH < 900f) || (resolvedW > 0f && resolvedW < 1500f);
+            _mount.EnableInClassList("compact-720", isCompact720);
+
             UpdateBattle(state);
-            string fingerprint = state.TurnNumber + "/" + state.Phase + "/" + state.ActivePlayer?.Value + "/" + state.View.Viewer.Value + "/" +
-                state.Combat?.Stage + "/" + state.Combat?.PlayerPower + "/" + state.Combat?.MonsterPower + "/" +
-                state.Combat?.Helper?.Value + ":" + state.Combat?.PendingHelper?.Value + ":" +
-                state.Combat?.HelperTreasureShare + ":" + state.Combat?.PendingTreasureOffer + ":" + state.Combat?.VictoryPassedMask + ":" +
-                state.Combat?.HelpRequested + ":" + string.Join(";", state.Combat?.HelpOffers.Select(o => o.Bidder.Value + "=" + o.RequestedTreasures) ?? Array.Empty<string>()) + "/" + state.Notice + "/" +
-                string.Join(",", state.View.Cards.Select(c => c.Id.Value + ":" + c.Zone + ":" + c.OwnerId?.Value + ":" + c.Cursed + c.Cheated + c.HirelingCarried)) + "/" +
-                string.Join(",", state.Seats.Select(s => s.Id.Value + ":" + s.Control + ":" + s.HasTakeoverVote + ":" + s.Ready + ":" + s.Gender + ":" + s.HalflingSaleAvailable + ":" + s.Level + ":" + s.GearBonus + ":" + (int)s.ActiveCurses + ":" + state.View.HandCounts.GetValueOrDefault(s.Id) + ":" + state.View.HandDoorCounts.GetValueOrDefault(s.Id) + ":" + state.View.HandTreasureCounts.GetValueOrDefault(s.Id))) + "/" +
-                (state.Combat?.EscapingPlayer?.Value.ToString() ?? "") + ":" + state.Combat?.EscapeIndex + ":" + state.Combat?.Die + ":" + state.Combat?.EscapeModifier + ":" + state.Combat?.EscapeRollSucceeded + "/" +
-                state.CharityExcess + "/" + _postActionCharityMode + "/" +
-                string.Join(",", state.Piles.Select(p => p.Kind + ":" + p.Remaining + ":" + p.Discarded + ":" + p.Shuffle)) + "/" +
-                string.Join("-", _sellSelection.OrderBy(id => id.Value).Select(id => id.Value)) + "/" +
-                (state.Movements.Count == 0 ? 0 : state.Movements[state.Movements.Count - 1].Sequence);
-            if (_fingerprint == fingerprint) return;
-            _fingerprint = fingerprint;
+            ulong fingerprintHash = ComputeRenderFingerprint(state, isCompact720);
+            if (_hasFingerprint && _fingerprintHash == fingerprintHash) return;
+            _hasFingerprint = true;
+            _fingerprintHash = fingerprintHash;
             if (previous != null && previous.View.Viewer != state.View.Viewer) _motion.Clear();
             _hover.style.display = DisplayStyle.None;
             bool preparing = state.Phase == TurnPhase.CharacterPreparation;
@@ -217,7 +355,11 @@ namespace Munchkin.Presentation.Tabletop
                 state.Seats.FirstOrDefault(s => s.Id == state.ActivePlayer)?.Name;
             _phase.enableRichText = false;
             _seats.Clear();
-            int viewerIndex = state.Seats.ToList().FindIndex(s => s.Id == state.View.Viewer);
+            int viewerIndex = 0;
+            for (int si = 0; si < state.Seats.Count; si++)
+            {
+                if (state.Seats[si].Id == state.View.Viewer) { viewerIndex = si; break; }
+            }
             for (int offset = 0; offset < state.Seats.Count; offset++)
             {
                 var seat = state.Seats[(viewerIndex + offset) % state.Seats.Count];
@@ -227,6 +369,7 @@ namespace Munchkin.Presentation.Tabletop
                     (seat.Id == state.View.Viewer ? state.View.Cards.Count(c => c.Zone == CardZone.InHand && c.OwnerId == seat.Id && c.DeckType == CardDeckType.Treasure) : 0);
                 SeatRack(seat, offset, state.Seats.Count, state.View.HandCounts.GetValueOrDefault(seat.Id), doorCount, treasureCount, seat.Id == state.ActivePlayer);
             }
+            _raisedFanRow = null;
             _hand.Clear();
             _publicCards.Clear();
             _piles.Clear();
@@ -234,6 +377,8 @@ namespace Munchkin.Presentation.Tabletop
             int postActionExcess = ownTurn && state.Phase == TurnPhase.PostActionAndTradeGate
                 ? ComputePostActionExcess(state, ownHand) : 0;
             if (postActionExcess == 0) _postActionCharityMode = false;
+            UpdatePhaseRibbon(state, postActionExcess);
+            UpdatePassBell(state, ownTurn, postActionExcess);
             if (_distribution.Count > 0)
             {
                 var handIds = new HashSet<CardInstanceId>(ownHand.Select(c => c.Id));
@@ -244,14 +389,18 @@ namespace Munchkin.Presentation.Tabletop
             if (float.IsNaN(tableWidth) || tableWidth <= 0) tableWidth = 1920f;
             // Fan cards pivot at their bottom edge (50% 100%), so their full height
             // contributes to the rotated bounds. Reserve that overhang on both sides.
+            float fanHeight = isCompact720 ? 192f : 272f;
+            float fanHalfW = isCompact720 ? 58f : 82f;
+            float fanFullW = fanHalfW * 2f;
+            float maxSpacing = isCompact720 ? 88f : 122f;
             float angleStep = Math.Min(3f, 20f / Math.Max(1, ownHand.Length - 1));
             double edgeRadians = angleStep * Math.Max(0, ownHand.Length - 1) * 0.5 * Math.PI / 180;
-            float rotationInset = (float)(286f * Math.Sin(edgeRadians) + 82f * (1 - Math.Cos(edgeRadians)));
+            float rotationInset = (float)(fanHeight * Math.Sin(edgeRadians) + fanHalfW * (1 - Math.Cos(edgeRadians)));
             float handLeft = Math.Max(tableWidth * 0.30f, tableWidth * 0.27f + rotationInset + 24f);
             float handRight = tableWidth - rotationInset - 24f;
-            float handWidth = Math.Max(164f, handRight - handLeft);
-            float spacing = Math.Min(122f, Math.Max(0f, handWidth - 164f) / Math.Max(1, ownHand.Length - 1));
-            float actualSpan = Math.Max(0, ownHand.Length - 1) * spacing + 164f;
+            float handWidth = Math.Max(fanFullW, handRight - handLeft);
+            float spacing = Math.Min(maxSpacing, Math.Max(0f, handWidth - fanFullW) / Math.Max(1, ownHand.Length - 1));
+            float actualSpan = Math.Max(0, ownHand.Length - 1) * spacing + fanFullW;
             float desiredCenter = tableWidth * 0.54f;
             float fanCenter = Math.Max(handLeft + actualSpan * 0.5f, Math.Min(handRight - actualSpan * 0.5f, desiredCenter));
             for (int index = 0; index < ownHand.Length; index++)
@@ -263,14 +412,29 @@ namespace Munchkin.Presentation.Tabletop
                 float centered = index - (ownHand.Length - 1) / 2f;
                 float angle = centered * angleStep;
                 row.style.left = new Length(fanCenter, LengthUnit.Pixel);
-                row.style.marginLeft = centered * spacing - 82;
-                row.style.top = 6 + Math.Abs(centered) * 2.5f;
+                row.style.marginLeft = centered * spacing - fanHalfW;
+                row.style.top = (isCompact720 ? 3f : 4f) + Math.Abs(centered) * (isCompact720 ? 1.6f : 2.2f);
                 var fanVisual = row.Q(className: "fan-card-visual");
                 if (fanVisual != null) fanVisual.style.rotate = new Rotate(Angle.Degrees(angle));
                 row.RegisterCallback<PointerEnterEvent>(_ => Raise(row, card, angle, true));
                 row.RegisterCallback<PointerLeaveEvent>(_ => Raise(row, card, angle, false));
-                row.RegisterCallback<FocusInEvent>(_ => Raise(row, card, angle, true));
-                row.RegisterCallback<FocusOutEvent>(_ => Raise(row, card, angle, false));
+                if (!Application.isBatchMode)
+                {
+                    var tiltVisual = fanVisual;
+                    var tiltShadow = fanVisual?.Q(className: "card-shadow");
+                    var tiltSheen = fanVisual?.Q("card-sheen");
+                    row.RegisterCallback<PointerMoveEvent>(evt =>
+                    {
+                        if (_raisedFanRow != row || tiltVisual == null) return;
+                        Rect wb = row.worldBound;
+                        if (wb.width <= 1f || wb.height <= 1f) return;
+                        float nx = Mathf.Clamp((evt.position.x - wb.center.x) / (wb.width * 0.5f), -1f, 1f);
+                        float ny = Mathf.Clamp((evt.position.y - wb.center.y) / (wb.height * 0.5f), -1f, 1f);
+                        tiltVisual.style.rotate = new Rotate(Angle.Degrees(nx * 2.5f));
+                        if (tiltShadow != null) tiltShadow.style.translate = new Translate(-nx * 5f, 10f - ny * 3f);
+                        if (tiltSheen != null) tiltSheen.style.translate = new Translate(nx * 12f, ny * 12f);
+                    });
+                }
                 VisualElement cardActionHost = fanVisual ?? row;
                 if ((state.CharityExcess > 0 || (postActionExcess > 0 && _postActionCharityMode)) && ownTurn)
                     AddRecipient(row, card, state);
@@ -302,7 +466,7 @@ namespace Munchkin.Presentation.Tabletop
                             GameAudio.Play(SoundEffect.UiClick);
                             if (_sellSelection.Contains(card.Id)) _sellSelection.Remove(card.Id);
                             else _sellSelection.Add(card.Id);
-                            _fingerprint = null;
+                            InvalidateFingerprint();
                             Render(_state);
                         })
                         {
@@ -570,27 +734,7 @@ namespace Munchkin.Presentation.Tabletop
                          CardZone.InCombat or CardZone.RevealedOnTable or CardZone.Resolving))
             {
                 bool owned = card.OwnerId.HasValue && card.Zone is CardZone.Equipped or CardZone.InBackpack;
-                if (owned)
-                {
-                    string section = card.Zone == CardZone.InBackpack ? "bag" :
-                        IsIdentity(_definition(card)) ? "identity" : "gear";
-                    VisualElement parent = _seats.Q(section + "-" + card.OwnerId.Value.Value);
-                    bool hideOverflow = false;
-                    if (parent is ScrollView sv)
-                    {
-                        int maxVisible = card.OwnerId.Value == state.View.Viewer ? 2 : 1;
-                        hideOverflow = sv.contentContainer.childCount >= maxVisible;
-                    }
-                    var row = InventoryTile(parent, card);
-                    if (hideOverflow) row.style.display = DisplayStyle.None;
-                    if (card.Zone == CardZone.InBackpack) row.AddToClassList("backpack");
-                    if (card.OwnerId == state.View.Viewer &&
-                        (preparing || (ownTurn && state.Phase is TurnPhase.StartOfTurnPrep or TurnPhase.KickOpenTheDoor
-                            or TurnPhase.LookForTroubleOrLootTheRoom or TurnPhase.PostActionAndTradeGate)) &&
-                        card.Zone == CardZone.InBackpack)
-                        AddButton(row, "table_equip", () => Send(MatchCommandKind.Equip, card.Id));
-                    continue;
-                }
+                if (owned) continue;
                 if (inCombatPhase) continue;
                 var encounterRow = CardRow(_publicCards, card);
                 encounterRow.AddToClassList("encounter-card");
@@ -612,6 +756,9 @@ namespace Munchkin.Presentation.Tabletop
             if (state.PendingOrcCurse != null)
                 _actions.Add(new Button(() => { _shownOrcCurseRevision = 0; UpdateOrcCurseUi(_state); })
                     { name = "reopen-orc-curse", text = "Gelen Lanet Kararı" });
+            if (state.PendingGenerosity != null && state.PendingGenerosity.Target == state.View.Viewer)
+                _actions.Add(new Button(() => { _shownGenerosityRevision = 0; UpdateGenerosityUi(_state); })
+                    { name = "reopen-generosity", text = "Lanet! Cömertlik Kararı" });
             if (state.Phase == TurnPhase.DeathLooting)
             {
                 string victimName = state.Seats.FirstOrDefault(s => s.Id == state.DeathLootVictim)?.Name ?? "Oyuncu";
@@ -734,7 +881,7 @@ namespace Munchkin.Presentation.Tabletop
                                 {
                                     _postActionCharityMode = false;
                                     _distribution.Clear();
-                                    _fingerprint = null;
+                                    InvalidateFingerprint();
                                     Render(_state);
                                 }) { name = "cancel_post_charity", text = "İptal" });
                                 UpdateChoiceCount();
@@ -746,7 +893,7 @@ namespace Munchkin.Presentation.Tabletop
                                     GameAudio.Play(SoundEffect.UiClick);
                                     _postActionCharityMode = true;
                                     _distribution.Clear();
-                                    _fingerprint = null;
+                                    InvalidateFingerprint();
                                     Render(_state);
                                 }) { name = "open_post_charity", text = $"Bağış Yap ({postActionExcess} fazla)" };
                                 _actions.Add(donateBtn);
@@ -1028,8 +1175,10 @@ namespace Munchkin.Presentation.Tabletop
                 _notice.style.backgroundImage = StyleKeyword.None;
                 _combatArena.Clear();
                 _combatArena.style.display = DisplayStyle.None;
+                UpdateCombatFuseBar(state);
                 _diceAnim?.Pause();
                 _diceAnim = null;
+                _renderedDiceDomKey = null;
                 if (_dicePanel != null)
                 {
                     _dicePanel.Clear();
@@ -1130,6 +1279,7 @@ namespace Munchkin.Presentation.Tabletop
             monsterSide.Add(meta);
             _combatArena.Add(monsterSide);
 
+            UpdateCombatFuseBar(state);
             UpdateDicePanel(combat);
             UpdateMonsterSpecialBadge(state);
         }
@@ -1206,14 +1356,52 @@ namespace Munchkin.Presentation.Tabletop
         private void UpdateDicePanel(CombatState combat)
         {
             if (_dicePanel == null) return;
-            _dicePanel.Clear();
             if (combat == null || combat.Die <= 0)
             {
                 _diceAnim?.Pause();
                 _diceAnim = null;
+                _renderedDiceDomKey = null;
+                _dicePanel.Clear();
                 _dicePanel.style.display = DisplayStyle.None;
                 return;
             }
+
+            string rollKey = $"{combat.EncounterId}:{combat.EscapeIndex}:{combat.EscapingPlayer}:{combat.Die}:{combat.Stage}";
+            string domKey = $"{rollKey}:{combat.EscapeModifier}:{combat.EscapeRollSucceeded}";
+            if (_renderedDiceDomKey == domKey && _dicePanel.childCount > 0)
+            {
+                _dicePanel.style.display = DisplayStyle.Flex;
+                return;
+            }
+
+            _renderedDiceDomKey = domKey;
+            _dicePanel.Clear();
+
+            bool willAnimateNewRoll = combat.Stage == CombatStage.EscapeWindow && _lastAnimatedDiceKey != rollKey;
+            uint visualSeed = (uint)((combat.EncounterId * 2654435761u) ^ (uint)((combat.EscapeIndex + 1) * 40503) ^ (uint)(combat.Die * 97));
+            bool has3DRenderTarget = _diceTray3D.EnsureInitialized();
+
+            var trayFrame = new VisualElement
+            {
+                name = "dice-tray-3d",
+                pickingMode = PickingMode.Ignore
+            };
+            trayFrame.AddToClassList("dice-tray-3d");
+            if (has3DRenderTarget && _diceTray3D.RenderTarget != null)
+            {
+                _diceTray3D.PrepareRoll(combat.Die, visualSeed);
+                _diceTray3D.SampleAndRender((willAnimateNewRoll && !Application.isBatchMode) ? 0f : 1f);
+                var rtImg = new Image
+                {
+                    name = "dice-tray-3d-image",
+                    image = _diceTray3D.RenderTarget,
+                    scaleMode = ScaleMode.ScaleToFit,
+                    pickingMode = PickingMode.Ignore
+                };
+                rtImg.AddToClassList("dice-tray-3d-image");
+                trayFrame.Add(rtImg);
+            }
+            _dicePanel.Add(trayFrame);
 
             var finalFace = TableArt.DiceTexture(combat.Die);
             var icon = new Image
@@ -1247,8 +1435,7 @@ namespace Munchkin.Presentation.Tabletop
             _dicePanel.Add(result);
             _dicePanel.style.display = DisplayStyle.Flex;
 
-            string rollKey = $"{combat.EncounterId}:{combat.EscapeIndex}:{combat.EscapingPlayer}:{combat.Die}:{combat.Stage}";
-            if (combat.Stage == CombatStage.EscapeWindow && _lastAnimatedDiceKey != rollKey)
+            if (willAnimateNewRoll)
             {
                 _lastAnimatedDiceKey = rollKey;
                 GameAudio.Play(SoundEffect.EscapeDice);
@@ -1257,14 +1444,21 @@ namespace Munchkin.Presentation.Tabletop
                 if (!Application.isBatchMode)
                 {
                     int step = 0;
-                    const int maxSteps = 6;
-                    long intervalMs = GameSettings.FastAnimations ? 25 : 70;
+                    int maxSteps = GameSettings.FastAnimations ? 10 : 22;
+                    long intervalMs = GameSettings.FastAnimations ? 20 : 28;
+
                     _diceAnim = _dicePanel.schedule.Execute(() =>
                     {
                         step++;
+                        float t = Mathf.Clamp01(step / (float)maxSteps);
+                        if (has3DRenderTarget)
+                            _diceTray3D.SampleAndRender(t);
+
                         if (step >= maxSteps)
                         {
                             icon.image = finalFace;
+                            if (has3DRenderTarget)
+                                _diceTray3D.SampleAndRender(1f);
                             _diceAnim?.Pause();
                             _diceAnim = null;
                             return;
@@ -1361,179 +1555,8 @@ namespace Munchkin.Presentation.Tabletop
             return chip;
         }
 
-        private void SeatRack(ClientSeatState seat, int offset, int count, int handSize, int doorCount, int treasureCount, bool active)
-        {
-            double angle = 2 * Math.PI * offset / count;
-            float x = offset == 0 ? 13.75f : (float)(50 - 38 * Math.Sin(angle));
-            float y = offset == 0 ? 104f : (float)(44 + 33 * Math.Cos(angle));
-            var pod = new VisualElement { name = "seat-" + seat.Id.Value };
-            pod.AddToClassList("seat");
-            pod.EnableInClassList("active-seat", active);
-            pod.EnableInClassList("viewer-seat", offset == 0);
-            pod.style.left = Length.Percent(x);
-            pod.style.top = Length.Percent(y);
-            if (active)
-            {
-                _stone.style.left = Length.Percent(x);
-                _stone.style.top = Length.Percent(y);
-            }
-            var head = new VisualElement();
-            head.AddToClassList("seat-head");
-            var portraitWrap = new VisualElement { pickingMode = PickingMode.Ignore };
-            portraitWrap.AddToClassList("seat-portrait-wrap");
-            if (active)
-            {
-                var glowTex = TableArt.CombatTexture("Glow_Yellow");
-                if (glowTex != null)
-                {
-                    var glow = new VisualElement { pickingMode = PickingMode.Ignore };
-                    glow.AddToClassList("seat-portrait-glow");
-                    glow.style.backgroundImage = new StyleBackground(glowTex);
-                    portraitWrap.Add(glow);
-                }
-                var banner = new Label(offset == 0 ? "★ SIRA SENDE" : "★ SIRA ONDA") { pickingMode = PickingMode.Ignore };
-                banner.AddToClassList("active-turn-banner");
-                if (TableArt.TitleFont != null) banner.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
-                pod.Add(banner);
-            }
-            var portrait = TableArt.Avatar(seat.Avatar);
-            portrait.AddToClassList("portrait");
-            portrait.EnableInClassList("active-portrait", active);
-            portraitWrap.Add(portrait);
-            head.Add(portraitWrap);
-            var identity = new VisualElement();
-            var seatNameLbl = new Label(seat.Name) { enableRichText = false, name = "name-" + seat.Id.Value };
-            if (TableArt.TitleFont != null) seatNameLbl.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
-            identity.style.flexShrink = 1;
-            identity.style.minWidth = 0;
-            var nameRow = new VisualElement();
-            nameRow.AddToClassList("seat-name-row");
-            seatNameLbl.style.flexShrink = 1;
-            seatNameLbl.style.overflow = Overflow.Hidden;
-            nameRow.Add(seatNameLbl);
-            var gender = new Label(seat.Gender == 1 ? "♀ Kadın" : seat.Gender == 2 ? "♂ Erkek" : "—")
-            { name = "gender-" + seat.Id.Value, tooltip = "Güncel karakter cinsiyeti" };
-            gender.AddToClassList("gender-badge");
-            nameRow.Add(gender);
-            identity.Add(nameRow);
-            var stats = new Label(string.Format(_text.Get("seat_stats"), seat.Level, seat.GearBonus));
-            if (_state?.Phase == TurnPhase.CharacterPreparation)
-            {
-                stats.name = "preparation-seat-" + seat.Id.Value;
-                stats.text += " · " + _text.Get(seat.Ready ? "preparation_seat_ready" : "preparation_seat_building");
-                stats.style.color = seat.Ready ? new Color(0.55f, 1f, 0.55f) : new Color(1f, 0.85f, 0.45f);
-            }
-            identity.Add(stats);
-            head.Add(identity);
-            var sText = (seat.Level + seat.GearBonus).ToString();
-            var strengthTex = TableArt.CombatTexture("Icon_Strength");
-            if (strengthTex != null)
-            {
-                var badge = new VisualElement { pickingMode = PickingMode.Ignore };
-                badge.AddToClassList("seat-strength-badge");
-                var badgeImg = new Image { image = strengthTex, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                badgeImg.style.position = Position.Absolute;
-                badgeImg.style.left = 0; badgeImg.style.right = 0; badgeImg.style.top = 0; badgeImg.style.bottom = 0;
-                badge.Add(badgeImg);
-                var sVal = new Label(sText) { pickingMode = PickingMode.Ignore };
-                sVal.AddToClassList("seat-strength-val");
-                if (TableArt.TitleFont != null) sVal.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
-                badge.Add(sVal);
-                head.Add(badge);
-            }
-            var hidden = new VisualElement();
-            hidden.AddToClassList("hidden-hand");
-            if (doorCount + treasureCount > 0 || handSize == 0)
-            {
-                var splitRow = new VisualElement { pickingMode = PickingMode.Ignore };
-                splitRow.AddToClassList("hand-split-row");
-                var doorChip = new VisualElement { tooltip = $"{doorCount} Kapı kartı" };
-                doorChip.AddToClassList("hand-split-chip");
-                var doorIcon = new Image { image = TableArt.CardBackTexture(CardDeckType.Door), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                doorIcon.AddToClassList("hand-split-icon");
-                doorChip.Add(doorIcon);
-                var doorLbl = new Label(doorCount.ToString()) { pickingMode = PickingMode.Ignore };
-                doorLbl.AddToClassList("hand-split-val");
-                doorChip.Add(doorLbl);
-                splitRow.Add(doorChip);
-
-                var trChip = new VisualElement { tooltip = $"{treasureCount} Hazine kartı" };
-                trChip.AddToClassList("hand-split-chip");
-                var trIcon = new Image { image = TableArt.CardBackTexture(CardDeckType.Treasure), scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                trIcon.AddToClassList("hand-split-icon");
-                trChip.Add(trIcon);
-                var trLbl = new Label(treasureCount.ToString()) { pickingMode = PickingMode.Ignore };
-                trLbl.AddToClassList("hand-split-val");
-                trChip.Add(trLbl);
-                splitRow.Add(trChip);
-                hidden.Add(splitRow);
-            }
-            else
-            {
-                hidden.Add(new Label(handSize + " kart"));
-            }
-            if (active) hidden.Add(new Label(offset == 0 ? "● Sıra sende" : "● Sıra onda"));
-            head.Add(hidden);
-            pod.Add(head);
-            if (seat.ActiveCurses != ActiveCurseFlags.None)
-            {
-                var curseStrip = new VisualElement { name = "seat-curses-" + seat.Id.Value };
-                curseStrip.AddToClassList("seat-curses-strip");
-                foreach (var entry in CurseBadgeDescriptors)
-                {
-                    if ((seat.ActiveCurses & entry.Flag) == 0) continue;
-                    string label = _text.Get(entry.LabelKey);
-                    string desc = _text.Get(entry.DescKey);
-                    var chip = new Button(() => OpenCurseDetailModal(seat.Name, label, desc))
-                    {
-                        name = "curse-badge-" + seat.Id.Value + "-" + entry.Id,
-                        text = label,
-                        tooltip = desc
-                    };
-                    chip.AddToClassList("seat-curse-chip");
-                    curseStrip.Add(chip);
-                }
-                pod.Add(curseStrip);
-            }
-            var rack = new VisualElement { name = "rack-" + seat.Id.Value };
-            rack.AddToClassList("rack");
-            foreach (string section in new[] { "identity", "gear", "bag" })
-            {
-                var group = new VisualElement();
-                group.AddToClassList("inventory-group");
-                var items = _state.View.Cards.Where(card => card.OwnerId == seat.Id &&
-                    (section == "bag" ? card.Zone == CardZone.InBackpack : card.Zone == CardZone.Equipped &&
-                        (section == "identity" ? IsIdentity(_definition(card)) :
-                            !IsIdentity(_definition(card))))).ToArray();
-                string title = section == "identity" ? "Kimlik" : section == "gear" ? "Kuşanılmış" : "Çanta";
-                var expand = new Button(() => InspectInventory(seat.Name + " · " + title, items))
-                    { name = "inventory-" + section + "-" + seat.Id.Value, text = title + " · " + items.Length };
-                expand.tooltip = "Bütün açık kartları göster";
-                group.Add(expand);
-                var cards = new ScrollView(ScrollViewMode.Horizontal) { name = section + "-" + seat.Id.Value };
-                cards.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-                cards.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
-                cards.AddToClassList("inventory-cards");
-                cards.tooltip = "Kartı seçerek tam açıklamayı aç";
-                group.Add(cards);
-                int maxVisible = offset == 0 ? 2 : 1;
-                if (items.Length > maxVisible)
-                {
-                    var more = new Button(() => InspectInventory(seat.Name + " · " + title, items))
-                    {
-                        name = "inventory-more-" + section + "-" + seat.Id.Value,
-                        text = "+" + (items.Length - maxVisible),
-                        tooltip = "Tümünü göster"
-                    };
-                    more.AddToClassList("inventory-more-badge");
-                    if (TableArt.TitleFont != null) more.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
-                    group.Add(more);
-                }
-                rack.Add(group);
-            }
-            pod.Add(rack);
-            _seats.Add(pod);
-        }
+        private void SeatRack(ClientSeatState seat, int offset, int count, int handSize, int doorCount, int treasureCount, bool active) =>
+            BuildSeatCharacterSheet(seat, offset, count, handSize, doorCount, treasureCount, active);
 
         private VisualElement BuildCombatBonusColumn(string name, string headerText, VisibleCard[] cards, bool isPlayer)
         {
@@ -1634,7 +1657,7 @@ namespace Munchkin.Presentation.Tabletop
             return row;
         }
 
-        private VisualElement CardRow(VisualElement parent, VisibleCard card, bool isFan = false)
+        private VisualElement CardRow(VisualElement parent, VisibleCard card, bool isFan = false, bool isMini = false, bool isOpponentMini = false)
         {
             var row = new VisualElement { name = "card-" + card.Id.Value };
             row.AddToClassList("table-card");
@@ -1652,6 +1675,12 @@ namespace Munchkin.Presentation.Tabletop
             if (frameTex != null) face.style.backgroundImage = new StyleBackground(frameTex);
             face.tooltip = (definition?.TitleTr ?? card.CardId) + "\n" + definition?.DescriptionTr + "\n" + UsageRestrictionsText(definition);
 
+            if (!isMini)
+            {
+                var shadow = new VisualElement { pickingMode = PickingMode.Ignore };
+                shadow.AddToClassList("card-shadow");
+                cardHost.Add(shadow);
+            }
             var highlightTex = TableArt.CardSelectionHighlight;
             if (highlightTex != null)
             {
@@ -1661,8 +1690,41 @@ namespace Munchkin.Presentation.Tabletop
                 cardHost.Add(highlight);
             }
 
-            PopulatePhysicalCard(face, definition, card.CardId, isFan ? FitTitleFont((definition?.TitleTr ?? card.CardId).Length) : 10f,
-                isFan ? FitDescFont((definition?.DescriptionTr ?? "").Length) : 8.5f, 9.5f);
+            bool compact720 = _mount.ClassListContains("compact-720");
+            float titleFont;
+            float descFont;
+            float metaFont;
+            if (isMini)
+            {
+                if (isOpponentMini)
+                {
+                    titleFont = compact720 ? 3.9f : 4.8f;
+                    descFont = compact720 ? 3.1f : 3.8f;
+                    metaFont = compact720 ? 3.5f : 4.2f;
+                }
+                else
+                {
+                    titleFont = compact720 ? 4.5f : 5.6f;
+                    descFont = compact720 ? 3.5f : 4.2f;
+                    metaFont = compact720 ? 4.0f : 4.8f;
+                }
+            }
+            else if (isFan)
+            {
+                float scale = compact720 ? 0.74f : 1f;
+                titleFont = FitTitleFont((definition?.TitleTr ?? card.CardId).Length) * scale;
+                descFont = FitDescFont((definition?.DescriptionTr ?? "").Length) * scale;
+                metaFont = 10.5f * scale;
+            }
+            else
+            {
+                float scale = compact720 ? 0.76f : 1f;
+                titleFont = 10.5f * scale;
+                descFont = 8.8f * scale;
+                metaFont = 9.5f * scale;
+            }
+
+            PopulatePhysicalCard(face, definition, card.CardId, titleFont, descFont, metaFont);
 
             // Only attach hover listeners to face for non-fan cards; fan cards manage hover on row
             // so moving between the card face and its action buttons never flickers or closes the preview.
@@ -1674,6 +1736,14 @@ namespace Munchkin.Presentation.Tabletop
                 face.RegisterCallback<FocusOutEvent>(_ => _hover.style.display = DisplayStyle.None);
             }
             cardHost.Add(face);
+            if (isFan)
+            {
+                var sheen = new VisualElement { name = "card-sheen", pickingMode = PickingMode.Ignore };
+                sheen.AddToClassList("card-foil-sheen");
+                var sheenTex = TableArt.CardSheenTexture;
+                if (sheenTex != null) sheen.style.backgroundImage = new StyleBackground(sheenTex);
+                cardHost.Add(sheen);
+            }
             if (card.Cursed || card.Cheated || card.HirelingCarried)
             {
                 var badge = new Label(card.Cursed ? "Lanetli" : card.Cheated ? "Hile" : "Hamal");
@@ -1759,21 +1829,49 @@ namespace Munchkin.Presentation.Tabletop
             _ => null
         };
 
-        private static float FitTitleFont(int len) => len <= 12 ? 12f : len <= 22 ? 10.5f : 9f;
-        private static float FitDescFont(int len) => len <= 42 ? 10f : len <= 85 ? 8.5f : len <= 140 ? 7.5f : 6.8f;
-        private static float FitHoverDescFont(int len) => len <= 80 ? 14.5f : len <= 150 ? 12.5f : 11f;
+        private static float FitTitleFont(int len) => len <= 12 ? 13f : len <= 22 ? 11.5f : 10f;
+        private static float FitDescFont(int len) => len <= 42 ? 11f : len <= 85 ? 9.8f : len <= 140 ? 8.8f : 7.8f;
+        private static float FitHoverDescFont(int len) => len <= 80 ? 15.5f : len <= 150 ? 13.8f : 12.2f;
 
         private void Raise(VisualElement row, VisibleCard card, float angle, bool raised)
         {
-            row.EnableInClassList("raised", raised);
             var fanVisual = row.Q(className: "fan-card-visual") ?? row;
-            fanVisual.style.rotate = new Rotate(Angle.Degrees(raised ? 0 : angle));
-            if (raised) { row.BringToFront(); ShowHover(card); }
+            if (raised)
+            {
+                if (_raisedFanRow == row && row.ClassListContains("raised")) return;
+                if (_raisedFanRow != null && _raisedFanRow != row)
+                {
+                    var prev = _raisedFanRow;
+                    prev.RemoveFromClassList("raised");
+                    var prevVisual = prev.Q(className: "fan-card-visual");
+                    var prevShadow = prevVisual?.Q(className: "card-shadow");
+                    if (prevShadow != null) prevShadow.style.translate = StyleKeyword.Null;
+                    var prevSheen = prevVisual?.Q("card-sheen");
+                    if (prevSheen != null) prevSheen.style.translate = StyleKeyword.Null;
+                }
+                _raisedFanRow = row;
+                row.AddToClassList("raised");
+                fanVisual.style.rotate = new Rotate(Angle.Degrees(0f));
+                if (row.parent == _hand && _hand.IndexOf(row) != _hand.childCount - 1)
+                    row.BringToFront();
+                ShowHover(card);
+            }
             else
             {
-                _hover.style.display = DisplayStyle.None;
-                if (row.parent == _hand)
-                    _hand.Sort((first, second) => ((int)first.userData).CompareTo((int)second.userData));
+                if (!row.ClassListContains("raised")) return;
+                row.RemoveFromClassList("raised");
+                fanVisual.style.rotate = new Rotate(Angle.Degrees(angle));
+                var shadow = fanVisual.Q(className: "card-shadow");
+                if (shadow != null) shadow.style.translate = StyleKeyword.Null;
+                var sheen = fanVisual.Q("card-sheen");
+                if (sheen != null) sheen.style.translate = StyleKeyword.Null;
+                if (_raisedFanRow == row)
+                {
+                    _raisedFanRow = null;
+                    _hover.style.display = DisplayStyle.None;
+                    if (row.parent == _hand && _hand.childCount > 1)
+                        _hand.Sort((first, second) => ((int)first.userData).CompareTo((int)second.userData));
+                }
             }
         }
 
@@ -1815,13 +1913,13 @@ namespace Munchkin.Presentation.Tabletop
                 var kicker = new Label("SEVİYE " + def.MonsterData.MonsterLevel) { pickingMode = PickingMode.Ignore };
                 kicker.AddToClassList("card-kicker");
                 kicker.style.fontSize = metaSize;
-                if (TableArt.TitleFont != null) kicker.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
+                if (TableArt.TitleFont != null) kicker.style.unityFontDefinition = GetTitleFontDef();
                 header.Add(kicker);
                 if (def.Tags.IsUndead)
                 {
                     var sub = new Label("Yaşayan Ölü") { pickingMode = PickingMode.Ignore };
                     sub.AddToClassList("card-subkicker");
-                    sub.style.fontSize = Math.Max(8f, metaSize - 2f);
+                    sub.style.fontSize = metaSize < 7f ? Math.Max(3.0f, metaSize - 0.6f) : Math.Max(8f, metaSize - 2f);
                     header.Add(sub);
                 }
             }
@@ -1830,15 +1928,15 @@ namespace Munchkin.Presentation.Tabletop
                 var kicker = new Label("+" + def.Bonus.BaseBonus + " BONUS") { pickingMode = PickingMode.Ignore };
                 kicker.AddToClassList("card-kicker");
                 kicker.style.fontSize = metaSize;
-                if (TableArt.TitleFont != null) kicker.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
+                if (TableArt.TitleFont != null) kicker.style.unityFontDefinition = GetTitleFontDef();
                 header.Add(kicker);
             }
 
-            string titleText = (def?.TitleTr ?? fallbackId).ToUpper(new System.Globalization.CultureInfo("tr-TR"));
+            string titleText = (def?.TitleTr ?? fallbackId).ToUpper(TrCulture);
             var title = new Label(titleText) { enableRichText = false, pickingMode = PickingMode.Ignore };
             title.AddToClassList("card-title");
             title.style.fontSize = titleSize;
-            if (TableArt.TitleFont != null) title.style.unityFontDefinition = FontDefinition.FromFont(TableArt.TitleFont);
+            if (TableArt.TitleFont != null) title.style.unityFontDefinition = GetTitleFontDef();
             header.Add(title);
             host.Add(header);
 
@@ -1855,15 +1953,15 @@ namespace Munchkin.Presentation.Tabletop
             var desc = new Label(descText) { enableRichText = false, pickingMode = PickingMode.Ignore };
             desc.AddToClassList("card-description");
             desc.style.fontSize = descSize;
-            desc.style.flexShrink = 0;
+            desc.style.flexShrink = descSize < 7f ? 1 : 0;
             host.Add(desc);
             string conditions = UsageRestrictionsText(def);
             if (conditions.Length > 0)
             {
                 var use = new Label(conditions) { enableRichText = false, pickingMode = PickingMode.Ignore };
                 use.AddToClassList("card-restrictions");
-                use.style.fontSize = Math.Max(8f, Math.Min(14f, descSize));
-                use.style.flexShrink = 0;
+                use.style.fontSize = descSize < 7f ? descSize : Math.Max(8f, Math.Min(14f, descSize));
+                use.style.flexShrink = descSize < 7f ? 1 : 0;
                 host.Add(use);
             }
 
@@ -3743,7 +3841,7 @@ namespace Munchkin.Presentation.Tabletop
                 GameAudio.Play(SoundEffect.Victory);
                 OpenHalflingSalePicker(_sellSelection.ToArray());
                 _sellSelection.Clear();
-                _fingerprint = null;
+                InvalidateFingerprint();
             })
             {
                 name = "sell-confirm",
@@ -3761,87 +3859,12 @@ namespace Munchkin.Presentation.Tabletop
             {
                 GameAudio.Play(SoundEffect.UiClick);
                 _sellSelection.Clear();
-                _fingerprint = null;
+                InvalidateFingerprint();
                 Render(_state);
             }) { name = "sell-cancel", text = _text.Get("sell_cancel") });
         }
 
-        private void AddPile(PublicPileState pile)
-        {
-            string key = pile.Kind == CardDeckType.Door ? "door" : "treasure";
-            var pair = new VisualElement { name = key + "-pair" };
-            pair.AddToClassList("pile-pair");
-            pair.AddToClassList(key + "-pair");
-            bool ownTurn = _state != null && _state.ActivePlayer == _state.View.Viewer;
-            bool canKick = ownTurn && _state.Phase == TurnPhase.StartOfTurnPrep;
-            bool canLoot = ownTurn && _state.Phase == TurnPhase.LookForTroubleOrLootTheRoom;
-            foreach (bool discard in new[] { false, true })
-            {
-                var slot = new VisualElement { name = key + (discard ? "-discard" : "-deck") };
-                slot.AddToClassList("pile-slot");
-                slot.EnableInClassList("treasure-pile", pile.Kind == CardDeckType.Treasure);
-                if (discard)
-                {
-                    slot.AddToClassList("discard-pile-slot");
-                    slot.Add(new Label(_text.Get("pile_discard_short")));
-                }
-                else
-                    slot.AddToClassList("closed-deck-slot");
-                if (discard && pile.TopDiscard.HasValue)
-                {
-                    var card = CardRow(slot, pile.TopDiscard.Value);
-                    card.AddToClassList("pile-card");
-                }
-                else
-                {
-                    var back = discard ? TableArt.Pile(pile.Kind, true) : TableArt.CardBack(pile.Kind);
-                    back.AddToClassList("pile-back");
-                    back.AddToClassList(discard ? "discard-placeholder" : "closed-deck-back");
-                    if (!discard && pile.Kind == CardDeckType.Door && (canKick || canLoot))
-                    {
-                        slot.AddToClassList("clickable-deck");
-                        var deckBtn = new Button(() => Send(canKick ? MatchCommandKind.KickDoor : MatchCommandKind.LootRoom))
-                        {
-                            name = canKick ? "kick_door" : "loot_room",
-                            tooltip = _text.Get(canKick ? "door_click_hint" : "door_loot_hint")
-                        };
-                        deckBtn.AddToClassList("pile-deck-btn");
-                        deckBtn.Add(back);
-                        slot.Add(deckBtn);
-                    }
-                    else
-                    {
-                        slot.Add(back);
-                    }
-                }
-                if (discard && pile.Discarded > 0)
-                {
-                    var kind = pile.Kind;
-                    var browseBtn = new Button(() =>
-                    {
-                        GameAudio.Play(SoundEffect.UiClick);
-                        var allDiscards = _state.View.Cards
-                            .Where(c => c.Zone == CardZone.InDiscard && c.DeckType == kind)
-                            .ToArray();
-                        string title = (kind == CardDeckType.Door ? "Kapı" : "Hazine") + " Iskarta · " + allDiscards.Length + " (En Üst → En Alt)";
-                        InspectInventory(title, allDiscards);
-                    })
-                    {
-                        name = key + "-discard-browse",
-                        text = pile.Discarded + " kart",
-                        tooltip = "Tüm ıskarta kartlarını tam boyutta gör"
-                    };
-                    browseBtn.AddToClassList("pile-browse-btn");
-                    slot.Add(browseBtn);
-                }
-                else
-                {
-                    slot.Add(new Label((discard ? pile.Discarded : pile.Remaining) + " kart"));
-                }
-                pair.Add(slot);
-            }
-            _piles.Add(pair);
-        }
+        private void AddPile(PublicPileState pile) => BuildPlaymatPile(pile);
 
         private void AnimateChanges(ClientMatchState state)
         {
@@ -3864,28 +3887,8 @@ namespace Munchkin.Presentation.Tabletop
             return "public-cards";
         }
 
-        private void AnimateCard(VisibleCard card, string source, string destination, bool hidden, CardDeckType kind)
-        {
-            var image = hidden ? TableArt.CardBack(kind) : TableArt.Card(_definition(card)?.ArtAssetId, 6);
-            image.AddToClassList("moving-card");
-            if (GameSettings.FastAnimations)
-                image.style.transitionDuration = new List<TimeValue> { new TimeValue(0.12f, TimeUnit.Second) };
-            image.style.opacity = 0;
-            _motion.Add(image);
-            _motion.schedule.Execute(() =>
-            {
-                var from = _mount.Q(source);
-                var to = _mount.Q(destination);
-                if (from == null || to == null || image.parent == null) { image.RemoveFromHierarchy(); return; }
-                Vector2 start = _motion.WorldToLocal(from.worldBound.center);
-                Vector2 end = _motion.WorldToLocal(to.worldBound.center);
-                image.style.left = start.x - 34;
-                image.style.top = start.y - 55;
-                image.style.opacity = 1;
-                image.schedule.Execute(() => image.style.translate = new Translate(end.x - start.x, end.y - start.y)).StartingIn(20);
-                image.schedule.Execute(() => image.RemoveFromHierarchy()).StartingIn(470);
-            }).StartingIn(25);
-        }
+        private void AnimateCard(VisibleCard card, string source, string destination, bool hidden, CardDeckType kind) =>
+            AnimateCardParabolicArc(card, source, destination, hidden, kind);
 
         private static readonly (ActiveCurseFlags Flag, string Id, string LabelKey, string DescKey)[] CurseBadgeDescriptors =
         {
@@ -4064,6 +4067,7 @@ namespace Munchkin.Presentation.Tabletop
                 surface.Add(glow);
                 glows[i] = glow;
             }
+            if (Application.isBatchMode) return;
             int tick = 0;
             _torchAnim = surface.schedule.Execute(() =>
             {
@@ -4118,22 +4122,35 @@ namespace Munchkin.Presentation.Tabletop
             ResetLiveTradeUi();
             ResetClericRewardUi();
             ResetOrcCurseUi();
+            ResetGenerosityUi();
             ResetExtraUi();
             ResetDeckDecisions();
+            ResetPlaymatHud();
+            ResetJuiceAndFuse();
             CloseDetail();
             CloseSettings();
             _state = null;
             _distribution.Clear();
             _sellSelection.Clear();
             _menuPopup.style.display = DisplayStyle.None;
+            _raisedFanRow = null;
             _hand.Clear();
             _publicCards.Clear();
             _piles.Clear();
             _motion.Clear();
             _combatArena.Clear();
             _combatArena.style.display = DisplayStyle.None;
+            _diceAnim?.Pause();
+            _diceAnim = null;
+            _renderedDiceDomKey = null;
+            _lastAnimatedDiceKey = null;
+            if (_dicePanel != null)
+            {
+                _dicePanel.Clear();
+                _dicePanel.style.display = DisplayStyle.None;
+            }
             _hover.style.display = DisplayStyle.None;
-            _fingerprint = null;
+            InvalidateFingerprint();
             _lastMovement = 0;
             _seats.Clear();
             _actions.Clear();
@@ -4154,17 +4171,22 @@ namespace Munchkin.Presentation.Tabletop
             ResetLiveTradeUi();
             ResetClericRewardUi();
             ResetOrcCurseUi();
+            ResetGenerosityUi();
             ResetExtraUi();
             ResetDeckDecisions();
+            ResetPlaymatHud();
+            ResetJuiceAndFuse();
             _torchAnim?.Pause();
             _torchAnim = null;
             _diceAnim?.Pause();
             _diceAnim = null;
+            ResetJuiceAndFuse();
             GameSettings.Changed -= OnSettingsChanged;
             _resizeRender?.Pause();
             _resizeRender = null;
             _mount.UnregisterCallback<GeometryChangedEvent>(OnTableGeometryChanged);
             _subscription.Dispose();
+            _diceTray3D.Dispose();
             _mount.Clear();
         }
     }
